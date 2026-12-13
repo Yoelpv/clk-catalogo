@@ -490,7 +490,9 @@ dialog.cart[open]{animation:slide .3s cubic-bezier(.2,.8,.2,1)}
   <div class="body">
     <ul class="lines" id="lines"></ul>
     <p class="empty" id="emptyMsg">Todavía no has agregado nada. Cierra y usa los botones + del catálogo, o carga un kit.</p>
+    <div class="again" id="again" hidden></div>
     <div class="tot"><span id="totUnits" class="num">0 unidades</span><b class="num" id="totUsd">$0,00</b></div>
+    <div class="fill" id="fill" hidden></div>
     <form id="frm">
       <h3>Datos para la nota</h3>
       <span class="who" id="who" hidden></span>
@@ -519,6 +521,7 @@ dialog.cart[open]{animation:slide .3s cubic-bezier(.2,.8,.2,1)}
       </div>
       <div class="row">
         <button class="cta" type="button" id="shAdd2">Agregar 12 al pedido</button>
+        <a class="cta ghost" id="shWa" href="#" target="_blank" rel="noopener">Enviar ficha por WhatsApp</a>
         <button class="cta ghost" type="button" id="shCopy">Copiar enlace del producto</button>
       </div>
     </div>
@@ -582,9 +585,10 @@ const price = p => pv(p, state.mode === "gran" ? "g" : "m");
 
 /* ========= Origen: canal o vendedor ========= */
 function readOrigin(){
-  const h = (location.hash || "").slice(1).toLowerCase();
-  if(ORIGENES[h]) state.origen = ORIGENES[h];
-  else if(/^v-[a-z0-9-]{1,20}$/.test(h)) state.origen = "VEN-" + h.slice(2).toUpperCase();
+  (location.hash || "").slice(1).toLowerCase().split("+").forEach(h => {
+    if(ORIGENES[h]) state.origen = ORIGENES[h];
+    else if(/^v-[a-z0-9-]{1,20}$/.test(h)) state.origen = "VEN-" + h.slice(2).toUpperCase();
+  });
 }
 const refCode = () => (state.origen || "WEB") + "-MAYOR";
 readOrigin(); addEventListener("hashchange", () => { readOrigin(); renderOrder(); save(); hashProduct(); });
@@ -702,6 +706,7 @@ function renderOrder(){
   $("battMsg").innerHTML = full ? "<b>Carga completa.</b> Tu pedido ya alcanza el mínimo de compra al mayor."
     : `Te faltan <b class="num">${usd(CONFIG.minimoMayor - total)}</b> para el mínimo de compra al mayor (${usd(CONFIG.minimoMayor)}).`;
   const mk = +$("mk").value; $("mkVal").textContent = mk; $("gainUsd").textContent = usd(total*mk/100);
+  renderAgain(); renderFill(total);
   const a = $("send");
   a.setAttribute("aria-disabled", items.length ? "false" : "true");
   a.href = items.length ? "https://wa.me/" + CONFIG.whatsapp + "?text=" + encodeURIComponent(orderText()) : "#pedido";
@@ -709,6 +714,42 @@ function renderOrder(){
   if(!who.hidden) who.textContent = "Te atiende: asesor " + state.origen.slice(4);
   $("sendNote").textContent = (CONFIG.whatsapp ? "El pedido llega armado" : "Falta cargar el número de cierres: por ahora WhatsApp te deja elegir a quién enviarlo. El pedido va armado")
     + " y con la referencia " + refCode() + ". Pago y despacho se confirman en el chat.";
+}
+/* ========= Repetir último pedido / completar el mínimo ========= */
+function rememberOrder(){
+  const items = P.filter(p => state.cart[p.sku] > 0); if(!items.length) return;
+  state.last = { cart: Object.assign({}, state.cart), at: Date.now() }; save(); renderAgain();
+}
+function lastItems(){ const l = state.last; return l ? P.filter(p => l.cart[p.sku] > 0 && !isOut(p.sku)) : []; }
+function renderAgain(){
+  const box = $("again"), l = state.last, its = lastItems();
+  const same = l && JSON.stringify(Object.entries(l.cart).sort()) === JSON.stringify(Object.entries(state.cart).sort());
+  if(!l || !its.length || same){ box.hidden = true; return; }
+  const units = its.reduce((s,p) => s + cap(p.sku, l.cart[p.sku]), 0), tot = its.reduce((s,p) => s + price(p)*cap(p.sku, l.cart[p.sku]), 0);
+  const d = new Date(l.at - 4*3600e3).toISOString().slice(0,10).split("-").reverse().slice(0,2).join("/");
+  const miss = Object.keys(l.cart).length - its.length, empty = !Object.keys(state.cart).length;
+  box.hidden = false;
+  box.innerHTML = `<span class="eyebrow">Tu último pedido · ${d}</span>
+    <p><b class="num">${units} unidades</b> de ${its.length} ${its.length===1?"producto":"productos"}, a precios de hoy <b class="num">${usd(tot)}</b>.${miss ? " " + miss + (miss===1?" producto está agotado y no se carga.":" productos están agotados y no se cargan.") : ""}</p>
+    <button class="cta${empty ? "" : " ghost"}" type="button" id="againBtn">${empty ? "Repetir mi último pedido" : "Sumar mi último pedido a este carrito"}</button>`;
+}
+function renderFill(total){
+  const box = $("fill"), gap = CONFIG.minimoMayor - total;
+  if(!(total > 0) || gap <= 0.004 || gap > CONFIG.minimoMayor * 0.4){ box.hidden = true; return; }  // solo cuando ya está cerca del mínimo
+  const mk = p => { const pr = price(p), cur = state.cart[p.sku] || 0, st = stockOf(p.sku), room = st == null ? 9999 : st - cur;
+    if(isOut(p.sku) || room <= 0) return null; const step = pr < 3 ? 6 : 1;
+    const n = Math.min(Math.ceil(Math.ceil(gap/pr - 1e-9)/step)*step, room); return { p, n, cost:n*pr, ok:n*pr >= gap - 0.004, cur }; };
+  const all = P.map(mk).filter(x => x && x.ok);
+  const mine = all.filter(x => x.cur).sort((a,b) => b.cur - a.cur).slice(0,1);
+  const rest = all.filter(x => !x.cur).sort((a,b) => a.cost - b.cost), pick = mine.slice();
+  for(const x of rest){ if(pick.length >= 3) break; if(!pick.some(y => y.p.cat === x.p.cat && !y.cur)) pick.push(x); }
+  for(const x of rest){ if(pick.length >= 3) break; if(!pick.includes(x)) pick.push(x); }
+  if(!pick.length){ box.hidden = true; return; }
+  box.hidden = false;
+  box.innerHTML = `<span class="eyebrow">Completa tu mínimo</span>
+    <p>Te faltan <b class="num">${usd(gap)}</b> para comprar al mayor. Con cualquiera de estos llegas:</p>
+    <ul>${pick.map(x => `<li><div><b>${x.p.n}</b><small>${x.cur ? "Ya lo llevas · sumas " : x.p.tipo + " · "}${x.n} ${x.n===1?"unidad":"unidades"} · <span class="num">${usd(x.cost)}</span></small></div>
+      <button class="cta" type="button" data-fill="${x.p.sku}" data-n="${x.n}" aria-label="Agregar ${x.n} de ${x.p.n}">Agregar</button></li>`).join("")}</ul>`;
 }
 function renderAll(){ paintShow(); renderChips(); renderGrid(); renderKits(); renderOrder(); save(); }
 function setQty(sku, n){
@@ -732,17 +773,20 @@ document.addEventListener("click", e => {
   else if(b.dataset.mode){ state.mode = b.dataset.mode;
     document.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", x.dataset.mode === state.mode)); renderAll(); }
   else if(b.dataset.cat){ state.cat = b.dataset.cat; renderChips(); renderGrid(); save(); }
+  else if(b.dataset.fill){ setQty(b.dataset.fill, (state.cart[b.dataset.fill] || 0) + (+b.dataset.n || 0)); }
+  else if(b.id === "againBtn"){ const l = state.last; if(l){ Object.keys(l.cart).forEach(k => { const n = cap(k, (state.cart[k] || 0) + l.cart[k]); if(!isOut(k) && P.some(p => p.sku === k) && n) state.cart[k] = n; }); renderGrid(); renderOrder(); save(); } }
   else if(b.id === "shAdd"){ const s = SHOW[showIdx].sku; setQty(s, (state.cart[s] || 0) + CONFIG.packSize); }
   else if(b.id === "copy"){
     const done = t => { b.textContent = t; setTimeout(() => b.textContent = "Copiar pedido", 1800); };
     if(!Object.keys(state.cart).length) return done("Agrega productos primero");
-    navigator.clipboard.writeText(orderText()).then(() => done("Copiado"), () => done("No se pudo copiar"));
+    navigator.clipboard.writeText(orderText()).then(() => { rememberOrder(); done("Copiado"); }, () => done("No se pudo copiar"));
   }
 });
 $("grid").addEventListener("change", e => { if(e.target.matches("input[data-sku]")) setQty(e.target.dataset.sku, parseInt(e.target.value, 10)); });
 $("q").addEventListener("input", e => { state.q = e.target.value; renderGrid(); });
 $("mk").addEventListener("input", renderOrder);
 $("frm").addEventListener("submit", e => e.preventDefault());
+$("send").addEventListener("click", () => { if($("send").getAttribute("aria-disabled") !== "true") rememberOrder(); });
 ["tienda","ciudad"].forEach(id => { $(id).value = state[id] || ""; $(id).addEventListener("input", e => { state[id] = e.target.value; renderOrder(); save(); }); });
 document.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", x.dataset.mode === state.mode));
 $("q").value = state.q || "";
@@ -802,6 +846,9 @@ function openSheet(sku){
   $("sBm").classList.toggle("act", state.mode !== "gran"); $("sBg").classList.toggle("act", state.mode === "gran");
   $("sDz").textContent = usd(price(p)) + " por unidad, " + usd(price(p)*12) + " la docena (" + (state.mode === "gran" ? "Gran Mayor" : "Precio Mayor") + ")"; $("sSell").value = ""; sheetGain();
   $("shAdd2").disabled = isOut(sku); $("shAdd2").textContent = isOut(sku) ? "Agotado" : "Agregar " + CONFIG.packSize + " al pedido";
+  { const ven = state.origen.startsWith("VEN-") ? "+v-" + state.origen.slice(4).toLowerCase() : "";
+    const txt = [p.tipo + " " + p.n + " · CLK", DESC[p.sku] || "", p.f, "Precio Mayor " + usd(pv(p,"m")) + " · Gran Mayor " + usd(pv(p,"g")) + " (USD c/u)", "", "Míralo y arma tu pedido aquí:", CONFIG.urlPublica + "#p-" + p.sku + ven].filter((l,i,a) => l !== "" || a[i-1] !== "").join("\n");
+    $("shWa").href = "https://wa.me/?text=" + encodeURIComponent(txt); }
   const d = $("sheet"); if(!d.open) d.showModal();
   try { history.replaceState(null, "", "#p-" + sku); } catch(e){}
 }
@@ -818,8 +865,8 @@ function sheetGain(){
 }
 $("sSell").addEventListener("input", sheetGain);
 function hashProduct(){
-  const h = (location.hash || "").slice(1);
-  if(h.startsWith("p-")) openSheet(h.slice(2));
+  const parts = (location.hash || "").slice(1).split("+"), h = parts.includes("panel") ? "panel" : "";
+  const ps = parts.find(x => x.startsWith("p-")); if(ps) openSheet(ps.slice(2));
   if(h === "panel"){ state.panel = true; save(); }
   $("panel").hidden = !state.panel;
   if(h === "panel") $("panel").scrollIntoView({ block:"start" });
@@ -964,6 +1011,16 @@ dialog.sheet{background:#fff;border-color:var(--line);box-shadow:0 40px 120px -3
 dialog.sheet .x{background:#fff;color:#14171b}
 .sh .pp div,.sh .calc{background:#faf8f5}
 dialog.cart{background:#fff;border-left-color:var(--line)}
+.again,.fill{border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0;background:#faf8f5}
+.fill{border-color:#f3c9ad;background:#fff7f0}
+.again p,.fill p{margin:6px 0 10px;font-size:14.5px;color:var(--soft)}
+.again .cta{width:100%}
+.fill ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.fill li{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 8px 8px 12px}
+.fill li b{display:block;font-family:var(--display);font-stretch:118%;font-size:15px;overflow-wrap:anywhere}
+.fill li small{color:var(--mute);font-size:12.5px}
+.fill li .cta{padding:9px 14px;font-size:14px;flex:none;min-height:40px}
+#shWa{text-align:center;text-decoration:none}
 .cart header{background:rgba(255,255,255,.96)}
 </style>
 </body>
