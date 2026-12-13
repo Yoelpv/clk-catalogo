@@ -501,6 +501,10 @@ dialog.cart[open]{animation:slide .3s cubic-bezier(.2,.8,.2,1)}
       <label class="fld" id="canalFld" for="canal" hidden>¿Dónde se cerró esta venta?<select id="canal"><option value="">Por la web</option><option>Mostrador</option><option>Llamada</option><option>Visita al cliente</option></select></label>
       <label class="fld" for="tienda">Nombre de tu tienda o tu nombre<input id="tienda" autocomplete="organization" maxlength="60"></label>
       <label class="fld" for="ciudad">Ciudad de entrega<input id="ciudad" autocomplete="address-level2" maxlength="40"></label>
+      <label class="fld" id="entregaFld" for="entrega">¿Cómo lo recibes?<select id="entrega"><option value="">Elige una opción</option><option>Retiro en tienda</option><option>Envío por encomienda</option><option>Delivery en Caracas</option></select></label>
+      <label class="fld" id="direccionFld" for="direccion" hidden><span id="direccionLbl">Dirección de entrega</span><input id="direccion" autocomplete="street-address" maxlength="120"></label>
+      <label class="fld" id="rifFld" for="rif">RIF o cédula para la factura <small>(opcional)</small><input id="rif" maxlength="14" autocomplete="off" placeholder="J-00000000-0"></label>
+      <label class="fld" id="correoFld" for="correo">Correo <small>(opcional, para enviarte la factura)</small><input id="correo" type="email" inputmode="email" autocomplete="email" maxlength="80"></label>
       <a class="cta send" id="send" href="#pedido" target="_blank" rel="noopener" aria-disabled="true">Enviar pedido por WhatsApp</a>
       <button class="cta ghost copy" id="copy" type="button">Copiar pedido</button>
       <p class="mini" id="sendNote"></p>
@@ -727,7 +731,9 @@ function orderText(){
   return [
     `Hola Proton Vzla, vengo del catálogo web (Ref: ${refCode()}).`,
     state.origen.startsWith("VEN-") ? `Asesor: ${state.origen.slice(4)} · Canal: ${state.canal || "Web"}` : "",
-    state.tienda ? `Tienda: ${state.tienda}` : "", state.ciudad ? `Ciudad: ${state.ciudad}` : "",
+    state.tienda ? `Tienda: ${state.tienda}` : "", state.rif ? `RIF/CI: ${state.rif}` : "", state.ciudad ? `Ciudad: ${state.ciudad}` : "",
+    state.entrega ? `Entrega: ${state.entrega}` : "", state.entrega && state.entrega !== "Retiro en tienda" && state.direccion ? `${state.entrega === "Envío por encomienda" ? "Agencia" : "Dirección"}: ${state.direccion}` : "",
+    state.correo ? `Correo: ${state.correo}` : "",
     "", "Quiero este pedido:",
     ...items.map(p => `• ${state.cart[p.sku]} x ${p.n}${p.ref ? " (" + p.ref + ")" : ""} a ${usd(cprice(p))}`),
     "", `Total estimado: ${usd(total)} USD (${listaN})`, lista() === "d" ? "Precio Detal de muestra, por confirmar con la empresa." : "", "¿Me confirman disponibilidad y datos de pago?"
@@ -847,7 +853,10 @@ $("frm").addEventListener("submit", e => e.preventDefault());
   $(id).addEventListener("input", e => { (state.rev = state.rev || {})[k] = e.target.value; save(); const p = P.find(x => x.sku === curSku); if(p) buildShare(p); }); });
 $("canal").addEventListener("change", e => { state.canal = e.target.value; renderOrder(); save(); });
 $("send").addEventListener("click", () => { if($("send").getAttribute("aria-disabled") !== "true") rememberOrder(); });
-["tienda","ciudad"].forEach(id => { $(id).value = state[id] || ""; $(id).addEventListener("input", e => { state[id] = e.target.value; renderOrder(); save(); }); });
+const syncEntrega = () => { const e = state.entrega || ""; $("direccionFld").hidden = !e || e === "Retiro en tienda"; $("direccionLbl").textContent = e === "Envío por encomienda" ? "Agencia y oficina (MRW, Zoom, Tealca…)" : "Dirección de entrega"; };
+$("entrega").value = state.entrega || ""; syncEntrega();
+$("entrega").addEventListener("change", e => { state.entrega = e.target.value; syncEntrega(); renderOrder(); save(); });
+["tienda","ciudad","direccion","rif","correo"].forEach(id => { $(id).value = state[id] || ""; $(id).addEventListener("input", e => { state[id] = e.target.value; renderOrder(); save(); }); });
 document.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", x.dataset.mode === state.mode));
 $("q").value = state.q || "";
 
@@ -1166,6 +1175,7 @@ dialog.cart{background:#fff;border-left-color:var(--line)}
 .share .cta,.mine .cta{text-align:left;text-decoration:none;display:block}
 .mine .cta small{display:block;font-weight:500;font-size:12.5px;color:var(--mute);margin-top:2px}
 .share .cta small{display:block;font-weight:500;font-size:12.5px;color:var(--mute);margin-top:2px}
+.fld small{color:var(--mute);font-size:12px}
 .fld select{width:100%;margin-top:6px;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:#fff;color:inherit;font:inherit}
 dialog.sheet,dialog.cart,.sh,.sh *{color-scheme:only light}
 .sh .ph img,.cart .th,.card img{color-scheme:only light}
@@ -1176,7 +1186,7 @@ dialog.sheet,dialog.cart,.sh,.sh *{color-scheme:only light}
 .shop{display:inline-block;align-self:flex-start;font-weight:700;font-size:13px;border-radius:999px;padding:5px 12px;background:var(--orange);color:#160d06}
 #sAsk{text-align:center;text-decoration:none;display:block}
 /* Modo cliente final: toda la landing, sin precios, sin pedido al mayor y sin datos del mayorista */
-body.final .tick,body.final .kits,body.final .order,body.final .promo,body.final .adm,body.final #dockBar,body.final #totUsd,body.final #again,body.final #fill,body.final #copy,body.final #who,body.final #canalFld,body.final label[for="ciudad"],body.final .visit,
+body.final .tick,body.final .kits,body.final .order,body.final .promo,body.final .adm,body.final #dockBar,body.final #totUsd,body.final #again,body.final #fill,body.final #copy,body.final #who,body.final #canalFld,body.final #entregaFld,body.final #direccionFld,body.final #rifFld,body.final #correoFld,body.final label[for="ciudad"],body.final .visit,
 body.final .seg,body.final #openChip,body.final .top nav,body.final .hero .quick,body.final .hero .row a[href="#kits"],
 body.final .show .pr,body.final #shAdd,body.final .revbar{display:none!important}
 body.final .brand .st{letter-spacing:.01em;font-stretch:112%;font-size:17px;max-width:52vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#f5f2ed}
