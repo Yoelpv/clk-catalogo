@@ -448,8 +448,8 @@ dialog.sheet[open]{animation:pop .28s cubic-bezier(.2,.9,.3,1.2)}
 .sh .specs{list-style:none;margin:0;padding:0;display:flex;gap:6px;flex-wrap:wrap}
 .sh .specs li{border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:13px;color:var(--soft)}
 .sh .pp{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.sh .pp div{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--ink)}
-.sh .pp div.act{border-color:var(--orange)}
+.sh .pp>*{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--ink)}
+.sh .pp>.act{border-color:var(--orange)}
 .sh .pp b{font-family:var(--display);font-weight:900;font-size:26px;display:block}
 .sh .pp span{font-size:12.5px;color:var(--mute)}
 .sh .calc{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--ink);font-size:14px}
@@ -496,6 +496,7 @@ dialog.cart[open]{animation:slide .3s cubic-bezier(.2,.8,.2,1)}
     <form id="frm">
       <h3>Datos para la nota</h3>
       <span class="who" id="who" hidden></span>
+      <label class="fld" id="canalFld" for="canal" hidden>¿Dónde se cerró esta venta?<select id="canal"><option value="">Por la web</option><option>Mostrador</option><option>Llamada</option><option>Visita al cliente</option></select></label>
       <label class="fld" for="tienda">Nombre de tu tienda o tu nombre<input id="tienda" autocomplete="organization" maxlength="60"></label>
       <label class="fld" for="ciudad">Ciudad de entrega<input id="ciudad" autocomplete="address-level2" maxlength="40"></label>
       <a class="cta send" id="send" href="#pedido" target="_blank" rel="noopener" aria-disabled="true">Enviar pedido por WhatsApp</a>
@@ -513,7 +514,9 @@ dialog.cart[open]{animation:slide .3s cubic-bezier(.2,.8,.2,1)}
       <h2 id="sN"></h2>
       <p class="desc" id="sD"></p>
       <ul class="specs" id="sF"></ul>
-      <div class="pp"><div id="sBm"><span>Precio Mayor, c/u</span><b class="num" id="sM"></b></div><div id="sBg"><span>Gran Mayor, c/u</span><b class="num" id="sG"></b></div></div>
+      <div class="pp"><button type="button" id="sBm" data-mode="mayor"><span>Precio Mayor, c/u</span><b class="num" id="sM"></b></button><button type="button" id="sBg" data-mode="gran"><span>Gran Mayor, c/u</span><b class="num" id="sG"></b></button></div>
+      <small class="hint" id="sHint">Toca una lista para calcular con ese precio.</small>
+      <p class="finalnote" id="sFinal" hidden>Producto original de la marca CLK. Para precio y disponibilidad, escríbele a quien te envió esta ficha.</p>
       <div class="calc">
         <div>Tu costo: <b class="num" id="sDz"></b></div>
         <label for="sSell">¿A cuánto lo vendes en tu tienda? (USD c/u)</label><br>
@@ -521,7 +524,9 @@ dialog.cart[open]{animation:slide .3s cubic-bezier(.2,.8,.2,1)}
       </div>
       <div class="row">
         <button class="cta" type="button" id="shAdd2">Agregar 12 al pedido</button>
-        <a class="cta ghost" id="shWa" href="#" target="_blank" rel="noopener">Enviar ficha por WhatsApp</a>
+        <div class="share" id="shShare"><span class="eyebrow">Enviar esta ficha por WhatsApp</span>
+          <a class="cta ghost" id="shWa" href="#" target="_blank" rel="noopener">A un comerciante<small>Con precios al mayor y enlace para pedir</small></a>
+          <a class="cta ghost" id="shWaF" href="#" target="_blank" rel="noopener">A mi cliente final<small>Sin precios: solo foto, descripción y datos</small></a></div>
         <button class="cta ghost" type="button" id="shCopy">Copiar enlace del producto</button>
       </div>
     </div>
@@ -678,6 +683,7 @@ function orderText(){
   const lista = state.mode==="gran" ? "Gran Mayor" : "Precio Mayor";
   return [
     `Hola Proton Vzla, vengo del catálogo web (Ref: ${refCode()}).`,
+    state.origen.startsWith("VEN-") ? `Asesor: ${state.origen.slice(4)} · Canal: ${state.canal || "Web"}` : "",
     state.tienda ? `Tienda: ${state.tienda}` : "", state.ciudad ? `Ciudad: ${state.ciudad}` : "",
     "", "Quiero este pedido:",
     ...items.map(p => `• ${state.cart[p.sku]} x ${p.n}${p.ref ? " (" + p.ref + ")" : ""} a ${usd(price(p))}`),
@@ -712,6 +718,7 @@ function renderOrder(){
   a.href = items.length ? "https://wa.me/" + CONFIG.whatsapp + "?text=" + encodeURIComponent(orderText()) : "#pedido";
   const who = $("who"); who.hidden = !state.origen.startsWith("VEN-");
   if(!who.hidden) who.textContent = "Te atiende: asesor " + state.origen.slice(4);
+  $("canalFld").hidden = who.hidden; $("canal").value = state.canal || "";
   $("sendNote").textContent = (CONFIG.whatsapp ? "El pedido llega armado" : "Falta cargar el número de cierres: por ahora WhatsApp te deja elegir a quién enviarlo. El pedido va armado")
     + " y con la referencia " + refCode() + ". Pago y despacho se confirman en el chat.";
 }
@@ -771,7 +778,8 @@ document.addEventListener("click", e => {
   else if(b.dataset.act === "del") setQty(sku, 0);
   else if(b.dataset.show){ clearInterval(showTimer); goShow(+b.dataset.show); }
   else if(b.dataset.mode){ state.mode = b.dataset.mode;
-    document.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", x.dataset.mode === state.mode)); renderAll(); }
+    document.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", x.dataset.mode === state.mode)); renderAll();
+    if($("sheet").open && curSku){ const v = $("sSell").value; openSheet(curSku); $("sSell").value = v; sheetGain(); } }
   else if(b.dataset.cat){ state.cat = b.dataset.cat; renderChips(); renderGrid(); save(); }
   else if(b.dataset.fill){ setQty(b.dataset.fill, (state.cart[b.dataset.fill] || 0) + (+b.dataset.n || 0)); }
   else if(b.id === "againBtn"){ const l = state.last; if(l){ Object.keys(l.cart).forEach(k => { const n = cap(k, (state.cart[k] || 0) + l.cart[k]); if(!isOut(k) && P.some(p => p.sku === k) && n) state.cart[k] = n; }); renderGrid(); renderOrder(); save(); } }
@@ -786,6 +794,7 @@ $("grid").addEventListener("change", e => { if(e.target.matches("input[data-sku]
 $("q").addEventListener("input", e => { state.q = e.target.value; renderGrid(); });
 $("mk").addEventListener("input", renderOrder);
 $("frm").addEventListener("submit", e => e.preventDefault());
+$("canal").addEventListener("change", e => { state.canal = e.target.value; renderOrder(); save(); });
 $("send").addEventListener("click", () => { if($("send").getAttribute("aria-disabled") !== "true") rememberOrder(); });
 ["tienda","ciudad"].forEach(id => { $(id).value = state[id] || ""; $(id).addEventListener("input", e => { state[id] = e.target.value; renderOrder(); save(); }); });
 document.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", x.dataset.mode === state.mode));
@@ -834,7 +843,7 @@ const DESC = {
 };
 
 /* ========= Ficha de producto ========= */
-let curSku = null;
+let curSku = null, FINAL = false;   // FINAL: ficha para cliente final, sin precios ni catálogo
 function openSheet(sku){
   const p = P.find(x => x.sku === sku); if(!p) return; curSku = sku;
   $("sImg").hidden = !!p.noimg; if(!p.noimg){ $("sImg").src = "../img/" + p.sku + ".jpg"; $("sImg").alt = p.tipo + " " + p.n; }
@@ -848,12 +857,16 @@ function openSheet(sku){
   $("shAdd2").disabled = isOut(sku); $("shAdd2").textContent = isOut(sku) ? "Agotado" : "Agregar " + CONFIG.packSize + " al pedido";
   { const ven = state.origen.startsWith("VEN-") ? "+v-" + state.origen.slice(4).toLowerCase() : "";
     const txt = [p.tipo + " " + p.n + " · CLK", DESC[p.sku] || "", p.f, "Precio Mayor " + usd(pv(p,"m")) + " · Gran Mayor " + usd(pv(p,"g")) + " (USD c/u)", "", "Míralo y arma tu pedido aquí:", CONFIG.urlPublica + "#p-" + p.sku + ven].filter((l,i,a) => l !== "" || a[i-1] !== "").join("\n");
-    $("shWa").href = "https://wa.me/?text=" + encodeURIComponent(txt); }
+    $("shWa").href = "https://wa.me/?text=" + encodeURIComponent(txt);
+    const txtF = [p.tipo + " " + p.n + " · CLK", DESC[p.sku] || "", p.f, "", "Míralo aquí:", CONFIG.urlPublica + "#f-" + p.sku].filter((l,i,a) => l !== "" || a[i-1] !== "").join("\n");
+    $("shWaF").href = "https://wa.me/?text=" + encodeURIComponent(txtF); }
+  if(FINAL){ $("sT").textContent = p.tipo + " · CLK"; ["sBm","sBg","sHint","shShare","shAdd2","shCopy","shClose"].forEach(i => $(i).hidden = true); document.querySelector("#sheet .calc").hidden = true; $("sFinal").hidden = false; }
   const d = $("sheet"); if(!d.open) d.showModal();
-  try { history.replaceState(null, "", "#p-" + sku); } catch(e){}
+  try { history.replaceState(null, "", (FINAL ? "#f-" : "#p-") + sku); } catch(e){}
 }
-function closeSheet(){ const d = $("sheet"); if(d.open) d.close(); }
-$("sheet").addEventListener("close", () => { try { history.replaceState(null, "", "#catalogo"); } catch(e){} });
+function closeSheet(){ const d = $("sheet"); if(d.open && !FINAL) d.close(); }
+$("sheet").addEventListener("cancel", e => { if(FINAL) e.preventDefault(); });
+$("sheet").addEventListener("close", () => { if(FINAL) return; try { history.replaceState(null, "", "#catalogo"); } catch(e){} });
 $("sheet").addEventListener("click", e => { if(e.target === $("sheet")) closeSheet(); });
 function sheetGain(){
   const p = P.find(x => x.sku === curSku), v = parseFloat($("sSell").value);
@@ -866,6 +879,8 @@ function sheetGain(){
 $("sSell").addEventListener("input", sheetGain);
 function hashProduct(){
   const parts = (location.hash || "").slice(1).split("+"), h = parts.includes("panel") ? "panel" : "";
+  const pf = parts.find(x => x.startsWith("f-"));
+  if(pf && P.some(x => x.sku === pf.slice(2))){ FINAL = true; document.body.classList.add("final"); openSheet(pf.slice(2)); return; }
   const ps = parts.find(x => x.startsWith("p-")); if(ps) openSheet(ps.slice(2));
   if(h === "panel"){ state.panel = true; save(); }
   $("panel").hidden = !state.panel;
@@ -1009,7 +1024,7 @@ dialog.cart::backdrop,dialog.sheet::backdrop{background:rgba(8,9,11,.6)}
 .promo{border-block:1px solid #f3c9ad;background:linear-gradient(90deg,#fff1e6,#fffaf5)}
 dialog.sheet{background:#fff;border-color:var(--line);box-shadow:0 40px 120px -30px rgba(0,0,0,.6)}
 dialog.sheet .x{background:#fff;color:#14171b}
-.sh .pp div,.sh .calc{background:#faf8f5}
+.sh .pp>*,.sh .calc{background:#faf8f5}
 dialog.cart{background:#fff;border-left-color:var(--line)}
 .again,.fill{border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0;background:#faf8f5}
 .fill{border-color:#f3c9ad;background:#fff7f0}
@@ -1020,7 +1035,17 @@ dialog.cart{background:#fff;border-left-color:var(--line)}
 .fill li b{display:block;font-family:var(--display);font-stretch:118%;font-size:15px;overflow-wrap:anywhere}
 .fill li small{color:var(--mute);font-size:12.5px}
 .fill li .cta{padding:9px 14px;font-size:14px;flex:none;min-height:40px}
-#shWa{text-align:center;text-decoration:none}
+.sh .pp>button{font:inherit;color:inherit;text-align:left;cursor:pointer}
+.sh .hint{color:var(--mute);font-size:12.5px;margin-top:-4px}
+.share{display:grid;gap:8px;width:100%;border-top:1px solid var(--line);padding-top:12px;margin-top:4px}
+.share .cta{text-align:left;text-decoration:none;display:block}
+.share .cta small{display:block;font-weight:500;font-size:12.5px;color:var(--mute);margin-top:2px}
+.fld select{width:100%;margin-top:6px;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:#fff;color:inherit;font:inherit}
+.finalnote{margin:6px 0 0;padding:12px;border-radius:12px;background:#faf8f5;border:1px solid var(--line);font-size:14.5px;color:var(--soft)}
+body.final>:not(dialog.sheet){display:none!important}
+body.final dialog.sheet::backdrop{background:#0b0c0e}
+body.final{background:#0b0c0e}
+body.final #sheet [hidden]{display:none!important}
 .cart header{background:rgba(255,255,255,.96)}
 </style>
 </body>
