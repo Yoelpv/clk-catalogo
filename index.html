@@ -521,27 +521,29 @@ dialog.cart[open]{animation:slide .3s cubic-bezier(.2,.8,.2,1)}
       <h2 id="sN"></h2>
       <p class="desc" id="sD"></p>
       <ul class="specs" id="sF"></ul>
-      <div class="pp"><button type="button" id="sBm" data-mode="mayor"><span>Precio Mayor, c/u</span><b class="num" id="sM"></b></button><button type="button" id="sBg" data-mode="gran"><span>Gran Mayor, c/u</span><b class="num" id="sG"></b></button></div>
-      <small class="hint" id="sHint">Toca una lista para calcular con ese precio.</small>
+      <div class="pp"><div id="sBd"><span>Detal</span><b class="num" id="sDt"></b></div><button type="button" id="sBm" data-mode="mayor"><span>Mayor</span><b class="num" id="sM"></b></button><button type="button" id="sBg" data-mode="gran"><span>Gran Mayor</span><b class="num" id="sG"></b></button></div>
+      <small class="hint" id="sHint"></small>
       <a class="cta" id="sAsk" href="#" target="_blank" rel="noopener" hidden>Pedir por WhatsApp</a>
       <p class="finalnote" id="sFinal" hidden>Producto original de la marca CLK. Para precio y disponibilidad, escríbele a quien te envió esta ficha.</p>
-      <div class="calc">
-        <div>Tu costo: <b class="num" id="sDz"></b></div>
-        <label for="sSell">¿A cuánto lo vendes en tu tienda? (USD c/u)</label><br>
-        <input id="sSell" type="number" step="0.1" min="0" inputmode="decimal"><span id="sGain" style="display:block;margin-top:8px">Escribe tu precio y te digo cuánto ganas.</span>
-      </div>
-      <div class="row">
-        <button class="cta" type="button" id="shAdd2">Agregar 12 al pedido</button>
-        <div class="share" id="shShare"><span class="eyebrow">Enviar esta ficha por WhatsApp</span>
-          <a class="cta ghost" id="shWa" href="#" target="_blank" rel="noopener">A un comerciante<small>Con precios al mayor y enlace para pedir</small></a>
-          <div class="mine"><b>Para tu cliente final, sin precios</b>
+      <details class="more" id="sCalcBox"><summary>Calcula cuánto ganas</summary>
+        <div class="calc">
+          <div>Tu costo: <b class="num" id="sDz"></b></div>
+          <label for="sSell">¿A cuánto lo vendes en tu tienda? (USD c/u)</label><br>
+          <input id="sSell" type="number" step="0.1" min="0" inputmode="decimal"><span id="sGain" style="display:block;margin-top:8px">Escribe tu precio y te digo cuánto ganas.</span>
+        </div></details>
+      <details class="more" id="shShare"><summary>Compartir este producto</summary>
+        <div class="shr"><a class="cta ghost" id="shWa" href="#" target="_blank" rel="noopener">Enviar por WhatsApp</a><button class="cta ghost" type="button" id="shCopy">Copiar enlace</button></div>
+        <div class="mine" hidden><b>Para tu cliente final, sin precios</b>
             <small>Pon tus datos una vez y cada producto llevará un botón de WhatsApp que te escribe a ti.</small>
             <label class="fld" for="revN">Nombre de tu tienda<input id="revN" maxlength="40" autocomplete="organization" placeholder="Ej.: Celulares El Punto"></label>
             <label class="fld" for="revW">Tu WhatsApp<input id="revW" maxlength="20" inputmode="tel" autocomplete="tel" placeholder="Ej.: 0412 1234567"></label>
             <small id="revNote">Se guardan solo en este teléfono y viajan dentro del enlace que tú envías.</small>
             <a class="cta ghost" id="shWaF" href="#" target="_blank" rel="noopener">Enviar este producto<small id="shWaFs">Abre tu catálogo sin precios con este producto arriba</small></a>
-            <a class="cta ghost" id="shWaAll" href="#" target="_blank" rel="noopener">Enviar mi catálogo completo<small>Todos los productos, sin precios</small></a></div></div>
-        <button class="cta ghost" type="button" id="shCopy">Copiar enlace del producto</button>
+            <a class="cta ghost" id="shWaAll" href="#" target="_blank" rel="noopener">Enviar mi catálogo completo<small>Todos los productos, sin precios</small></a></div></details>
+      <div class="buy" id="sBuy">
+        <div class="sq"><button type="button" id="sqMinus" aria-label="Quitar una unidad">−</button><b class="num" id="sQ" aria-live="polite">1</b><button type="button" id="sqPlus" aria-label="Agregar una unidad">+</button></div>
+        <button type="button" class="doz" id="sqDoz">+12</button>
+        <button class="cta" type="button" id="shAdd2">Agregar al pedido</button>
       </div>
     </div>
   </div>
@@ -968,6 +970,12 @@ function buildShare(p){
   $("shWaFs").textContent = w ? "Sin precios, con botón para escribirte al +" + w : "Sin tu WhatsApp, el botón le deja elegir a quién escribir";
   $("revNote").textContent = r.w && !w ? "Revisa el número: escríbelo con código de área, por ejemplo 0412 1234567." : "Se guardan solo en este teléfono y viajan dentro del enlace que tú envías.";
 }
+let sq = 1;   // cantidad elegida en la ficha
+function paintBuy(){
+  const out = isOut(curSku), had = state.cart[curSku] || 0; sq = Math.max(1, cap(curSku, sq) || 1);
+  $("sQ").textContent = sq; $("sqMinus").disabled = sq <= 1; ["sqPlus","sqDoz","shAdd2"].forEach(i => $(i).disabled = out);
+  $("shAdd2").textContent = out ? "Agotado" : had ? (sq === had ? "Listo" : "Actualizar") : "Agregar";
+}
 let curSku = null, FINAL = false;   // FINAL: ficha para cliente final, sin precios ni catálogo
 function openSheet(sku){
   const p = P.find(x => x.sku === sku); if(!p) return; curSku = sku;
@@ -976,16 +984,16 @@ function openSheet(sku){
   $("sT").textContent = p.tipo + (p.ref ? " · Ref. " + p.ref : "") + (st != null && st > 0 ? (st <= CONFIG.pocas ? " · Quedan " + st : " · " + st + " disponibles") : ""); $("sN").textContent = p.n;
   $("sD").textContent = DESC[p.sku] || ""; $("sD").hidden = !DESC[p.sku];
   $("sF").innerHTML = p.f.split(" · ").map(x => `<li>${x}</li>`).join("");
-  $("sM").textContent = usd(pv(p,"m")); $("sG").textContent = usd(pv(p,"g"));
-  $("sHint").textContent = "Toca una lista para calcular con ese precio. Detal (pedidos de menos de " + usd(CONFIG.minimoMayor) + "): " + usd(dPrice(p)) + " c/u, precio de muestra.";
+  $("sM").textContent = usd(pv(p,"m")); $("sG").textContent = usd(pv(p,"g")); $("sDt").textContent = usd(dPrice(p));
+  $("sHint").textContent = "Precio por unidad, en USD. Detal si tu pedido no llega a " + usd(CONFIG.minimoMayor) + " (precio de muestra); desde " + usd(CONFIG.minimoMayor) + " todo el pedido pasa a Mayor.";
   $("sBm").classList.toggle("act", state.mode !== "gran"); $("sBg").classList.toggle("act", state.mode === "gran");
   $("sDz").textContent = usd(price(p)) + " por unidad, " + usd(price(p)*12) + " la docena (" + (state.mode === "gran" ? "Gran Mayor" : "Precio Mayor") + ")"; $("sSell").value = ""; sheetGain();
-  $("shAdd2").disabled = isOut(sku); $("shAdd2").textContent = isOut(sku) ? "Agotado" : "Agregar " + CONFIG.packSize + " al pedido";
+  sq = state.cart[sku] || 1; paintBuy(); $("sCalcBox").open = false; $("shShare").open = false;
   { const ven = state.origen.startsWith("VEN-") ? "+v-" + state.origen.slice(4).toLowerCase() : "";
     const txt = [p.tipo + " " + p.n + " · CLK", DESC[p.sku] || "", p.f, "Precio Mayor " + usd(pv(p,"m")) + " · Gran Mayor " + usd(pv(p,"g")) + " (USD c/u)", "", "Míralo y arma tu pedido aquí:", CONFIG.urlPublica + "#p-" + p.sku + ven].filter((l,i,a) => l !== "" || a[i-1] !== "").join("\n");
     $("shWa").href = "https://wa.me/?text=" + encodeURIComponent(txt);
     buildShare(p); }
-  if(FINAL){ $("sT").textContent = "CLK · Modelo " + p.n; $("sN").textContent = ftitle(p); ["sBm","sBg","sHint","shShare","shAdd2","shCopy"].forEach(i => $(i).hidden = true); document.querySelector("#sheet .calc").hidden = true; $("sFinal").hidden = false;
+  if(FINAL){ $("sT").textContent = "CLK · Modelo " + p.n; $("sN").textContent = ftitle(p); ["sBd","sBm","sBg","sHint","shShare","sCalcBox","sBuy"].forEach(i => $(i).hidden = true); $("sFinal").hidden = false;
     if(REV.n){ $("sShop").hidden = false; $("sShop").textContent = "Te lo ofrece " + REV.n; }
     $("sAsk").hidden = false; $("sAsk").removeAttribute("href"); $("sAsk").removeAttribute("target"); $("sAsk").setAttribute("role", "button"); $("sAsk").textContent = "Agregar a mi pedido";
     $("sAsk").onclick = e => { e.preventDefault(); setQty(p.sku, (FCART[p.sku] || 0) + 1); closeSheet(); };
@@ -1043,10 +1051,13 @@ document.addEventListener("click", e => {
     $("pedido").scrollIntoView({ behavior:"smooth", block:"start" });
   }
   else if(b.id === "shClose") closeSheet();
-  else if(b.id === "shAdd2"){ setQty(curSku, (state.cart[curSku] || 0) + CONFIG.packSize); b.textContent = "Agregado"; setTimeout(() => b.textContent = "Agregar " + CONFIG.packSize + " al pedido", 1400); }
+  else if(b.id === "sqMinus"){ sq = Math.max(1, sq - 1); paintBuy(); }
+  else if(b.id === "sqPlus"){ sq = Math.min(9999, sq + 1); paintBuy(); }
+  else if(b.id === "sqDoz"){ sq = Math.min(9999, sq === 1 && !state.cart[curSku] ? CONFIG.packSize : sq + CONFIG.packSize); paintBuy(); }
+  else if(b.id === "shAdd2"){ setQty(curSku, sq); closeSheet(); }
   else if(b.id === "shCopy"){
     navigator.clipboard.writeText(CONFIG.urlPublica + "#p-" + curSku).then(() => b.textContent = "Enlace copiado", () => b.textContent = "No se pudo copiar");
-    setTimeout(() => b.textContent = "Copiar enlace del producto", 1800);
+    setTimeout(() => b.textContent = "Copiar enlace", 1800);
   }
   else if(b.id === "admApply"){
     const s = $("aSku").value, m = parseFloat($("aM").value), g = parseFloat($("aG").value);
@@ -1236,6 +1247,29 @@ body.final .tiers{display:none}
 .revbar .shop{font-size:14px;padding:7px 14px}
 .revbar a{display:none}
 body.final .hero p{font-size:15.5px}
+
+/* ficha compacta */
+.sh .pp{grid-template-columns:repeat(3,1fr)}
+.sh .pp>*{padding:8px 10px;min-width:0}
+.sh .pp b{font-size:21px}
+.sh .hint{margin-top:-2px}
+.sh .more{border:1px solid var(--line);border-radius:12px;background:#faf8f5}
+.sh .more summary{cursor:pointer;padding:12px 14px;font-weight:700;font-size:14.5px;list-style:none;display:flex;justify-content:space-between;align-items:center}
+.sh .more summary::-webkit-details-marker{display:none}
+.sh .more summary::after{content:"+";font-size:20px;font-weight:400;color:var(--mute)}
+.sh .more[open] summary::after{content:"−"}
+.sh .more .calc{border:0;border-top:1px solid var(--line);border-radius:0 0 12px 12px}
+.sh .shr{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 12px 12px}
+.sh .shr .cta{justify-content:center;text-align:center;padding:11px 8px;font-size:14px}
+.sh .buy{position:sticky;bottom:0;z-index:3;display:flex;gap:8px;align-items:stretch;background:#fff;margin:auto -22px 0;padding:12px 22px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);box-shadow:0 -10px 24px -18px rgba(0,0,0,.35)}
+.sh .buy .sq{display:flex;align-items:center;border:1px solid var(--line);border-radius:12px;overflow:hidden;flex:none}
+.sh .buy .sq button{width:42px;height:48px;border:0;background:#fff;font-size:22px;cursor:pointer;color:inherit}
+.sh .buy .sq button:disabled{opacity:.35}
+.sh .buy .sq b{min-width:38px;text-align:center;font-size:17px}
+.sh .buy .doz{flex:none;border:1px solid var(--line);border-radius:12px;background:#faf8f5;padding:0 12px;font:inherit;font-weight:700;cursor:pointer;color:inherit}
+.sh .buy .cta{flex:1;justify-content:center;text-align:center;padding:0 10px;min-height:48px;font-size:15px}
+.sh .tx{padding-bottom:0}
+@media (max-width:700px){.sh .ph{min-height:200px}}
 </style>
 </body>
 </html>
