@@ -643,7 +643,7 @@ function paintShow(){
   $("shMode").textContent = state.mode === "gran" ? "Gran Mayor, c/u" : "Precio Mayor, c/u";
   $("shAdd").textContent = "Agregar " + CONFIG.packSize;
   if(FINAL){ $("shImg").style.cursor = "pointer"; $("shImg").dataset.open = p.sku;
-    $("shTag").textContent = PINNED && showIdx === 0 ? "El que te recomiendan" : "Más productos · " + (showIdx+1) + " de " + SHOW.length;
+    $("shTag").textContent = (PINNED && showIdx === 0 ? "El que te recomiendan" : "Destacado · " + (showIdx+1) + " de " + SHOW.length) + " · Modelo " + p.n; $("shName").textContent = ftitle(p);
     $("shWhy").textContent = DESC[p.sku] || (p.tipo + ". " + p.f + ".");
     let a = $("shAsk"); if(!a){ const q = document.createElement("div"); q.id = "shFq"; $("shAdd").after(q);
       a = document.createElement("a"); a.id = "shAsk"; a.target = "_blank"; a.rel = "noopener"; q.after(a); }
@@ -659,9 +659,23 @@ let showTimer = setInterval(() => goShow(showIdx + 1), 4600);
 
 /* ========= Catálogo ========= */
 function renderChips(){
-  $("chips").innerHTML = CATS.map(c => `<button type="button" data-cat="${c}" aria-pressed="${c===state.cat}">${c}${c===SPOT ? " · esta semana" : ""}</button>`).join("");
+  $("chips").innerHTML = CATS.map(c => `<button type="button" data-cat="${c}" aria-pressed="${c===state.cat}">${c}${c===SPOT && !FINAL ? " · esta semana" : ""}</button>`).join("");
 }
 function renderGrid(){
+  if(FINAL){
+    const q = state.q.trim().toLowerCase();
+    const list = P.filter(p => (state.cat === "Todos" || p.cat === state.cat) && (!q || (ftitle(p) + " " + p.n + " " + p.tipo + " " + p.f + " " + (DESC[p.sku] || "")).toLowerCase().includes(q)));
+    const card = p => `<article class="card2 fc${FCART[p.sku] ? " in" : ""}">
+      <div class="ph" data-open="${p.sku}">${pic(p, 'loading="lazy"')}</div>
+      <div class="bd"><h3><button type="button" class="lk" data-open="${p.sku}">${ftitle(p)}</button></h3>
+        <span class="ref">Modelo ${p.n}</span><p class="ft">${p.f}</p>
+        <div data-fq="${p.sku}">${fqHtml(p)}</div></div></article>`;
+    $("orderNote").textContent = "Elige, agrega a tu pedido y envíalo por WhatsApp. Aquí no hay precios: te los confirman al momento.";
+    $("grid").innerHTML = !list.length ? `<p class="empty">Nada coincide con esa búsqueda. Prueba con otra palabra.</p>`
+      : ["Cargadores","Cables","Audio"].filter(c => list.some(p => p.cat === c)).map(c => { const g = list.filter(p => p.cat === c);
+          return `<h3 class="gh">${c} <span>${g.length} ${g.length === 1 ? "producto" : "productos"}</span></h3>` + g.map(card).join(""); }).join("");
+    return;
+  }
   const q = state.q.trim().toLowerCase(), pr = activePromo();
   const list = ORDER.filter(p => (state.cat==="Todos" || p.cat===state.cat) &&
     (!q || (p.n+" "+p.tipo+" "+p.f+" "+p.ref).toLowerCase().includes(q)));
@@ -870,6 +884,9 @@ const DESC = {
 /* ========= Ficha de producto ========= */
 const waNum = v => { let d = String(v || "").replace(/\D/g, ""); if(/^0\d{10}$/.test(d)) d = "58" + d.slice(1); else if(/^4\d{9}$/.test(d)) d = "58" + d; return /^\d{8,15}$/.test(d) ? d : ""; };
 let REV = { n:"", w:"" }, PINNED = "";
+const SING = { Cargadores:"Cargador", Cables:"Cable", Audio:"" };
+const conn = p => { if(p.cat !== "Cables") return ""; const sgm = p.f.split(" · ").find(x => /tipo c|iphone|v8|usb/i.test(x)); return sgm || p.n.split(" ").slice(1).join(" "); };
+const ftitle = p => { const sg = SING[p.cat] || "", t = p.tipo, base = !sg || t.toLowerCase().startsWith(sg.toLowerCase()) ? t : sg + " " + t.charAt(0).toLowerCase() + t.slice(1), c = conn(p); return c ? base + ", " + c : base; };
 const FCART = {};                                   // pedido del cliente final: vive solo en esta visita
 const cartRef = () => FINAL ? FCART : state.cart;
 const fqHtml = p => { const n = FCART[p.sku] || 0; return n
@@ -878,7 +895,7 @@ const fqHtml = p => { const n = FCART[p.sku] || 0; return n
 function finalText(){
   const items = P.filter(p => FCART[p.sku] > 0);
   return ["Hola" + (REV.n ? " " + REV.n : "") + ", quiero pedir estos productos CLK:", "",
-    ...items.map(p => `• ${FCART[p.sku]} x ${p.tipo} ${p.n}`), "",
+    ...items.map(p => `• ${FCART[p.sku]} x ${ftitle(p)} (${p.n})`), "",
     state.tienda ? "Mi nombre: " + state.tienda : "", "¿Me dices el precio total y la disponibilidad?"].filter((l,i,a) => l !== "" || a[i-1] !== "").join("\n");
 }
 function renderFinal(){
@@ -886,7 +903,7 @@ function renderFinal(){
   document.querySelectorAll("[data-fq]").forEach(el => { const p = P.find(x => x.sku === el.dataset.fq); if(p){ el.innerHTML = fqHtml(p); el.closest(".card2").classList.toggle("in", !!FCART[p.sku]); } });
   const hp = SHOW[showIdx]; if($("shFq") && hp) $("shFq").innerHTML = fqHtml(hp);
   $("lines").innerHTML = items.map(p => `<li>${p.noimg ? '<span class="th"></span>' : `<img class="th" src="../img/${p.sku}.jpg" alt="">`}
-    <div class="ln"><b>${p.n}</b><small>${p.tipo}</small>
+    <div class="ln"><b>${ftitle(p)}</b><small>Modelo ${p.n}</small>
       <div class="qty"><button type="button" data-act="dec" data-sku="${p.sku}" aria-label="Quitar una unidad de ${p.n}">−</button><span class="num">${FCART[p.sku]}</span><button type="button" data-act="inc" data-sku="${p.sku}" aria-label="Agregar una unidad de ${p.n}">+</button></div></div>
     <div class="rt"><button class="x" type="button" data-act="del" data-sku="${p.sku}">Quitar</button></div></li>`).join("");
   $("cartT").textContent = "Tu pedido"; $("cartMeta").textContent = REV.n ? "Para " + REV.n + " · sin precios: te los confirma por WhatsApp" : "Sin precios: te los confirman por WhatsApp";
@@ -901,23 +918,25 @@ function renderFinal(){
   document.querySelector('label[for="tienda"]').firstChild.textContent = "Tu nombre";
 }
 const finalTail = () => (REV.w ? "+w-" + REV.w : "") + (REV.n ? "+t-" + encodeURIComponent(REV.n).replace(/\+/g, "%2B") : "");
-const askTxt = p => "Hola" + (REV.n ? " " + REV.n : "") + (p ? ", me interesa el " + p.tipo + " " + p.n + " (CLK). ¿Me dices precio y disponibilidad?" : ", vi tu catálogo CLK y quiero información.");
+const askTxt = p => "Hola" + (REV.n ? " " + REV.n : "") + (p ? ", me interesa: " + ftitle(p) + " (CLK " + p.n + "). ¿Me dices precio y disponibilidad?" : ", vi tu catálogo CLK y quiero información.");
 const askUrl = p => "https://wa.me/" + (REV.w || "") + "?text=" + encodeURIComponent(askTxt(p));
 const askLabel = () => REV.w ? "Pedir por WhatsApp" : "Preguntar por WhatsApp";
 function applyFinal(){
   document.body.classList.add("final"); document.title = "CLK · " + (REV.n || "Catálogo");
-  const h = document.querySelector(".hero");
-  h.querySelector(".eyebrow").textContent = "Productos originales CLK";
+  const who = REV.n || "quien te envió este catálogo", br = document.querySelector(".brand"), h = document.querySelector(".hero");
+  br.querySelector(".p").textContent = REV.n || ""; br.querySelector(".p").classList.add("st"); br.setAttribute("aria-label", (REV.n ? REV.n + ", " : "") + "productos CLK");
+  if(!REV.n){ br.querySelector(".p").hidden = true; br.querySelector(".x").hidden = true; }
+  h.querySelector(".eyebrow").textContent = REV.n ? "Catálogo de " + REV.n : "Productos originales CLK";
   h.querySelector("h1").innerHTML = "Carga y conecta con <em>CLK</em>.";
-  h.querySelector("p").textContent = "Cables, cargadores y audio originales. Elige el que te gusta y pídelo por WhatsApp" + (REV.n ? " a " + REV.n : "") + ".";
-  h.querySelector('.row a[href="#catalogo"]').textContent = "Ver productos";
-  document.querySelector("#catalogo h2").textContent = "Productos CLK";
-  if((REV.n || REV.w) && !$("revBar")){ const b = document.createElement("div"); b.className = "revbar"; b.id = "revBar";
-    if(REV.n){ const t = document.createElement("span"); t.className = "shop"; t.textContent = "Te lo ofrece " + REV.n; b.appendChild(t); }
-    if(REV.w){ const a = document.createElement("a"); a.className = "cta ghost"; a.target = "_blank"; a.rel = "noopener"; a.href = askUrl(null); a.textContent = "Escribir por WhatsApp"; b.appendChild(a); }
-    h.querySelector(".row").before(b); }
+  h.querySelector("p").textContent = "Elige lo que necesitas, arma tu pedido y envíalo por WhatsApp. " + who.charAt(0).toUpperCase() + who.slice(1) + " te confirma precio y entrega.";
+  h.querySelector('.row a[href="#catalogo"]').textContent = "Ver todos los productos";
   h.querySelector(".row").before($("show"));
-  $("panel").hidden = true; renderGrid(); paintShow(); renderFinal();
+  document.querySelector("#catalogo h2").textContent = "Elige tus productos";
+  $("q").placeholder = "Buscar: cargador, tipo C, audífonos";
+  const tr = document.querySelectorAll(".trust .wrap>div p");
+  [["Productos originales","Marca CLK, Vive el futuro"],["100% garantizados","Así lo respalda la marca CLK"],["Pides por WhatsApp","Te confirman precio y entrega"]].forEach((t,i) => { if(tr[i]){ tr[i].querySelector("b").textContent = t[0]; tr[i].querySelector("span").textContent = t[1]; } });
+  document.querySelector(".foot .wrap").textContent = (REV.n ? "Catálogo de " + REV.n + ". " : "") + "Productos de la marca CLK. Los precios y la disponibilidad se confirman por WhatsApp al enviar tu pedido.";
+  $("panel").hidden = true; renderChips(); renderGrid(); paintShow(); renderFinal();
 }   // datos del revendedor que llegan en el enlace de la ficha de cliente
 function buildShare(p){
   const r = state.rev || {}, w = waNum(r.w), n = (r.n || "").trim().slice(0, 40);
@@ -944,7 +963,7 @@ function openSheet(sku){
     const txt = [p.tipo + " " + p.n + " · CLK", DESC[p.sku] || "", p.f, "Precio Mayor " + usd(pv(p,"m")) + " · Gran Mayor " + usd(pv(p,"g")) + " (USD c/u)", "", "Míralo y arma tu pedido aquí:", CONFIG.urlPublica + "#p-" + p.sku + ven].filter((l,i,a) => l !== "" || a[i-1] !== "").join("\n");
     $("shWa").href = "https://wa.me/?text=" + encodeURIComponent(txt);
     buildShare(p); }
-  if(FINAL){ $("sT").textContent = p.tipo + " · CLK"; ["sBm","sBg","sHint","shShare","shAdd2","shCopy"].forEach(i => $(i).hidden = true); document.querySelector("#sheet .calc").hidden = true; $("sFinal").hidden = false;
+  if(FINAL){ $("sT").textContent = "CLK · Modelo " + p.n; $("sN").textContent = ftitle(p); ["sBm","sBg","sHint","shShare","shAdd2","shCopy"].forEach(i => $(i).hidden = true); document.querySelector("#sheet .calc").hidden = true; $("sFinal").hidden = false;
     if(REV.n){ $("sShop").hidden = false; $("sShop").textContent = "Te lo ofrece " + REV.n; }
     $("sAsk").hidden = false; $("sAsk").removeAttribute("href"); $("sAsk").removeAttribute("target"); $("sAsk").setAttribute("role", "button"); $("sAsk").textContent = "Agregar a mi pedido";
     $("sAsk").onclick = e => { e.preventDefault(); setQty(p.sku, (FCART[p.sku] || 0) + 1); closeSheet(); };
@@ -1144,10 +1163,25 @@ dialog.sheet,dialog.cart,.sh,.sh *{color-scheme:only light}
 .shop{display:inline-block;align-self:flex-start;font-weight:700;font-size:13px;border-radius:999px;padding:5px 12px;background:var(--orange);color:#160d06}
 #sAsk{text-align:center;text-decoration:none;display:block}
 /* Modo cliente final: toda la landing, sin precios, sin pedido al mayor y sin datos del mayorista */
-body.final .tick,body.final .kits,body.final .order,body.final .promo,body.final .adm,body.final #dockBar,body.final #totUsd,body.final #again,body.final #fill,body.final #copy,body.final #who,body.final #canalFld,body.final label[for="ciudad"],body.final .visit,body.final .foot,
+body.final .tick,body.final .kits,body.final .order,body.final .promo,body.final .adm,body.final #dockBar,body.final #totUsd,body.final #again,body.final #fill,body.final #copy,body.final #who,body.final #canalFld,body.final label[for="ciudad"],body.final .visit,
 body.final .seg,body.final #openChip,body.final .top nav,body.final .hero .quick,body.final .hero .row a[href="#kits"],
-body.final .show .pr,body.final #shAdd,body.final .trust .wrap>div:nth-child(1),body.final .trust .wrap>div:nth-child(3),body.final #orderNote{display:none!important}
-body.final .trust .wrap{grid-template-columns:1fr}
+body.final .show .pr,body.final #shAdd,body.final .revbar{display:none!important}
+body.final .brand .st{letter-spacing:.01em;font-stretch:112%;font-size:17px;max-width:52vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#f5f2ed}
+body.final .grid{grid-template-columns:1fr;gap:10px}
+@media (min-width:760px){body.final .grid{grid-template-columns:1fr 1fr}}
+body.final .card2.fc{flex-direction:row;align-items:stretch;background:#fff;animation:none}
+body.final .card2.fc .ph{flex:0 0 36%;max-width:180px;aspect-ratio:auto;min-height:148px}
+body.final .card2.fc .bd{padding:12px 14px;gap:3px;justify-content:center;min-width:0}
+body.final .card2.fc h3{font-size:17px;line-height:1.2}
+body.final .card2.fc .ref{font-size:12.5px;color:var(--mute)}
+body.final .card2.fc .ft{font-size:13.5px;margin:2px 0 0}
+body.final .card2.fc .ask{width:auto;align-self:flex-start;padding:10px 16px;margin-top:8px;font-size:14.5px}
+body.final .card2.fc .fqty{margin-top:8px}
+.gh{grid-column:1/-1;margin:16px 0 0;font-family:var(--display);font-stretch:118%;font-size:23px;font-weight:900;display:flex;align-items:baseline;gap:10px}
+.gh:first-child{margin-top:4px}
+.gh span{font-family:var(--body);font-stretch:100%;font-size:13px;font-weight:600;color:var(--mute)}
+body.final #orderNote{color:var(--soft);font-size:14.5px}
+body.final .foot{padding-bottom:96px}
 body.final .hero .wrap{display:block;padding-block:26px 30px;max-width:640px}
 body.final .hero h1{font-size:clamp(30px,7vw,44px)}
 body.final .hero p{margin-bottom:12px}
