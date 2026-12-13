@@ -512,9 +512,10 @@ dialog.cart[open]{animation:slide .3s cubic-bezier(.2,.8,.2,1)}
   </div>
 </div></dialog>
 <dialog class="sheet" id="sheet" aria-labelledby="sN">
+  <div class="grab" aria-hidden="true"></div>
   <button class="x" type="button" id="shClose" aria-label="Cerrar">×</button>
   <div class="sh">
-    <div class="ph"><img id="sImg" alt=""></div>
+    <div class="ph" id="sPh" role="button" tabindex="0" aria-label="Ampliar la foto"><img id="sImg" alt=""></div>
     <div class="tx">
       <span class="shop" id="sShop" hidden></span>
       <span class="eyebrow" id="sT"></span>
@@ -525,13 +526,14 @@ dialog.cart[open]{animation:slide .3s cubic-bezier(.2,.8,.2,1)}
       <small class="hint" id="sHint"></small>
       <a class="cta" id="sAsk" href="#" target="_blank" rel="noopener" hidden>Pedir por WhatsApp</a>
       <p class="finalnote" id="sFinal" hidden>Producto original de la marca CLK. Para precio y disponibilidad, escríbele a quien te envió esta ficha.</p>
-      <details class="more" id="sCalcBox"><summary>Calcula cuánto ganas</summary>
+      <div class="tools" id="sTools"><button type="button" id="tCalc" aria-expanded="false">Calcular ganancia</button><button type="button" id="tShare" aria-expanded="false">Compartir</button></div>
+      <div class="more" id="sCalcBox" hidden>
         <div class="calc">
           <div>Tu costo: <b class="num" id="sDz"></b></div>
           <label for="sSell">¿A cuánto lo vendes en tu tienda? (USD c/u)</label><br>
           <input id="sSell" type="number" step="0.1" min="0" inputmode="decimal"><span id="sGain" style="display:block;margin-top:8px">Escribe tu precio y te digo cuánto ganas.</span>
-        </div></details>
-      <details class="more" id="shShare"><summary>Compartir este producto</summary>
+        </div></div>
+      <div class="more" id="shShare" hidden>
         <div class="shr"><a class="cta ghost" id="shWa" href="#" target="_blank" rel="noopener">Enviar por WhatsApp</a><button class="cta ghost" type="button" id="shCopy">Copiar enlace</button></div>
         <div class="mine" hidden><b>Para tu cliente final, sin precios</b>
             <small>Pon tus datos una vez y cada producto llevará un botón de WhatsApp que te escribe a ti.</small>
@@ -539,7 +541,7 @@ dialog.cart[open]{animation:slide .3s cubic-bezier(.2,.8,.2,1)}
             <label class="fld" for="revW">Tu WhatsApp<input id="revW" maxlength="20" inputmode="tel" autocomplete="tel" placeholder="Ej.: 0412 1234567"></label>
             <small id="revNote">Se guardan solo en este teléfono y viajan dentro del enlace que tú envías.</small>
             <a class="cta ghost" id="shWaF" href="#" target="_blank" rel="noopener">Enviar este producto<small id="shWaFs">Abre tu catálogo sin precios con este producto arriba</small></a>
-            <a class="cta ghost" id="shWaAll" href="#" target="_blank" rel="noopener">Enviar mi catálogo completo<small>Todos los productos, sin precios</small></a></div></details>
+            <a class="cta ghost" id="shWaAll" href="#" target="_blank" rel="noopener">Enviar mi catálogo completo<small>Todos los productos, sin precios</small></a></div></div>
       <div class="buy" id="sBuy">
         <div class="sq"><button type="button" id="sqMinus" aria-label="Quitar una unidad">−</button><b class="num" id="sQ" aria-live="polite">1</b><button type="button" id="sqPlus" aria-label="Agregar una unidad">+</button></div>
         <button type="button" class="doz" id="sqDoz">+12</button>
@@ -988,12 +990,12 @@ function openSheet(sku){
   $("sHint").textContent = "Precio por unidad, en USD. Detal si tu pedido no llega a " + usd(CONFIG.minimoMayor) + " (precio de muestra); desde " + usd(CONFIG.minimoMayor) + " todo el pedido pasa a Mayor.";
   $("sBm").classList.toggle("act", state.mode !== "gran"); $("sBg").classList.toggle("act", state.mode === "gran");
   $("sDz").textContent = usd(price(p)) + " por unidad, " + usd(price(p)*12) + " la docena (" + (state.mode === "gran" ? "Gran Mayor" : "Precio Mayor") + ")"; $("sSell").value = ""; sheetGain();
-  sq = state.cart[sku] || 1; paintBuy(); $("sCalcBox").open = false; $("shShare").open = false;
+  sq = state.cart[sku] || 1; paintBuy(); toolPanel(null); $("sheet").querySelector(".sh").classList.remove("big"); $("sheet").classList.remove("out"); $("sheet").style.transform = "";
   { const ven = state.origen.startsWith("VEN-") ? "+v-" + state.origen.slice(4).toLowerCase() : "";
     const txt = [p.tipo + " " + p.n + " · CLK", DESC[p.sku] || "", p.f, "Precio Mayor " + usd(pv(p,"m")) + " · Gran Mayor " + usd(pv(p,"g")) + " (USD c/u)", "", "Míralo y arma tu pedido aquí:", CONFIG.urlPublica + "#p-" + p.sku + ven].filter((l,i,a) => l !== "" || a[i-1] !== "").join("\n");
     $("shWa").href = "https://wa.me/?text=" + encodeURIComponent(txt);
     buildShare(p); }
-  if(FINAL){ $("sT").textContent = "CLK · Modelo " + p.n; $("sN").textContent = ftitle(p); ["sBd","sBm","sBg","sHint","shShare","sCalcBox","sBuy"].forEach(i => $(i).hidden = true); $("sFinal").hidden = false;
+  if(FINAL){ $("sT").textContent = "CLK · Modelo " + p.n; $("sN").textContent = ftitle(p); ["sBd","sBm","sBg","sHint","shShare","sCalcBox","sBuy","sTools"].forEach(i => $(i).hidden = true); $("sFinal").hidden = false;
     if(REV.n){ $("sShop").hidden = false; $("sShop").textContent = "Te lo ofrece " + REV.n; }
     $("sAsk").hidden = false; $("sAsk").removeAttribute("href"); $("sAsk").removeAttribute("target"); $("sAsk").setAttribute("role", "button"); $("sAsk").textContent = "Agregar a mi pedido";
     $("sAsk").onclick = e => { e.preventDefault(); setQty(p.sku, (FCART[p.sku] || 0) + 1); closeSheet(); };
@@ -1001,7 +1003,17 @@ function openSheet(sku){
   const d = $("sheet"); if(!d.open) d.showModal();
   try { if(!FINAL) history.replaceState(null, "", "#p-" + sku); } catch(e){}
 }
-function closeSheet(){ const d = $("sheet"); if(d.open) d.close(); }
+const isPhone = () => matchMedia("(max-width:700px)").matches;
+function toolPanel(which){ [["tCalc","sCalcBox"],["tShare","shShare"]].forEach(([b,pn]) => { const on = which === pn && $(pn).hidden; $(pn).hidden = !on; $(b).setAttribute("aria-expanded", on); }); if(which && !$(which).hidden) $(which).scrollIntoView({ block:"nearest", behavior:"smooth" }); }
+function closeSheet(now){ const d = $("sheet"); if(!d.open) return;
+  if(now === true || !isPhone() || matchMedia("(prefers-reduced-motion:reduce)").matches){ d.close(); d.style.transform = ""; return; }
+  d.classList.add("out"); setTimeout(() => { if(d.open && d.classList.contains("out")) d.close(); d.classList.remove("out"); d.style.transform = ""; }, 170); }
+$("sPh").addEventListener("click", () => $("sheet").querySelector(".sh").classList.toggle("big"));
+$("sPh").addEventListener("keydown", e => { if(e.key === "Enter" || e.key === " "){ e.preventDefault(); $("sPh").click(); } });
+{ let y0 = null, dy = 0; const d = $("sheet");   // bajar el dedo cierra la hoja
+  d.addEventListener("touchstart", e => { y0 = d.scrollTop <= 0 && !e.target.closest("input,select,.buy") ? e.touches[0].clientY : null; dy = 0; }, { passive:true });
+  d.addEventListener("touchmove", e => { if(y0 == null) return; dy = e.touches[0].clientY - y0; if(dy > 0 && d.scrollTop <= 0){ d.style.transition = "none"; d.style.transform = "translateY(" + dy + "px)"; } else if(dy < 0){ y0 = null; d.style.transform = ""; } }, { passive:true });
+  d.addEventListener("touchend", () => { d.style.transition = ""; if(y0 != null && dy > 90) closeSheet(); else d.style.transform = ""; y0 = null; dy = 0; }); }
 $("sheet").addEventListener("close", () => { if(FINAL) return; try { history.replaceState(null, "", "#catalogo"); } catch(e){} });
 $("sheet").addEventListener("click", e => { if(e.target === $("sheet")) closeSheet(); });
 function sheetGain(){
@@ -1051,6 +1063,8 @@ document.addEventListener("click", e => {
     $("pedido").scrollIntoView({ behavior:"smooth", block:"start" });
   }
   else if(b.id === "shClose") closeSheet();
+  else if(b.id === "tCalc") toolPanel("sCalcBox");
+  else if(b.id === "tShare") toolPanel("shShare");
   else if(b.id === "sqMinus"){ sq = Math.max(1, sq - 1); paintBuy(); }
   else if(b.id === "sqPlus"){ sq = Math.min(9999, sq + 1); paintBuy(); }
   else if(b.id === "sqDoz"){ sq = Math.min(9999, sq === 1 && !state.cart[curSku] ? CONFIG.packSize : sq + CONFIG.packSize); paintBuy(); }
@@ -1270,6 +1284,35 @@ body.final .hero p{font-size:15.5px}
 .sh .buy .cta{flex:1;justify-content:center;text-align:center;padding:0 10px;min-height:48px;font-size:15px}
 .sh .tx{padding-bottom:0}
 @media (max-width:700px){.sh .ph{min-height:200px}}
+
+/* hoja que sube desde abajo (teléfono) */
+.sh .tools{display:flex;gap:8px}
+.sh .tools button{flex:1;border:1px solid var(--line);border-radius:999px;background:#fff;padding:9px 10px;font:inherit;font-size:13.5px;font-weight:600;color:inherit;cursor:pointer}
+.sh .tools button[aria-expanded="true"]{border-color:var(--orange);background:#fff5ee}
+.sh .more .calc{border:0;border-radius:12px}
+.sh .more .shr{padding:12px}
+.sh .ph{cursor:zoom-in}
+dialog.sheet .grab{display:none}
+@media (max-width:700px){
+  dialog.sheet{position:fixed;inset:auto 0 0 0;margin:0;width:100%;max-width:100%;max-height:84dvh;border:0;border-radius:22px 22px 0 0;box-shadow:0 -18px 50px -20px rgba(0,0,0,.45);transition:transform .17s ease-in}
+  dialog.sheet[open]{animation:sheetUp .26s cubic-bezier(.2,.8,.2,1)}
+  dialog.sheet.out{transform:translateY(100%)!important}
+  dialog.sheet::backdrop{background:rgba(8,9,11,.38);backdrop-filter:none}
+  dialog.sheet .grab{display:block;width:40px;height:4px;border-radius:4px;background:#d8d3cc;margin:8px auto 0}
+  dialog.sheet .x{top:14px;right:12px;width:32px;height:32px;font-size:18px;border-color:var(--line)}
+  .sh{display:grid;grid-template-columns:104px minmax(0,1fr);gap:8px 14px;padding:10px 16px 0;align-items:start}
+  .sh .tx{display:contents}
+  .sh .ph{grid-column:1;grid-row:span 3;width:104px;height:104px;min-height:0;border-radius:14px;overflow:hidden}
+  .sh .tx>*{grid-column:1/-1}
+  .sh .tx>#sShop,.sh .tx>#sT,.sh .tx>#sN,.sh .tx>#sD{grid-column:2}
+  .sh #sT{padding-right:34px;margin-top:4px}
+  .sh h2{font-size:24px;line-height:1.05;margin:0}
+  .sh .desc{font-size:13.5px;line-height:1.4}
+  .sh.big .ph{grid-column:1/-1;grid-row:auto;width:100%;height:270px;cursor:zoom-out}
+  .sh.big .tx>*{grid-column:1/-1}
+  .sh .buy{margin:6px -16px 0;padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+}
+@keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}
 </style>
 </body>
 </html>
