@@ -22,7 +22,7 @@
    que se carga hasta el mínimo de compra. Todo lo demás, quieto y limpio. */
 :root{
   --ink:#08090b; --panel:#111418; --panel2:#171b21; --line:#252b33; --steel:#2f5876;
-  --orange:#ff6a1a; --glow:rgba(255,106,26,.55); --paper:#f5f2ed; --mute:#97a1ac; --ok:#3ddc97;
+  --orange:#ff6a1a; --glow:rgba(255,106,26,.55); --paper:#f5f2ed; --mute:#97a1ac; --ok:#3ddc97; --soft:#cdd3d9;
   --display:"Archivo","Arial Narrow",system-ui,sans-serif; --body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
   color-scheme:dark;
 }
@@ -42,6 +42,7 @@ button,input{font:inherit;color:inherit}
 .cta.ghost{background:rgba(255,255,255,.04);color:var(--paper);border:1px solid var(--line)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+
 </head>
 <body>
 
@@ -59,7 +60,7 @@ button,input{font:inherit;color:inherit}
 .brand .c{display:flex;align-items:center;gap:7px;font-family:var(--display);font-stretch:125%;font-weight:900;font-size:22px;color:var(--orange)}
 .brand svg{width:22px;height:22px;filter:drop-shadow(0 0 6px var(--glow))}
 .top nav{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
-.top nav a{font-weight:600;font-size:14px;text-decoration:none;border-radius:999px;padding:7px 12px;color:#cfd6dc}
+.top nav a{font-weight:600;font-size:14px;text-decoration:none;border-radius:999px;padding:7px 12px;color:var(--soft)}
 .top nav a:hover{color:var(--orange)}
 .top nav a.ig{border:1px solid var(--line)}
 @media (max-width:700px){.top nav a:not(.ig){display:none}.top nav{margin-left:0}}
@@ -93,7 +94,7 @@ button,input{font:inherit;color:inherit}
 .hero .wrap{position:relative;z-index:1;display:grid;grid-template-columns:1.1fr .9fr;gap:34px;align-items:center;padding-block:54px 46px}
 .hero h1{font-size:clamp(38px,6.6vw,76px);font-weight:900;letter-spacing:-.025em}
 .hero h1 em{font-style:normal;color:var(--orange);text-shadow:0 0 34px var(--glow)}
-.hero p{color:#cdd3d9;max-width:50ch;margin:18px 0 24px;font-size:18px}
+.hero p{color:var(--soft);max-width:50ch;margin:18px 0 24px;font-size:18px}
 .hero .row{display:flex;gap:10px;flex-wrap:wrap}
 .quick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:22px;max-width:520px}
 .quick a{text-decoration:none;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:rgba(17,20,24,.7);backdrop-filter:blur(6px);transition:border-color .2s,transform .2s;min-width:0}
@@ -168,7 +169,7 @@ button,input{font:inherit;color:inherit}
 .promo{border-block:1px solid #5a2c12;background:linear-gradient(90deg,rgba(255,106,26,.20),rgba(255,106,26,.04))}
 .promo .wrap{display:flex;gap:12px 22px;align-items:center;flex-wrap:wrap;padding-block:14px}
 .promo b{font-family:var(--display);font-stretch:118%;font-size:18px}
-.promo p{margin:0;color:#d8dde2;flex:1 1 280px;font-size:15px}
+.promo p{margin:0;color:var(--soft);flex:1 1 280px;font-size:15px}
 .tag{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;border:1px dashed var(--orange);color:var(--orange);border-radius:6px;padding:3px 7px}
 .clock{font-family:var(--display);font-weight:800;font-size:18px;background:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 10px;white-space:nowrap}
 .promo[hidden]{display:none}
@@ -200,7 +201,7 @@ button,input{font:inherit;color:inherit}
 .kit.mid{border-color:var(--orange)}
 .kit h3{font-size:22px;font-weight:800}
 .kit .big{font-family:var(--display);font-weight:900;font-size:40px;color:var(--orange);text-shadow:0 0 22px var(--glow);line-height:1}
-.kit ul{list-style:none;margin:4px 0 8px;padding:0;color:#cdd3d9;font-size:13.5px;display:grid;gap:3px}
+.kit ul{list-style:none;margin:4px 0 8px;padding:0;color:var(--soft);font-size:13.5px;display:grid;gap:3px}
 .kit .thumbs{display:flex;margin:2px 0 4px}
 .kit .thumbs img{width:44px;height:44px;border-radius:10px;object-fit:cover;border:2px solid #0f1216;margin-right:-10px;background:var(--steel)}
 .kit .cta{margin-top:auto;position:relative}
@@ -225,7 +226,7 @@ button,input{font:inherit;color:inherit}
 .seg button[aria-pressed="true"]{background:var(--orange);color:#160d06;box-shadow:0 0 18px -4px var(--glow)}
 .search{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:9px 12px;min-width:0;width:220px}
 .chips{display:flex;gap:8px;flex-wrap:wrap;padding-top:10px}
-.chips button{border:1px solid var(--line);background:transparent;border-radius:999px;padding:6px 13px;cursor:pointer;font-weight:600;font-size:14px;color:#cfd6dc}
+.chips button{border:1px solid var(--line);background:transparent;border-radius:999px;padding:6px 13px;cursor:pointer;font-weight:600;font-size:14px;color:var(--soft)}
 .chips button[aria-pressed="true"]{border-color:var(--orange);color:var(--orange);box-shadow:inset 0 0 14px -6px var(--orange)}
 .note{color:var(--mute);font-size:13px;margin:10px 0 0}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(236px,1fr));gap:14px;padding-top:16px}
@@ -242,7 +243,7 @@ button,input{font:inherit;color:inherit}
 .card2 .bd{padding:13px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
 .card2 h3{font-size:19px;font-weight:800;overflow-wrap:anywhere}
 .ref{color:var(--mute);font-size:12.500px}
-.ft{color:#c3cad1;font-size:13.500px;margin:0}
+.ft{color:var(--soft);font-size:13.500px;margin:0}
 .prices{display:flex;align-items:center;gap:10px;margin-top:auto;padding-top:8px;flex-wrap:wrap}
 .pill{font-family:var(--display);font-stretch:118%;font-weight:900;font-size:22px;background:var(--orange);color:#160d06;border-radius:999px;padding:3px 13px;box-shadow:0 0 18px -6px var(--glow)}
 .alt{color:var(--mute);font-size:12.500px}
@@ -251,9 +252,9 @@ button,input{font:inherit;color:inherit}
 .qty button:hover{border-color:var(--orange);color:var(--orange)}
 .qty input{width:58px;height:38px;text-align:center;border-radius:10px;border:1px solid var(--line);background:var(--ink)}
 .qty .dz{margin-left:auto;width:auto;padding:0 11px;font-size:13px;font-weight:600}
-.card2.out{opacity:.55}.card2.out .pill{background:#39404a;color:#aeb6bf;box-shadow:none}
+.card2.out{opacity:.55}.card2.out .pill{background:#39404a;color:var(--soft);box-shadow:none}
 .card2 .ph{cursor:pointer}
-.noimg{position:absolute;inset:0;display:grid;place-items:center;color:#c9d6e2;font-weight:600;font-size:14px;background:repeating-linear-gradient(135deg,#2a4d68,#2a4d68 14px,#2f5876 14px,#2f5876 28px)}
+.noimg{position:absolute;inset:0;display:grid;place-items:center;color:var(--soft);font-weight:600;font-size:14px;background:repeating-linear-gradient(135deg,#2a4d68,#2a4d68 14px,#2f5876 14px,#2f5876 28px)}
 .low{color:#ffb38a;font-weight:700;font-size:13px;display:inline-flex;align-items:center;gap:6px}
 .low::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--orange);animation:ping2 1.6s infinite}
 @keyframes ping2{0%{box-shadow:0 0 0 0 var(--glow)}100%{box-shadow:0 0 0 9px rgba(255,106,26,0)}}
@@ -273,6 +274,7 @@ button,input{font:inherit;color:inherit}
   <div class="wrap">
     <div class="chips" id="chips" role="group" aria-label="Categorías"></div>
     <p class="note" id="orderNote"></p>
+    <p class="note tiers"><b>Tres listas, se aplican solas:</b> Detal si tu pedido no llega a $100, Precio Mayor desde $100, Gran Mayor según acuerdo. <span class="smp">Los precios Detal son de muestra (Mayor + 30%): falta la lista real de la empresa.</span></p>
     <div class="grid" id="grid"></div>
   </div>
 </section>
@@ -288,7 +290,7 @@ button,input{font:inherit;color:inherit}
 .batt .fill{height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,#ff8a3d,var(--orange));box-shadow:0 0 18px var(--glow);transition:width .6s cubic-bezier(.2,.8,.2,1),background .4s;position:relative;overflow:hidden}
 .batt .fill::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);animation:sweep 2.6s linear infinite}
 .batt.full .fill{background:linear-gradient(90deg,#2fbf83,var(--ok));box-shadow:0 0 18px rgba(61,220,151,.55)}
-.batt p{margin:8px 0 0;font-size:14.500px;color:#d5dbe1}
+.batt p{margin:8px 0 0;font-size:14.500px;color:var(--soft)}
 .batt p b{color:var(--orange)}
 .batt.full p b{color:var(--ok)}
 .lines{list-style:none;margin:0;padding:0;display:grid;gap:8px}
@@ -297,7 +299,7 @@ button,input{font:inherit;color:inherit}
 .lines .x{border:0;background:transparent;color:var(--mute);cursor:pointer;font-size:18px;padding:4px 8px}
 .tot{display:flex;justify-content:space-between;align-items:baseline;margin-top:14px}
 .tot b{font-family:var(--display);font-size:36px;font-weight:900;color:var(--orange);text-shadow:0 0 22px var(--glow)}
-.fld{display:grid;gap:5px;margin-bottom:12px;font-size:14px;color:#cfd6dc}
+.fld{display:grid;gap:5px;margin-bottom:12px;font-size:14px;color:var(--soft)}
 .fld input{background:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
 .gain{background:var(--ink);border:1px solid var(--line);border-radius:12px;padding:14px;margin:14px 0 0}
 .gain input[type=range]{width:100%;accent-color:var(--orange)}
@@ -306,7 +308,7 @@ button,input{font:inherit;color:inherit}
 .send[aria-disabled="true"]{opacity:.45;pointer-events:none}
 .mini{color:var(--mute);font-size:13px;margin:10px 0 0}
 .copy{margin-top:8px;width:100%}
-.who{display:inline-block;margin-bottom:12px;font-size:13px;border:1px solid var(--line);border-radius:999px;padding:4px 11px;color:#cfd6dc}
+.who{display:inline-block;margin-bottom:12px;font-size:13px;border:1px solid var(--line);border-radius:999px;padding:4px 11px;color:var(--soft)}
 .who[hidden]{display:none}
 @media (max-width:860px){.order .wrap{grid-template-columns:1fr}}
 .order .wrap{display:block}
@@ -340,11 +342,11 @@ button,input{font:inherit;color:inherit}
 .adm[hidden]{display:none}
 .adm .frame{border:1px dashed #6a3a1c;border-radius:20px;padding:22px;background:linear-gradient(180deg,rgba(255,106,26,.07),transparent)}
 .adm h2{font-size:28px;font-weight:800;margin:6px 0}
-.adm .sub{color:#cdd3d9;max-width:70ch;margin:0 0 16px}
+.adm .sub{color:var(--soft);max-width:70ch;margin:0 0 16px}
 .adm .cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .adm fieldset{border:1px solid var(--line);border-radius:14px;padding:14px;margin:0;min-width:0;background:var(--panel)}
 .adm legend{font-family:var(--display);font-stretch:118%;font-weight:800;padding:0 6px}
-.adm label{display:grid;gap:4px;font-size:13.5px;color:#cfd6dc;margin-bottom:10px}
+.adm label{display:grid;gap:4px;font-size:13.5px;color:var(--soft);margin-bottom:10px}
 .adm input[type=text],.adm input[type=number],.adm input[type=date],.adm select{background:var(--ink);border:1px solid var(--line);border-radius:9px;padding:9px 10px;width:100%;color:var(--paper);font:inherit}
 .adm .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .adm .chk{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:12px}
@@ -369,6 +371,7 @@ button,input{font:inherit;color:inherit}
           <label for="aM">Precio Mayor (USD)<input id="aM" type="number" step="0.05" min="0"></label>
           <label for="aG">Gran Mayor (USD)<input id="aG" type="number" step="0.05" min="0"></label>
         </div>
+        <label for="aD">Detal (USD). Hoy es de muestra: pon aquí el real<input id="aD" type="number" step="0.05" min="0"></label>
         <label for="aSt">Existencia en almacén (unidades). Vacío = no se muestra<input id="aSt" type="number" min="0" step="1" inputmode="numeric"></label>
         <div class="chk">
           <label for="aOut"><input id="aOut" type="checkbox"> Agotado</label>
@@ -405,7 +408,7 @@ button,input{font:inherit;color:inherit}
 .visit .wrap{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .visit .wrap>div{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--panel)}
 .visit b{font-family:var(--display);font-stretch:118%;font-size:17px;display:block;margin:4px 0}
-.visit p{margin:0;color:#cdd3d9;font-size:14.500px}
+.visit p{margin:0;color:var(--soft);font-size:14.500px}
 .visit .maplink{display:inline-block;margin-top:10px;padding:10px 0;color:var(--orange,#ff6a1a);font-weight:700;text-decoration:underline;text-underline-offset:3px}
 @media (max-width:760px){.visit .wrap{grid-template-columns:1fr}}
 .foot{border-top:1px solid var(--line);margin-top:26px;padding:20px 0;color:var(--mute);font-size:13.500px}
@@ -426,7 +429,7 @@ button,input{font:inherit;color:inherit}
     <div><span class="eyebrow">Síguenos</span><b>@protonvzla</b><p><a href="https://www.instagram.com/protonvzla" target="_blank" rel="noopener">Abrir Instagram</a> para ver llegadas y promos.</p></div>
   </div>
 </section>
-<footer class="foot"><div class="wrap">Precios en USD del Catálogo Mayor CLK de septiembre 2026. Disponibilidad y condiciones de Gran Mayor se confirman al cerrar el pedido.</div></footer>
+<footer class="foot"><div class="wrap">Precios en USD del Catálogo Mayor CLK de septiembre 2026. Precios Detal de muestra. Disponibilidad y condiciones de Gran Mayor se confirman al cerrar el pedido.</div></footer>
 <div class="dock"><div class="wrap">
   <div class="sum"><b class="num" id="dockUsd">$0,00</b><span class="num" id="dockUnits">Pedido vacío</span></div>
   <div class="mb" id="dockBar" aria-hidden="true"><i></i></div>
@@ -443,12 +446,12 @@ dialog.sheet[open]{animation:pop .28s cubic-bezier(.2,.9,.3,1.2)}
 .sh .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .sh .tx{padding:22px;display:flex;flex-direction:column;gap:10px;min-width:0}
 .sh h2{font-size:30px;font-weight:900;overflow-wrap:anywhere}
-.sh .desc{margin:0;color:#d5dbe1;font-size:15px;max-width:52ch}
+.sh .desc{margin:0;color:var(--soft);font-size:15px;max-width:52ch}
 .sh .specs{list-style:none;margin:0;padding:0;display:flex;gap:6px;flex-wrap:wrap}
-.sh .specs li{border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:13px;color:#cdd3d9}
+.sh .specs li{border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:13px;color:var(--soft)}
 .sh .pp{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.sh .pp div{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--ink)}
-.sh .pp div.act{border-color:var(--orange)}
+.sh .pp>*{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--ink)}
+.sh .pp>.act{border-color:var(--orange)}
 .sh .pp b{font-family:var(--display);font-weight:900;font-size:26px;display:block}
 .sh .pp span{font-size:12.5px;color:var(--mute)}
 .sh .calc{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--ink);font-size:14px}
@@ -489,10 +492,13 @@ dialog.cart[open]{animation:slide .3s cubic-bezier(.2,.8,.2,1)}
   <div class="body">
     <ul class="lines" id="lines"></ul>
     <p class="empty" id="emptyMsg">Todavía no has agregado nada. Cierra y usa los botones + del catálogo, o carga un kit.</p>
+    <div class="again" id="again" hidden></div>
     <div class="tot"><span id="totUnits" class="num">0 unidades</span><b class="num" id="totUsd">$0,00</b></div>
+    <div class="fill" id="fill" hidden></div>
     <form id="frm">
       <h3>Datos para la nota</h3>
       <span class="who" id="who" hidden></span>
+      <label class="fld" id="canalFld" for="canal" hidden>¿Dónde se cerró esta venta?<select id="canal"><option value="">Por la web</option><option>Mostrador</option><option>Llamada</option><option>Visita al cliente</option></select></label>
       <label class="fld" for="tienda">Nombre de tu tienda o tu nombre<input id="tienda" autocomplete="organization" maxlength="60"></label>
       <label class="fld" for="ciudad">Ciudad de entrega<input id="ciudad" autocomplete="address-level2" maxlength="40"></label>
       <a class="cta send" id="send" href="#pedido" target="_blank" rel="noopener" aria-disabled="true">Enviar pedido por WhatsApp</a>
@@ -506,11 +512,15 @@ dialog.cart[open]{animation:slide .3s cubic-bezier(.2,.8,.2,1)}
   <div class="sh">
     <div class="ph"><img id="sImg" alt=""></div>
     <div class="tx">
+      <span class="shop" id="sShop" hidden></span>
       <span class="eyebrow" id="sT"></span>
       <h2 id="sN"></h2>
       <p class="desc" id="sD"></p>
       <ul class="specs" id="sF"></ul>
-      <div class="pp"><div id="sBm"><span>Precio Mayor, c/u</span><b class="num" id="sM"></b></div><div id="sBg"><span>Gran Mayor, c/u</span><b class="num" id="sG"></b></div></div>
+      <div class="pp"><button type="button" id="sBm" data-mode="mayor"><span>Precio Mayor, c/u</span><b class="num" id="sM"></b></button><button type="button" id="sBg" data-mode="gran"><span>Gran Mayor, c/u</span><b class="num" id="sG"></b></button></div>
+      <small class="hint" id="sHint">Toca una lista para calcular con ese precio.</small>
+      <a class="cta" id="sAsk" href="#" target="_blank" rel="noopener" hidden>Pedir por WhatsApp</a>
+      <p class="finalnote" id="sFinal" hidden>Producto original de la marca CLK. Para precio y disponibilidad, escríbele a quien te envió esta ficha.</p>
       <div class="calc">
         <div>Tu costo: <b class="num" id="sDz"></b></div>
         <label for="sSell">¿A cuánto lo vendes en tu tienda? (USD c/u)</label><br>
@@ -518,6 +528,15 @@ dialog.cart[open]{animation:slide .3s cubic-bezier(.2,.8,.2,1)}
       </div>
       <div class="row">
         <button class="cta" type="button" id="shAdd2">Agregar 12 al pedido</button>
+        <div class="share" id="shShare"><span class="eyebrow">Enviar esta ficha por WhatsApp</span>
+          <a class="cta ghost" id="shWa" href="#" target="_blank" rel="noopener">A un comerciante<small>Con precios al mayor y enlace para pedir</small></a>
+          <div class="mine"><b>Para tu cliente final, sin precios</b>
+            <small>Pon tus datos una vez y cada producto llevará un botón de WhatsApp que te escribe a ti.</small>
+            <label class="fld" for="revN">Nombre de tu tienda<input id="revN" maxlength="40" autocomplete="organization" placeholder="Ej.: Celulares El Punto"></label>
+            <label class="fld" for="revW">Tu WhatsApp<input id="revW" maxlength="20" inputmode="tel" autocomplete="tel" placeholder="Ej.: 0412 1234567"></label>
+            <small id="revNote">Se guardan solo en este teléfono y viajan dentro del enlace que tú envías.</small>
+            <a class="cta ghost" id="shWaF" href="#" target="_blank" rel="noopener">Enviar este producto<small id="shWaFs">Abre tu catálogo sin precios con este producto arriba</small></a>
+            <a class="cta ghost" id="shWaAll" href="#" target="_blank" rel="noopener">Enviar mi catálogo completo<small>Todos los productos, sin precios</small></a></div></div>
         <button class="cta ghost" type="button" id="shCopy">Copiar enlace del producto</button>
       </div>
     </div>
@@ -530,6 +549,7 @@ const CONFIG = {
   urlPublica: "https://yoelpv.github.io/clk-catalogo/",   // se cambia por el dominio propio al publicar
   whatsapp: "",            // número de cierres en formato 58424XXXXXXX. Vacío = WhatsApp deja elegir el contacto.
   pocas: 24,               // con esta existencia o menos, la tarjeta avisa "Quedan N"
+  detalSobreMayor: 1.30,   // MUESTRA: el PDF no trae precios Detal. Se calcula Mayor + 30% hasta que la empresa dé su lista real.
   minimoMayor: 100,        // USD. Publicado por la empresa: precio mayor en compras desde $100.
   packSize: 12
 };
@@ -577,13 +597,19 @@ const isOut = sku => !!adm().out[sku] || (stockOf(sku) != null && stockOf(sku) <
 const cap = (sku, n) => { const st = stockOf(sku); return st == null ? n : Math.min(n, st); };
 const pic = (p, attrs) => p.noimg ? `<span class="noimg">Foto en camino</span>` : `<img ${attrs || ""} src="img/${p.sku}.jpg" alt="${p.tipo} ${p.n}">`;
 const pv = (p, k) => { const o = adm().prices[p.sku]; return o && o[k] != null ? o[k] : p[k]; };
-const price = p => pv(p, state.mode === "gran" ? "g" : "m");
+const price = p => pv(p, state.mode === "gran" ? "g" : "m");              // precio que se muestra en el catálogo
+const dPrice = p => { const o = adm().prices[p.sku]; if(o && o.d != null) return o.d; if(p.d != null) return p.d; return Math.ceil(pv(p,"m") * CONFIG.detalSobreMayor * 10 - 1e-6) / 10; };
+const totalAt = k => P.reduce((s,p) => s + (state.cart[p.sku] || 0) * (k === "d" ? dPrice(p) : pv(p,k)), 0);
+const lista = () => state.mode === "gran" ? "g" : (totalAt("m") >= CONFIG.minimoMayor - 0.004 ? "m" : "d");   // lista que se factura
+const LN = { d:"Detal", m:"Precio Mayor", g:"Gran Mayor" };
+const cprice = p => { const k = lista(); return k === "d" ? dPrice(p) : pv(p,k); };                                // precio que se cobra en el carrito
 
 /* ========= Origen: canal o vendedor ========= */
 function readOrigin(){
-  const h = (location.hash || "").slice(1).toLowerCase();
-  if(ORIGENES[h]) state.origen = ORIGENES[h];
-  else if(/^v-[a-z0-9-]{1,20}$/.test(h)) state.origen = "VEN-" + h.slice(2).toUpperCase();
+  (location.hash || "").slice(1).toLowerCase().split("+").forEach(h => {
+    if(ORIGENES[h]) state.origen = ORIGENES[h];
+    else if(/^v-[a-z0-9-]{1,20}$/.test(h)) state.origen = "VEN-" + h.slice(2).toUpperCase();
+  });
 }
 const refCode = () => (state.origen || "WEB") + "-MAYOR";
 readOrigin(); addEventListener("hashchange", () => { readOrigin(); renderOrder(); save(); hashProduct(); });
@@ -624,6 +650,12 @@ function paintShow(){
   $("shPrice").textContent = usd(price(p));
   $("shMode").textContent = state.mode === "gran" ? "Gran Mayor, c/u" : "Precio Mayor, c/u";
   $("shAdd").textContent = "Agregar " + CONFIG.packSize;
+  if(FINAL){ $("shImg").style.cursor = "pointer"; $("shImg").dataset.open = p.sku;
+    $("shTag").textContent = (PINNED && showIdx === 0 ? "El que te recomiendan" : "Destacado · " + (showIdx+1) + " de " + SHOW.length) + " · Modelo " + p.n; $("shName").textContent = ftitle(p);
+    $("shWhy").textContent = DESC[p.sku] || (p.tipo + ". " + p.f + ".");
+    let a = $("shAsk"); if(!a){ const q = document.createElement("div"); q.id = "shFq"; $("shAdd").after(q);
+      a = document.createElement("a"); a.id = "shAsk"; a.target = "_blank"; a.rel = "noopener"; q.after(a); }
+    $("shFq").innerHTML = fqHtml(p); a.href = askUrl(p); a.textContent = REV.w ? "o pídelo solo por WhatsApp" : "o pregunta solo por este"; }
   $("dots").innerHTML = SHOW.map((s,i) => `<button type="button" data-show="${i}" aria-current="${i===showIdx}" aria-label="Ver ${s.n}"></button>`).join("");
 }
 function goShow(i){
@@ -635,19 +667,40 @@ let showTimer = setInterval(() => goShow(showIdx + 1), 4600);
 
 /* ========= Catálogo ========= */
 function renderChips(){
-  $("chips").innerHTML = CATS.map(c => `<button type="button" data-cat="${c}" aria-pressed="${c===state.cat}">${c}${c===SPOT ? " · esta semana" : ""}</button>`).join("");
+  $("chips").innerHTML = CATS.map(c => `<button type="button" data-cat="${c}" aria-pressed="${c===state.cat}">${c}${c===SPOT && !FINAL ? " · esta semana" : ""}</button>`).join("");
 }
 function renderGrid(){
+  if(FINAL){
+    const q = state.q.trim().toLowerCase();
+    const list = P.filter(p => (state.cat === "Todos" || p.cat === state.cat) && (!q || (ftitle(p) + " " + p.n + " " + p.tipo + " " + p.f + " " + (DESC[p.sku] || "")).toLowerCase().includes(q)));
+    const card = p => `<article class="card2 fc${FCART[p.sku] ? " in" : ""}">
+      <div class="ph" data-open="${p.sku}">${pic(p, 'loading="lazy"')}</div>
+      <div class="bd"><h3><button type="button" class="lk" data-open="${p.sku}">${ftitle(p)}</button></h3>
+        <span class="ref">Modelo ${p.n}</span><p class="ft">${p.f}</p>
+        <div data-fq="${p.sku}">${fqHtml(p)}</div></div></article>`;
+    $("orderNote").textContent = "Elige, agrega a tu pedido y envíalo por WhatsApp. Aquí no hay precios: te los confirman al momento.";
+    $("grid").innerHTML = !list.length ? `<p class="empty">Nada coincide con esa búsqueda. Prueba con otra palabra.</p>`
+      : ["Cargadores","Cables","Audio"].filter(c => list.some(p => p.cat === c)).map(c => { const g = list.filter(p => p.cat === c);
+          return `<h3 class="gh">${c} <span>${g.length} ${g.length === 1 ? "producto" : "productos"}</span></h3>` + g.map(card).join(""); }).join("");
+    return;
+  }
   const q = state.q.trim().toLowerCase(), pr = activePromo();
   const list = ORDER.filter(p => (state.cat==="Todos" || p.cat===state.cat) &&
     (!q || (p.n+" "+p.tipo+" "+p.f+" "+p.ref).toLowerCase().includes(q)));
   list.sort((a,b) => (b.cat===SPOT) - (a.cat===SPOT));
   $("orderNote").textContent = "La vitrina cambia sola cada día. Esta semana van primero: " + SPOT + ".";
   $("grid").innerHTML = list.length ? list.map((p,i) => {
-    const n = state.cart[p.sku] || 0, other = state.mode==="gran" ? "Mayor " + usd(pv(p,"m")) : "Gran Mayor " + usd(pv(p,"g"));
+    const n = state.cart[p.sku] || 0, other = "Detal " + usd(dPrice(p)) + " · " + (state.mode==="gran" ? "Mayor " + usd(pv(p,"m")) : "Gran Mayor " + usd(pv(p,"g")));
     const out = isOut(p.sku), st = stockOf(p.sku), low = !out && st != null && st <= CONFIG.pocas;
     const flag = out ? "Agotado" : pr && pr.skus.includes(p.sku) ? pr.etiqueta : low ? "Últimas unidades" : adm().nuevo[p.sku] ? "Recién llegado" : (SHOW[0].sku===p.sku ? "Destacado hoy" : "");
     const stock = out || st == null ? "" : low ? `<span class="low num">Quedan ${st}</span>` : `<span class="alt num">${st} disponibles</span>`;
+    if(FINAL) return `<article class="card2${FCART[p.sku] ? " in" : ""}" style="animation-delay:${Math.min(i,10)*35}ms">
+      <div class="ph" data-open="${p.sku}">${pic(p, 'loading="lazy"')}</div>
+      <div class="bd"><span class="eyebrow">${p.tipo}</span>
+        <h3><button type="button" class="lk" data-open="${p.sku}">${p.n}</button></h3>
+        <p class="ft">${p.f}</p>
+        <div data-fq="${p.sku}">${fqHtml(p)}</div>
+      </div></article>`;
     return `<article class="card2${n ? " in" : ""}${out ? " out" : ""}" style="animation-delay:${Math.min(i,10)*35}ms">
       <div class="ph" data-open="${p.sku}">${flag ? `<span class="flag">${flag}</span>` : ""}${pic(p, 'loading="lazy"')}</div>
       <div class="bd">
@@ -669,48 +722,93 @@ function renderGrid(){
 /* ========= Pedido ========= */
 function orderText(){
   const items = P.filter(p => state.cart[p.sku] > 0);
-  const total = items.reduce((s,p) => s + price(p)*state.cart[p.sku], 0);
-  const lista = state.mode==="gran" ? "Gran Mayor" : "Precio Mayor";
+  const total = items.reduce((s,p) => s + cprice(p)*state.cart[p.sku], 0);
+  const listaN = LN[lista()];
   return [
     `Hola Proton Vzla, vengo del catálogo web (Ref: ${refCode()}).`,
+    state.origen.startsWith("VEN-") ? `Asesor: ${state.origen.slice(4)} · Canal: ${state.canal || "Web"}` : "",
     state.tienda ? `Tienda: ${state.tienda}` : "", state.ciudad ? `Ciudad: ${state.ciudad}` : "",
     "", "Quiero este pedido:",
-    ...items.map(p => `• ${state.cart[p.sku]} x ${p.n}${p.ref ? " (" + p.ref + ")" : ""} a ${usd(price(p))}`),
-    "", `Total estimado: ${usd(total)} USD (${lista})`, "¿Me confirman disponibilidad y datos de pago?"
+    ...items.map(p => `• ${state.cart[p.sku]} x ${p.n}${p.ref ? " (" + p.ref + ")" : ""} a ${usd(cprice(p))}`),
+    "", `Total estimado: ${usd(total)} USD (${listaN})`, lista() === "d" ? "Precio Detal de muestra, por confirmar con la empresa." : "", "¿Me confirman disponibilidad y datos de pago?"
   ].filter((l,i,a) => l !== "" || a[i-1] !== "").join("\n");
 }
 function renderOrder(){
+  if(FINAL){ renderFinal(); return; }
+  const tM0 = totalAt("m");
   const items = P.filter(p => state.cart[p.sku] > 0);
   const units = items.reduce((s,p) => s + state.cart[p.sku], 0);
-  const total = items.reduce((s,p) => s + price(p)*state.cart[p.sku], 0);
+  const total = items.reduce((s,p) => s + cprice(p)*state.cart[p.sku], 0);
   $("lines").innerHTML = items.map(p => `<li>${p.noimg ? '<span class="th"></span>' : `<img class="th" src="img/${p.sku}.jpg" alt="">`}
-    <div class="ln"><b>${p.n}</b><small class="num">${p.tipo} · ${usd(price(p))} c/u</small>
+    <div class="ln"><b>${p.n}</b><small class="num">${p.tipo} · ${usd(cprice(p))} c/u</small>
       <div class="qty"><button type="button" data-act="dec" data-sku="${p.sku}" aria-label="Quitar una unidad de ${p.n}">−</button><span class="num">${state.cart[p.sku]}</span><button type="button" data-act="inc" data-sku="${p.sku}" aria-label="Agregar una unidad de ${p.n}">+</button></div></div>
-    <div class="rt"><b class="num">${usd(price(p)*state.cart[p.sku])}</b><button class="x" type="button" data-act="del" data-sku="${p.sku}">Quitar</button></div></li>`).join("");
+    <div class="rt"><b class="num">${usd(cprice(p)*state.cart[p.sku])}</b><button class="x" type="button" data-act="del" data-sku="${p.sku}">Quitar</button></div></li>`).join("");
   $("sumTxt").innerHTML = units ? `Tienes <em class="num">${units} ${units===1 ? "unidad" : "unidades"}</em> de ${items.length} ${items.length===1 ? "producto" : "productos"} por <em class="num">${usd(total)}</em>` : "Tu carrito está vacío";
   { const d = new Date(Date.now() - 4*3600e3).toISOString().slice(0,10).split("-").reverse().join("/");
-    $("cartMeta").textContent = "Fecha " + d + " · Lista " + (state.mode==="gran" ? "Gran Mayor" : "Precio Mayor") + " · Ref. " + refCode(); }
+    $("cartMeta").textContent = "Fecha " + d + " · Lista " + LN[lista()] + " · Ref. " + refCode(); }
   $("dockBtn").textContent = units ? "Ver carrito (" + units + ")" : "Ver carrito";
   $("emptyMsg").hidden = items.length > 0;
   $("totUnits").textContent = units + (units===1 ? " unidad" : " unidades");
   $("totUsd").textContent = $("dockUsd").textContent = usd(total);
-  $("dockUnits").textContent = units ? units + " unidades · " + (state.mode==="gran" ? "Gran Mayor" : "Precio Mayor") : "Pedido vacío";
-  const pct = Math.min(100, total / CONFIG.minimoMayor * 100), full = total >= CONFIG.minimoMayor;
+  $("dockUnits").textContent = units ? units + " unidades · " + LN[lista()] : "Pedido vacío";
+  const tM = totalAt("m"), tD = totalAt("d"), kk = lista(), pct = Math.min(100, tM / CONFIG.minimoMayor * 100), full = tM >= CONFIG.minimoMayor - 0.004;
   $("battFill").style.width = pct + "%"; $("batt").classList.toggle("full", full);
   $("dockBar").firstElementChild.style.width = pct + "%"; $("dockBar").classList.toggle("full", full);
-  $("battMsg").innerHTML = full ? "<b>Carga completa.</b> Tu pedido ya alcanza el mínimo de compra al mayor."
-    : `Te faltan <b class="num">${usd(CONFIG.minimoMayor - total)}</b> para el mínimo de compra al mayor (${usd(CONFIG.minimoMayor)}).`;
+  $("battMsg").innerHTML = !units ? `Con menos de ${usd(CONFIG.minimoMayor)} tu pedido va a precio Detal. Desde ${usd(CONFIG.minimoMayor)} pasa solo a Precio Mayor.`
+    : kk === "g" ? "<b>Gran Mayor.</b> Lista aplicada a mano; la empresa confirma si tu pedido califica."
+    : full ? `<b>Precio Mayor activado.</b> Este pedido a Detal serían <span class="num">${usd(tD)}</span>: te ahorras <b class="num">${usd(tD - tM)}</b>.`
+    : `Vas con precio <b>Detal</b>. Agrega <b class="num">${usd(CONFIG.minimoMayor - tM)}</b> más y pasas a <b>Precio Mayor</b>: lo que ya llevas bajaría de <span class="num">${usd(tD)}</span> a <span class="num">${usd(tM)}</span>.`;
   const mk = +$("mk").value; $("mkVal").textContent = mk; $("gainUsd").textContent = usd(total*mk/100);
+  renderAgain(); renderFill(tM0);
   const a = $("send");
   a.setAttribute("aria-disabled", items.length ? "false" : "true");
   a.href = items.length ? "https://wa.me/" + CONFIG.whatsapp + "?text=" + encodeURIComponent(orderText()) : "#pedido";
   const who = $("who"); who.hidden = !state.origen.startsWith("VEN-");
   if(!who.hidden) who.textContent = "Te atiende: asesor " + state.origen.slice(4);
+  $("canalFld").hidden = who.hidden; $("canal").value = state.canal || "";
   $("sendNote").textContent = (CONFIG.whatsapp ? "El pedido llega armado" : "Falta cargar el número de cierres: por ahora WhatsApp te deja elegir a quién enviarlo. El pedido va armado")
     + " y con la referencia " + refCode() + ". Pago y despacho se confirman en el chat.";
 }
+/* ========= Repetir último pedido / completar el mínimo ========= */
+function rememberOrder(){
+  const items = P.filter(p => state.cart[p.sku] > 0); if(!items.length) return;
+  state.last = { cart: Object.assign({}, state.cart), at: Date.now() }; save(); renderAgain();
+}
+function lastItems(){ const l = state.last; return l ? P.filter(p => l.cart[p.sku] > 0 && !isOut(p.sku)) : []; }
+function renderAgain(){
+  const box = $("again"), l = state.last, its = lastItems();
+  const same = l && JSON.stringify(Object.entries(l.cart).sort()) === JSON.stringify(Object.entries(state.cart).sort());
+  if(!l || !its.length || same){ box.hidden = true; return; }
+  const units = its.reduce((s,p) => s + cap(p.sku, l.cart[p.sku]), 0), tmL = its.reduce((s,p) => s + pv(p,"m")*cap(p.sku, l.cart[p.sku]), 0), kL = state.mode === "gran" ? "g" : (tmL >= CONFIG.minimoMayor - 0.004 ? "m" : "d"),
+    tot = its.reduce((s,p) => s + (kL === "d" ? dPrice(p) : pv(p,kL))*cap(p.sku, l.cart[p.sku]), 0);
+  const d = new Date(l.at - 4*3600e3).toISOString().slice(0,10).split("-").reverse().slice(0,2).join("/");
+  const miss = Object.keys(l.cart).length - its.length, empty = !Object.keys(state.cart).length;
+  box.hidden = false;
+  box.innerHTML = `<span class="eyebrow">Tu último pedido · ${d}</span>
+    <p><b class="num">${units} unidades</b> de ${its.length} ${its.length===1?"producto":"productos"}, a precios de hoy <b class="num">${usd(tot)}</b>.${miss ? " " + miss + (miss===1?" producto está agotado y no se carga.":" productos están agotados y no se cargan.") : ""}</p>
+    <button class="cta${empty ? "" : " ghost"}" type="button" id="againBtn">${empty ? "Repetir mi último pedido" : "Sumar mi último pedido a este carrito"}</button>`;
+}
+function renderFill(total){
+  const box = $("fill"), gap = CONFIG.minimoMayor - total;
+  if(!(total > 0) || gap <= 0.004 || gap > CONFIG.minimoMayor * 0.4){ box.hidden = true; return; }  // solo cuando ya está cerca del mínimo
+  const mk = p => { const pr = pv(p,"m"), cur = state.cart[p.sku] || 0, st = stockOf(p.sku), room = st == null ? 9999 : st - cur;
+    if(isOut(p.sku) || room <= 0) return null; const step = pr < 3 ? 6 : 1;
+    const n = Math.min(Math.ceil(Math.ceil(gap/pr - 1e-9)/step)*step, room); return { p, n, cost:n*pr, ok:n*pr >= gap - 0.004, cur }; };
+  const all = P.map(mk).filter(x => x && x.ok);
+  const mine = all.filter(x => x.cur).sort((a,b) => b.cur - a.cur).slice(0,1);
+  const rest = all.filter(x => !x.cur).sort((a,b) => a.cost - b.cost), pick = mine.slice();
+  for(const x of rest){ if(pick.length >= 3) break; if(!pick.some(y => y.p.cat === x.p.cat && !y.cur)) pick.push(x); }
+  for(const x of rest){ if(pick.length >= 3) break; if(!pick.includes(x)) pick.push(x); }
+  if(!pick.length){ box.hidden = true; return; }
+  box.hidden = false;
+  box.innerHTML = `<span class="eyebrow">Pasa a Precio Mayor</span>
+    <p>Te faltan <b class="num">${usd(gap)}</b> para que todo tu pedido baje a Precio Mayor. Con cualquiera de estos llegas:</p>
+    <ul>${pick.map(x => `<li><div><b>${x.p.n}</b><small>${x.cur ? "Ya lo llevas · sumas " : x.p.tipo + " · "}${x.n} ${x.n===1?"unidad":"unidades"} · <span class="num">${usd(x.cost)}</span></small></div>
+      <button class="cta" type="button" data-fill="${x.p.sku}" data-n="${x.n}" aria-label="Agregar ${x.n} de ${x.p.n}">Agregar</button></li>`).join("")}</ul>`;
+}
 function renderAll(){ paintShow(); renderChips(); renderGrid(); renderKits(); renderOrder(); save(); }
 function setQty(sku, n){
+  if(FINAL){ n = Math.max(0, Math.min(999, Math.round(n) || 0)); if(n) FCART[sku] = n; else delete FCART[sku]; renderFinal(); return; }
   n = Math.max(0, Math.min(9999, Math.round(n) || 0)); n = isOut(sku) ? 0 : cap(sku, n);
   if(n) state.cart[sku] = n; else delete state.cart[sku];
   renderGrid(); renderOrder(); save();
@@ -722,26 +820,33 @@ document.addEventListener("click", e => {
   if(e.target.id === "cartClose" || e.target === $("cart")){ $("cart").close(); return; }
   const op = e.target.closest("[data-open]"); if(op){ openSheet(op.dataset.open); return; }
   const b = e.target.closest("button"); if(!b) return;
-  const sku = b.dataset.sku, cur = state.cart[sku] || 0;
+  const sku = b.dataset.sku, cur = cartRef()[sku] || 0;
   if(b.dataset.act === "inc") setQty(sku, cur + 1);
   else if(b.dataset.act === "dec") setQty(sku, cur - 1);
   else if(b.dataset.act === "pack") setQty(sku, cur + CONFIG.packSize);
   else if(b.dataset.act === "del") setQty(sku, 0);
   else if(b.dataset.show){ clearInterval(showTimer); goShow(+b.dataset.show); }
   else if(b.dataset.mode){ state.mode = b.dataset.mode;
-    document.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", x.dataset.mode === state.mode)); renderAll(); }
+    document.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", x.dataset.mode === state.mode)); renderAll();
+    if($("sheet").open && curSku){ const v = $("sSell").value; openSheet(curSku); $("sSell").value = v; sheetGain(); } }
   else if(b.dataset.cat){ state.cat = b.dataset.cat; renderChips(); renderGrid(); save(); }
+  else if(b.dataset.fill){ setQty(b.dataset.fill, (state.cart[b.dataset.fill] || 0) + (+b.dataset.n || 0)); }
+  else if(b.id === "againBtn"){ const l = state.last; if(l){ Object.keys(l.cart).forEach(k => { const n = cap(k, (state.cart[k] || 0) + l.cart[k]); if(!isOut(k) && P.some(p => p.sku === k) && n) state.cart[k] = n; }); renderGrid(); renderOrder(); save(); } }
   else if(b.id === "shAdd"){ const s = SHOW[showIdx].sku; setQty(s, (state.cart[s] || 0) + CONFIG.packSize); }
   else if(b.id === "copy"){
     const done = t => { b.textContent = t; setTimeout(() => b.textContent = "Copiar pedido", 1800); };
-    if(!Object.keys(state.cart).length) return done("Agrega productos primero");
-    navigator.clipboard.writeText(orderText()).then(() => done("Copiado"), () => done("No se pudo copiar"));
+    if(FINAL) return; if(!Object.keys(state.cart).length) return done("Agrega productos primero");
+    navigator.clipboard.writeText(orderText()).then(() => { rememberOrder(); done("Copiado"); }, () => done("No se pudo copiar"));
   }
 });
 $("grid").addEventListener("change", e => { if(e.target.matches("input[data-sku]")) setQty(e.target.dataset.sku, parseInt(e.target.value, 10)); });
 $("q").addEventListener("input", e => { state.q = e.target.value; renderGrid(); });
 $("mk").addEventListener("input", renderOrder);
 $("frm").addEventListener("submit", e => e.preventDefault());
+["revN","revW"].forEach(id => { const k = id === "revN" ? "n" : "w"; $(id).value = (state.rev || {})[k] || "";
+  $(id).addEventListener("input", e => { (state.rev = state.rev || {})[k] = e.target.value; save(); const p = P.find(x => x.sku === curSku); if(p) buildShare(p); }); });
+$("canal").addEventListener("change", e => { state.canal = e.target.value; renderOrder(); save(); });
+$("send").addEventListener("click", () => { if($("send").getAttribute("aria-disabled") !== "true") rememberOrder(); });
 ["tienda","ciudad"].forEach(id => { $(id).value = state[id] || ""; $(id).addEventListener("input", e => { state[id] = e.target.value; renderOrder(); save(); }); });
 document.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", x.dataset.mode === state.mode));
 $("q").value = state.q || "";
@@ -789,7 +894,72 @@ const DESC = {
 };
 
 /* ========= Ficha de producto ========= */
-let curSku = null;
+const waNum = v => { let d = String(v || "").replace(/\D/g, ""); if(/^0\d{10}$/.test(d)) d = "58" + d.slice(1); else if(/^4\d{9}$/.test(d)) d = "58" + d; return /^\d{8,15}$/.test(d) ? d : ""; };
+let REV = { n:"", w:"" }, PINNED = "";
+const SING = { Cargadores:"Cargador", Cables:"Cable", Audio:"" };
+const conn = p => { if(p.cat !== "Cables") return ""; const sgm = p.f.split(" · ").find(x => /tipo c|iphone|v8|usb/i.test(x)); return sgm || p.n.split(" ").slice(1).join(" "); };
+const ftitle = p => { const sg = SING[p.cat] || "", t = p.tipo, base = !sg || t.toLowerCase().startsWith(sg.toLowerCase()) ? t : sg + " " + t.charAt(0).toLowerCase() + t.slice(1), c = conn(p); return c ? base + ", " + c : base; };
+const FCART = {};                                   // pedido del cliente final: vive solo en esta visita
+const cartRef = () => FINAL ? FCART : state.cart;
+const fqHtml = p => { const n = FCART[p.sku] || 0; return n
+  ? `<div class="qty fqty"><button type="button" data-act="dec" data-sku="${p.sku}" aria-label="Quitar una unidad de ${p.n}">−</button><span class="num">${n}</span><button type="button" data-act="inc" data-sku="${p.sku}" aria-label="Agregar una unidad de ${p.n}">+</button><em>en tu pedido</em></div>`
+  : `<button type="button" class="cta ask" data-act="inc" data-sku="${p.sku}">Agregar a mi pedido</button>`; };
+function finalText(){
+  const items = P.filter(p => FCART[p.sku] > 0);
+  return ["Hola" + (REV.n ? " " + REV.n : "") + ", quiero pedir estos productos CLK:", "",
+    ...items.map(p => `• ${FCART[p.sku]} x ${ftitle(p)} (${p.n})`), "",
+    state.tienda ? "Mi nombre: " + state.tienda : "", "¿Me dices el precio total y la disponibilidad?"].filter((l,i,a) => l !== "" || a[i-1] !== "").join("\n");
+}
+function renderFinal(){
+  const items = P.filter(p => FCART[p.sku] > 0), units = items.reduce((s,p) => s + FCART[p.sku], 0);
+  document.querySelectorAll("[data-fq]").forEach(el => { const p = P.find(x => x.sku === el.dataset.fq); if(p){ el.innerHTML = fqHtml(p); el.closest(".card2").classList.toggle("in", !!FCART[p.sku]); } });
+  const hp = SHOW[showIdx]; if($("shFq") && hp) $("shFq").innerHTML = fqHtml(hp);
+  $("lines").innerHTML = items.map(p => `<li>${p.noimg ? '<span class="th"></span>' : `<img class="th" src="img/${p.sku}.jpg" alt="">`}
+    <div class="ln"><b>${ftitle(p)}</b><small>Modelo ${p.n}</small>
+      <div class="qty"><button type="button" data-act="dec" data-sku="${p.sku}" aria-label="Quitar una unidad de ${p.n}">−</button><span class="num">${FCART[p.sku]}</span><button type="button" data-act="inc" data-sku="${p.sku}" aria-label="Agregar una unidad de ${p.n}">+</button></div></div>
+    <div class="rt"><button class="x" type="button" data-act="del" data-sku="${p.sku}">Quitar</button></div></li>`).join("");
+  $("cartT").textContent = "Tu pedido"; $("cartMeta").textContent = REV.n ? "Para " + REV.n + " · sin precios: te los confirma por WhatsApp" : "Sin precios: te los confirman por WhatsApp";
+  $("emptyMsg").hidden = items.length > 0; $("emptyMsg").textContent = "Todavía no has agregado nada. Cierra y toca \"Agregar a mi pedido\" en los productos que te gusten.";
+  $("totUnits").textContent = items.length + (items.length === 1 ? " producto · " : " productos · ") + units + (units === 1 ? " unidad" : " unidades");
+  $("dockUsd").textContent = units ? items.length + (items.length === 1 ? " producto" : " productos") : "Tu pedido";
+  $("dockUnits").textContent = units ? units + (units === 1 ? " unidad" : " unidades") + " · sin precios" : "Agrega lo que te guste";
+  $("dockBtn").textContent = units ? "Ver mi pedido (" + units + ")" : "Ver mi pedido";
+  const a = $("send"); a.setAttribute("aria-disabled", items.length ? "false" : "true");
+  a.href = items.length ? "https://wa.me/" + (REV.w || "") + "?text=" + encodeURIComponent(finalText()) : "#catalogo";
+  $("sendNote").textContent = REV.w ? "Se abre WhatsApp con tu pedido escrito para " + (REV.n || "quien te lo envió") + "." : "Se abre WhatsApp con tu pedido escrito: elige el chat de quien te envió este catálogo.";
+  document.querySelector('label[for="tienda"]').firstChild.textContent = "Tu nombre";
+}
+const finalTail = () => (REV.w ? "+w-" + REV.w : "") + (REV.n ? "+t-" + encodeURIComponent(REV.n).replace(/\+/g, "%2B") : "");
+const askTxt = p => "Hola" + (REV.n ? " " + REV.n : "") + (p ? ", me interesa: " + ftitle(p) + " (CLK " + p.n + "). ¿Me dices precio y disponibilidad?" : ", vi tu catálogo CLK y quiero información.");
+const askUrl = p => "https://wa.me/" + (REV.w || "") + "?text=" + encodeURIComponent(askTxt(p));
+const askLabel = () => REV.w ? "Pedir por WhatsApp" : "Preguntar por WhatsApp";
+function applyFinal(){
+  document.body.classList.add("final"); document.title = "CLK · " + (REV.n || "Catálogo");
+  const who = REV.n || "quien te envió este catálogo", br = document.querySelector(".brand"), h = document.querySelector(".hero");
+  br.querySelector(".p").textContent = REV.n || ""; br.querySelector(".p").classList.add("st"); br.setAttribute("aria-label", (REV.n ? REV.n + ", " : "") + "productos CLK");
+  if(!REV.n){ br.querySelector(".p").hidden = true; br.querySelector(".x").hidden = true; }
+  h.querySelector(".eyebrow").textContent = REV.n ? "Catálogo de " + REV.n : "Productos originales CLK";
+  h.querySelector("h1").innerHTML = "Carga y conecta con <em>CLK</em>.";
+  h.querySelector("p").textContent = "Elige lo que necesitas, arma tu pedido y envíalo por WhatsApp. " + who.charAt(0).toUpperCase() + who.slice(1) + " te confirma precio y entrega.";
+  h.querySelector('.row a[href="#catalogo"]').textContent = "Ver todos los productos";
+  h.querySelector(".row").before($("show"));
+  document.querySelector("#catalogo h2").textContent = "Elige tus productos";
+  $("q").placeholder = "Buscar: cargador, tipo C, audífonos";
+  const tr = document.querySelectorAll(".trust .wrap>div p");
+  [["Productos originales","Marca CLK, Vive el futuro"],["100% garantizados","Así lo respalda la marca CLK"],["Pides por WhatsApp","Te confirman precio y entrega"]].forEach((t,i) => { if(tr[i]){ tr[i].querySelector("b").textContent = t[0]; tr[i].querySelector("span").textContent = t[1]; } });
+  document.querySelector(".foot .wrap").textContent = (REV.n ? "Catálogo de " + REV.n + ". " : "") + "Productos de la marca CLK. Los precios y la disponibilidad se confirman por WhatsApp al enviar tu pedido.";
+  $("panel").hidden = true; renderChips(); renderGrid(); paintShow(); renderFinal();
+}   // datos del revendedor que llegan en el enlace de la ficha de cliente
+function buildShare(p){
+  const r = state.rev || {}, w = waNum(r.w), n = (r.n || "").trim().slice(0, 40);
+  const url = CONFIG.urlPublica + "#f-" + p.sku + (w ? "+w-" + w : "") + (n ? "+t-" + encodeURIComponent(n).replace(/\+/g, "%2B") : "");
+  const txtF = [p.tipo + " " + p.n + " · CLK", DESC[p.sku] || "", p.f, "", w ? "Míralo y pídemelo aquí:" : "Míralo aquí:", url].filter((l,i,a) => l !== "" || a[i-1] !== "").join("\n");
+  $("shWaF").href = "https://wa.me/?text=" + encodeURIComponent(txtF);
+  $("shWaAll").href = "https://wa.me/?text=" + encodeURIComponent("Mira los productos CLK que tengo" + (n ? " en " + n : "") + ":\n" + CONFIG.urlPublica + "#f" + (w ? "+w-" + w : "") + (n ? "+t-" + encodeURIComponent(n).replace(/\+/g, "%2B") : ""));
+  $("shWaFs").textContent = w ? "Sin precios, con botón para escribirte al +" + w : "Sin tu WhatsApp, el botón le deja elegir a quién escribir";
+  $("revNote").textContent = r.w && !w ? "Revisa el número: escríbelo con código de área, por ejemplo 0412 1234567." : "Se guardan solo en este teléfono y viajan dentro del enlace que tú envías.";
+}
+let curSku = null, FINAL = false;   // FINAL: ficha para cliente final, sin precios ni catálogo
 function openSheet(sku){
   const p = P.find(x => x.sku === sku); if(!p) return; curSku = sku;
   $("sImg").hidden = !!p.noimg; if(!p.noimg){ $("sImg").src = "img/" + p.sku + ".jpg"; $("sImg").alt = p.tipo + " " + p.n; }
@@ -798,14 +968,24 @@ function openSheet(sku){
   $("sD").textContent = DESC[p.sku] || ""; $("sD").hidden = !DESC[p.sku];
   $("sF").innerHTML = p.f.split(" · ").map(x => `<li>${x}</li>`).join("");
   $("sM").textContent = usd(pv(p,"m")); $("sG").textContent = usd(pv(p,"g"));
+  $("sHint").textContent = "Toca una lista para calcular con ese precio. Detal (pedidos de menos de " + usd(CONFIG.minimoMayor) + "): " + usd(dPrice(p)) + " c/u, precio de muestra.";
   $("sBm").classList.toggle("act", state.mode !== "gran"); $("sBg").classList.toggle("act", state.mode === "gran");
   $("sDz").textContent = usd(price(p)) + " por unidad, " + usd(price(p)*12) + " la docena (" + (state.mode === "gran" ? "Gran Mayor" : "Precio Mayor") + ")"; $("sSell").value = ""; sheetGain();
   $("shAdd2").disabled = isOut(sku); $("shAdd2").textContent = isOut(sku) ? "Agotado" : "Agregar " + CONFIG.packSize + " al pedido";
+  { const ven = state.origen.startsWith("VEN-") ? "+v-" + state.origen.slice(4).toLowerCase() : "";
+    const txt = [p.tipo + " " + p.n + " · CLK", DESC[p.sku] || "", p.f, "Precio Mayor " + usd(pv(p,"m")) + " · Gran Mayor " + usd(pv(p,"g")) + " (USD c/u)", "", "Míralo y arma tu pedido aquí:", CONFIG.urlPublica + "#p-" + p.sku + ven].filter((l,i,a) => l !== "" || a[i-1] !== "").join("\n");
+    $("shWa").href = "https://wa.me/?text=" + encodeURIComponent(txt);
+    buildShare(p); }
+  if(FINAL){ $("sT").textContent = "CLK · Modelo " + p.n; $("sN").textContent = ftitle(p); ["sBm","sBg","sHint","shShare","shAdd2","shCopy"].forEach(i => $(i).hidden = true); document.querySelector("#sheet .calc").hidden = true; $("sFinal").hidden = false;
+    if(REV.n){ $("sShop").hidden = false; $("sShop").textContent = "Te lo ofrece " + REV.n; }
+    $("sAsk").hidden = false; $("sAsk").removeAttribute("href"); $("sAsk").removeAttribute("target"); $("sAsk").setAttribute("role", "button"); $("sAsk").textContent = "Agregar a mi pedido";
+    $("sAsk").onclick = e => { e.preventDefault(); setQty(p.sku, (FCART[p.sku] || 0) + 1); closeSheet(); };
+    $("sFinal").textContent = "Producto original de la marca CLK. Agrégalo a tu pedido y envíalo por WhatsApp" + (REV.n ? " a " + REV.n : "") + ": te confirman precio y disponibilidad."; }
   const d = $("sheet"); if(!d.open) d.showModal();
-  try { history.replaceState(null, "", "#p-" + sku); } catch(e){}
+  try { if(!FINAL) history.replaceState(null, "", "#p-" + sku); } catch(e){}
 }
 function closeSheet(){ const d = $("sheet"); if(d.open) d.close(); }
-$("sheet").addEventListener("close", () => { try { history.replaceState(null, "", "#catalogo"); } catch(e){} });
+$("sheet").addEventListener("close", () => { if(FINAL) return; try { history.replaceState(null, "", "#catalogo"); } catch(e){} });
 $("sheet").addEventListener("click", e => { if(e.target === $("sheet")) closeSheet(); });
 function sheetGain(){
   const p = P.find(x => x.sku === curSku), v = parseFloat($("sSell").value);
@@ -817,8 +997,16 @@ function sheetGain(){
 }
 $("sSell").addEventListener("input", sheetGain);
 function hashProduct(){
-  const h = (location.hash || "").slice(1);
-  if(h.startsWith("p-")) openSheet(h.slice(2));
+  const parts = (location.hash || "").slice(1).split("+"), h = parts.includes("panel") ? "panel" : "";
+  const pf = parts.find(x => x === "f" || x.startsWith("f-"));
+  if(pf || FINAL){
+    if(!FINAL){ FINAL = true;
+      const pw = parts.find(x => /^w-\d{8,15}$/.test(x)), pt = parts.find(x => x.startsWith("t-"));
+      REV.w = pw ? pw.slice(2) : ""; try { REV.n = pt ? decodeURIComponent(pt.slice(2)).replace(/[<>]/g, "").trim().slice(0, 40) : ""; } catch(e){ REV.n = ""; }
+      applyFinal(); }
+    if(pf && pf.length > 2 && !PINNED){ const fp = P.find(x => x.sku === pf.slice(2)); if(fp){ PINNED = fp.sku; const i = SHOW.findIndex(x => x.sku === fp.sku); if(i >= 0) SHOW.splice(i, 1); SHOW.unshift(fp); clearInterval(showTimer); showIdx = 0; paintShow(); } }
+    return; }
+  const ps = parts.find(x => x.startsWith("p-")); if(ps) openSheet(ps.slice(2));
   if(h === "panel"){ state.panel = true; save(); }
   $("panel").hidden = !state.panel;
   if(h === "panel") $("panel").scrollIntoView({ block:"start" });
@@ -827,7 +1015,7 @@ function hashProduct(){
 /* ========= Panel de la empresa (demostración local) ========= */
 function fillAdmin(){
   const p = P.find(x => x.sku === $("aSku").value) || P[0];
-  $("aM").value = pv(p,"m").toFixed(2); $("aG").value = pv(p,"g").toFixed(2);
+  $("aM").value = pv(p,"m").toFixed(2); $("aG").value = pv(p,"g").toFixed(2); $("aD").value = dPrice(p).toFixed(2);
   $("aOut").checked = !!adm().out[p.sku]; $("aNew").checked = !!adm().nuevo[p.sku];
   const st = stockOf(p.sku); $("aSt").value = st == null ? "" : st;
 }
@@ -854,7 +1042,7 @@ document.addEventListener("click", e => {
   else if(b.id === "admApply"){
     const s = $("aSku").value, m = parseFloat($("aM").value), g = parseFloat($("aG").value);
     if(!(m >= 0) || !(g >= 0)) return flash("aMsg", "Revisa los precios: deben ser números.");
-    adm().prices[s] = { m, g };
+    { const dv = parseFloat($("aD").value); adm().prices[s] = dv > 0 ? { m, g, d: dv } : { m, g }; }
     $("aOut").checked ? adm().out[s] = true : delete adm().out[s];
     $("aNew").checked ? adm().nuevo[s] = true : delete adm().nuevo[s];
     const sv = $("aSt").value.trim(); if(sv === "") delete adm().stock[s]; else adm().stock[s] = Math.max(0, parseInt(sv, 10) || 0);
@@ -940,5 +1128,104 @@ fillAdmin(); hashProduct();
   document.addEventListener("visibilitychange", () => { cancelAnimationFrame(raf); if(!document.hidden && !still) raf = requestAnimationFrame(draw); });
 })();
 </script>
+<style id="claro">
+/* Versión mixta: negro para impactar (cabecera, portada, barra de pedido), blanco para leer y comprar. */
+.trust,.promo,.kits,.bar,.order,.visit,.foot,.adm,dialog.cart,dialog.sheet{
+  --ink:#ffffff; --panel:#ffffff; --panel2:#f4f1ec; --line:#e3ded6; --paper:#14171b; --mute:#5b6570; --soft:#3f4852;
+  --orange:#e8540a; --glow:rgba(232,84,10,.28); --ok:#0f9d63;
+  background:#faf8f5; color:var(--paper); color-scheme:only light;
+}
+.kits,.order{background:#ffffff}
+.trust{border-bottom:1px solid var(--line)}
+.foot{background:#f1eee9;color:#5b6570}
+.trust .eyebrow,.promo .eyebrow,.kits .eyebrow,.bar .eyebrow,.order .eyebrow,.visit .eyebrow,.adm .eyebrow,dialog .eyebrow{color:#c2410c}
+dialog.cart,dialog.sheet{background:#fff}
+dialog.cart::backdrop,dialog.sheet::backdrop{background:rgba(8,9,11,.6)}
+.kit{background:#fff;box-shadow:0 10px 30px -22px rgba(20,23,27,.45)}
+.kit::before{background:radial-gradient(closest-side,rgba(232,84,10,.10),transparent)}
+.kit:hover{border-color:#f0b48f}
+.kit .big{text-shadow:none}
+.kit .thumbs img{border-color:#fff}
+.promo{border-block:1px solid #f3c9ad;background:linear-gradient(90deg,#fff1e6,#fffaf5)}
+dialog.sheet{background:#fff;border-color:var(--line);box-shadow:0 40px 120px -30px rgba(0,0,0,.6)}
+dialog.sheet .x{background:#fff;color:#14171b}
+.sh .pp>*,.sh .calc{background:#faf8f5}
+dialog.cart{background:#fff;border-left-color:var(--line)}
+.again,.fill{border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0;background:#faf8f5}
+.fill{border-color:#f3c9ad;background:#fff7f0}
+.again p,.fill p{margin:6px 0 10px;font-size:14.5px;color:var(--soft)}
+.again .cta{width:100%}
+.fill ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.fill li{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 8px 8px 12px}
+.fill li b{display:block;font-family:var(--display);font-stretch:118%;font-size:15px;overflow-wrap:anywhere}
+.fill li small{color:var(--mute);font-size:12.5px}
+.fill li .cta{padding:9px 14px;font-size:14px;flex:none;min-height:40px}
+.sh .pp>button{font:inherit;color:inherit;text-align:left;cursor:pointer}
+.sh .hint{color:var(--mute);font-size:12.5px;margin-top:-4px}
+.share{display:grid;gap:8px;width:100%;border-top:1px solid var(--line);padding-top:12px;margin-top:4px}
+.share .cta,.mine .cta{text-align:left;text-decoration:none;display:block}
+.mine .cta small{display:block;font-weight:500;font-size:12.5px;color:var(--mute);margin-top:2px}
+.share .cta small{display:block;font-weight:500;font-size:12.5px;color:var(--mute);margin-top:2px}
+.fld select{width:100%;margin-top:6px;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:#fff;color:inherit;font:inherit}
+dialog.sheet,dialog.cart,.sh,.sh *{color-scheme:only light}
+.sh .ph img,.cart .th,.card img{color-scheme:only light}
+.finalnote{margin:6px 0 0;padding:12px;border-radius:12px;background:#faf8f5;border:1px solid var(--line);font-size:14.5px;color:var(--soft)}
+.mine{border:1px dashed var(--line);border-radius:12px;padding:12px;display:grid;gap:8px;background:#faf8f5}
+.mine b{font-size:14px}.mine .fld{margin:0}.mine small{color:var(--mute);font-size:12px}
+.mine input{background:#fff}
+.shop{display:inline-block;align-self:flex-start;font-weight:700;font-size:13px;border-radius:999px;padding:5px 12px;background:var(--orange);color:#160d06}
+#sAsk{text-align:center;text-decoration:none;display:block}
+/* Modo cliente final: toda la landing, sin precios, sin pedido al mayor y sin datos del mayorista */
+body.final .tick,body.final .kits,body.final .order,body.final .promo,body.final .adm,body.final #dockBar,body.final #totUsd,body.final #again,body.final #fill,body.final #copy,body.final #who,body.final #canalFld,body.final label[for="ciudad"],body.final .visit,
+body.final .seg,body.final #openChip,body.final .top nav,body.final .hero .quick,body.final .hero .row a[href="#kits"],
+body.final .show .pr,body.final #shAdd,body.final .revbar{display:none!important}
+body.final .brand .st{letter-spacing:.01em;font-stretch:112%;font-size:17px;max-width:52vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#f5f2ed}
+body.final .grid{grid-template-columns:1fr;gap:10px}
+@media (min-width:760px){body.final .grid{grid-template-columns:1fr 1fr}}
+body.final .card2.fc{flex-direction:row;align-items:stretch;background:#fff;animation:none}
+body.final .card2.fc .ph{flex:0 0 36%;max-width:180px;aspect-ratio:auto;min-height:148px}
+body.final .card2.fc .bd{padding:12px 14px;gap:3px;justify-content:center;min-width:0}
+body.final .card2.fc h3{font-size:17px;line-height:1.2}
+body.final .card2.fc .ref{font-size:12.5px;color:var(--mute)}
+body.final .card2.fc .ft{font-size:13.5px;margin:2px 0 0}
+body.final .card2.fc .ask{width:auto;align-self:flex-start;padding:10px 16px;margin-top:8px;font-size:14.5px}
+body.final .card2.fc .fqty{margin-top:8px}
+.gh{grid-column:1/-1;margin:16px 0 0;font-family:var(--display);font-stretch:118%;font-size:23px;font-weight:900;display:flex;align-items:baseline;gap:10px}
+.gh:first-child{margin-top:4px}
+.gh span{font-family:var(--body);font-stretch:100%;font-size:13px;font-weight:600;color:var(--mute)}
+body.final #orderNote{color:var(--soft);font-size:14.5px}
+body.final .foot{padding-bottom:96px}
+body.final .hero .wrap{display:block;padding-block:26px 30px;max-width:640px}
+body.final .hero h1{font-size:clamp(30px,7vw,44px)}
+body.final .hero p{margin-bottom:12px}
+body.final .show{margin:6px 0 22px}
+body.final .show .card{display:block;min-height:0}
+body.final .show .ph{height:min(72vw,340px)}
+body.final .show h2{font-size:30px}
+body.final .show .why{font-size:15.5px;color:var(--soft)}
+body.final #shAsk{display:block;text-align:center;margin-top:12px;font-size:14px;color:var(--mute);text-decoration:underline;text-underline-offset:3px}
+body.final #shFq .ask{font-size:17px;padding-block:15px}
+body.final .dots{margin-top:14px}
+.fqty{margin-top:10px}.fqty span{min-width:34px;text-align:center;font-weight:800;font-size:17px}.fqty em{font-style:normal;font-size:12.5px;color:var(--mute);margin-left:4px}
+body.final .card2 .ask,body.final #shFq .ask{width:100%;margin-top:10px}
+body.final #shFq .fqty button{background:#0f1216;color:#f5f2ed;border-color:#333b45}
+body.final #shFq .fqty span,body.final #shFq .fqty em{color:#f5f2ed}
+body.final .ln small{display:block;color:var(--mute);font-size:12.5px;margin:2px 0 8px}
+body.final #frm h3{display:none}
+.cart header{background:rgba(255,255,255,.96)}
+.card2 .fqty em{display:none}
+body.final .card2 .ask{font-size:14.5px;padding-inline:8px}
+/* con una ventana abierta, la página de atrás no se mueve */
+html:has(dialog[open]){overflow:hidden}
+dialog.sheet,dialog.cart{overscroll-behavior:contain}
+body.final .card2 .ask_old{display:block;text-align:center;text-decoration:none;margin-top:10px;width:100%}
+[hidden]{display:none!important}
+.tiers{margin-top:6px}.tiers .smp{display:block;margin-top:4px;color:#c2410c;font-weight:600}
+body.final .tiers{display:none}
+.revbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 16px}
+.revbar .shop{font-size:14px;padding:7px 14px}
+.revbar a{display:none}
+body.final .hero p{font-size:15.5px}
+</style>
 </body>
 </html>
