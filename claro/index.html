@@ -528,12 +528,13 @@ dialog.cart[open]{animation:slide .3s cubic-bezier(.2,.8,.2,1)}
         <button class="cta" type="button" id="shAdd2">Agregar 12 al pedido</button>
         <div class="share" id="shShare"><span class="eyebrow">Enviar esta ficha por WhatsApp</span>
           <a class="cta ghost" id="shWa" href="#" target="_blank" rel="noopener">A un comerciante<small>Con precios al mayor y enlace para pedir</small></a>
-          <a class="cta ghost" id="shWaF" href="#" target="_blank" rel="noopener">A mi cliente final<small id="shWaFs">Sin precios: solo foto, descripción y datos</small></a>
-          <div class="mine"><b>Para que tu cliente te escriba a ti</b>
+          <div class="mine"><b>Para tu cliente final, sin precios</b>
+            <small>Pon tus datos una vez y cada producto llevará un botón de WhatsApp que te escribe a ti.</small>
             <label class="fld" for="revN">Nombre de tu tienda<input id="revN" maxlength="40" autocomplete="organization" placeholder="Ej.: Celulares El Punto"></label>
             <label class="fld" for="revW">Tu WhatsApp<input id="revW" maxlength="20" inputmode="tel" autocomplete="tel" placeholder="Ej.: 0412 1234567"></label>
-            <a class="cta ghost" id="shWaAll" href="#" target="_blank" rel="noopener">Enviar mi catálogo completo<small>Todos los productos, sin precios</small></a>
-            <small id="revNote">Se guardan solo en este teléfono y viajan dentro del enlace que tú envías.</small></div></div>
+            <small id="revNote">Se guardan solo en este teléfono y viajan dentro del enlace que tú envías.</small>
+            <a class="cta ghost" id="shWaF" href="#" target="_blank" rel="noopener">Enviar este producto<small id="shWaFs">Abre tu catálogo sin precios con este producto arriba</small></a>
+            <a class="cta ghost" id="shWaAll" href="#" target="_blank" rel="noopener">Enviar mi catálogo completo<small>Todos los productos, sin precios</small></a></div></div>
         <button class="cta ghost" type="button" id="shCopy">Copiar enlace del producto</button>
       </div>
     </div>
@@ -641,7 +642,11 @@ function paintShow(){
   $("shPrice").textContent = usd(price(p));
   $("shMode").textContent = state.mode === "gran" ? "Gran Mayor, c/u" : "Precio Mayor, c/u";
   $("shAdd").textContent = "Agregar " + CONFIG.packSize;
-  if(FINAL){ $("shImg").style.cursor = "pointer"; $("shImg").dataset.open = p.sku; }
+  if(FINAL){ $("shImg").style.cursor = "pointer"; $("shImg").dataset.open = p.sku;
+    $("shTag").textContent = PINNED && showIdx === 0 ? "El que te recomiendan" : "Más productos · " + (showIdx+1) + " de " + SHOW.length;
+    $("shWhy").textContent = DESC[p.sku] || (p.tipo + ". " + p.f + ".");
+    let a = $("shAsk"); if(!a){ a = document.createElement("a"); a.id = "shAsk"; a.className = "cta"; a.target = "_blank"; a.rel = "noopener"; $("shAdd").after(a); }
+    a.href = askUrl(p); a.textContent = askLabel(); }
   $("dots").innerHTML = SHOW.map((s,i) => `<button type="button" data-show="${i}" aria-current="${i===showIdx}" aria-label="Ver ${s.n}"></button>`).join("");
 }
 function goShow(i){
@@ -671,7 +676,7 @@ function renderGrid(){
       <div class="bd"><span class="eyebrow">${p.tipo}</span>
         <h3><button type="button" class="lk" data-open="${p.sku}">${p.n}</button></h3>
         <p class="ft">${p.f}</p>
-        ${REV.w ? `<a class="cta ask" href="${askUrl(p)}" target="_blank" rel="noopener">Pedir por WhatsApp</a>` : `<button type="button" class="cta ghost ask" data-open="${p.sku}">Ver detalle</button>`}
+        <a class="cta ask" href="${askUrl(p)}" target="_blank" rel="noopener">${askLabel()}</a>
       </div></article>`;
     return `<article class="card2${n ? " in" : ""}${out ? " out" : ""}" style="animation-delay:${Math.min(i,10)*35}ms">
       <div class="ph" data-open="${p.sku}">${flag ? `<span class="flag">${flag}</span>` : ""}${pic(p, 'loading="lazy"')}</div>
@@ -861,9 +866,11 @@ const DESC = {
 
 /* ========= Ficha de producto ========= */
 const waNum = v => { let d = String(v || "").replace(/\D/g, ""); if(/^0\d{10}$/.test(d)) d = "58" + d.slice(1); else if(/^4\d{9}$/.test(d)) d = "58" + d; return /^\d{8,15}$/.test(d) ? d : ""; };
-let REV = { n:"", w:"" };
+let REV = { n:"", w:"" }, PINNED = "";
 const finalTail = () => (REV.w ? "+w-" + REV.w : "") + (REV.n ? "+t-" + encodeURIComponent(REV.n).replace(/\+/g, "%2B") : "");
-const askUrl = p => "https://wa.me/" + REV.w + "?text=" + encodeURIComponent("Hola" + (REV.n ? " " + REV.n : "") + (p ? ", me interesa el " + p.tipo + " " + p.n + " (CLK). ¿Me dices precio y disponibilidad?" : ", vi tu catálogo CLK y quiero información."));
+const askTxt = p => "Hola" + (REV.n ? " " + REV.n : "") + (p ? ", me interesa el " + p.tipo + " " + p.n + " (CLK). ¿Me dices precio y disponibilidad?" : ", vi tu catálogo CLK y quiero información.");
+const askUrl = p => "https://wa.me/" + (REV.w || "") + "?text=" + encodeURIComponent(askTxt(p));
+const askLabel = () => REV.w ? "Pedir por WhatsApp" : "Preguntar por WhatsApp";
 function applyFinal(){
   document.body.classList.add("final"); document.title = "CLK · " + (REV.n || "Catálogo");
   const h = document.querySelector(".hero");
@@ -876,6 +883,7 @@ function applyFinal(){
     if(REV.n){ const t = document.createElement("span"); t.className = "shop"; t.textContent = "Te lo ofrece " + REV.n; b.appendChild(t); }
     if(REV.w){ const a = document.createElement("a"); a.className = "cta ghost"; a.target = "_blank"; a.rel = "noopener"; a.href = askUrl(null); a.textContent = "Escribir por WhatsApp"; b.appendChild(a); }
     h.querySelector(".row").before(b); }
+  h.querySelector(".row").before($("show"));
   $("panel").hidden = true; renderGrid(); paintShow();
 }   // datos del revendedor que llegan en el enlace de la ficha de cliente
 function buildShare(p){
@@ -884,7 +892,7 @@ function buildShare(p){
   const txtF = [p.tipo + " " + p.n + " · CLK", DESC[p.sku] || "", p.f, "", w ? "Míralo y pídemelo aquí:" : "Míralo aquí:", url].filter((l,i,a) => l !== "" || a[i-1] !== "").join("\n");
   $("shWaF").href = "https://wa.me/?text=" + encodeURIComponent(txtF);
   $("shWaAll").href = "https://wa.me/?text=" + encodeURIComponent("Mira los productos CLK que tengo" + (n ? " en " + n : "") + ":\n" + CONFIG.urlPublica + "#f" + (w ? "+w-" + w : "") + (n ? "+t-" + encodeURIComponent(n).replace(/\+/g, "%2B") : ""));
-  $("shWaFs").textContent = w ? "Sin precios, con botón para escribirte al +" + w : "Sin precios: solo foto, descripción y datos";
+  $("shWaFs").textContent = w ? "Sin precios, con botón para escribirte al +" + w : "Sin tu WhatsApp, el botón le deja elegir a quién escribir";
   $("revNote").textContent = r.w && !w ? "Revisa el número: escríbelo con código de área, por ejemplo 0412 1234567." : "Se guardan solo en este teléfono y viajan dentro del enlace que tú envías.";
 }
 let curSku = null, FINAL = false;   // FINAL: ficha para cliente final, sin precios ni catálogo
@@ -905,13 +913,14 @@ function openSheet(sku){
     buildShare(p); }
   if(FINAL){ $("sT").textContent = p.tipo + " · CLK"; ["sBm","sBg","sHint","shShare","shAdd2","shCopy"].forEach(i => $(i).hidden = true); document.querySelector("#sheet .calc").hidden = true; $("sFinal").hidden = false;
     if(REV.n){ $("sShop").hidden = false; $("sShop").textContent = "Te lo ofrece " + REV.n; }
-    if(REV.w){ $("sAsk").hidden = false; $("sAsk").href = askUrl(p);
-      $("sFinal").textContent = "Producto original de la marca CLK. Toca el botón y " + (REV.n || "quien te envió esta ficha") + " te da precio y disponibilidad."; } }
+    $("sAsk").hidden = false; $("sAsk").href = askUrl(p); $("sAsk").textContent = askLabel();
+    $("sFinal").textContent = REV.w ? "Producto original de la marca CLK. Toca el botón y " + (REV.n || "quien te lo envió") + " te da precio y disponibilidad."
+      : "Producto original de la marca CLK. Toca el botón, elige el chat de quien te lo envió y pregúntale precio y disponibilidad."; }
   const d = $("sheet"); if(!d.open) d.showModal();
-  try { history.replaceState(null, "", FINAL ? "#f-" + sku + finalTail() : "#p-" + sku); } catch(e){}
+  try { if(!FINAL) history.replaceState(null, "", "#p-" + sku); } catch(e){}
 }
 function closeSheet(){ const d = $("sheet"); if(d.open) d.close(); }
-$("sheet").addEventListener("close", () => { try { history.replaceState(null, "", FINAL ? "#f" + finalTail() : "#catalogo"); } catch(e){} });
+$("sheet").addEventListener("close", () => { if(FINAL) return; try { history.replaceState(null, "", "#catalogo"); } catch(e){} });
 $("sheet").addEventListener("click", e => { if(e.target === $("sheet")) closeSheet(); });
 function sheetGain(){
   const p = P.find(x => x.sku === curSku), v = parseFloat($("sSell").value);
@@ -930,7 +939,7 @@ function hashProduct(){
       const pw = parts.find(x => /^w-\d{8,15}$/.test(x)), pt = parts.find(x => x.startsWith("t-"));
       REV.w = pw ? pw.slice(2) : ""; try { REV.n = pt ? decodeURIComponent(pt.slice(2)).replace(/[<>]/g, "").trim().slice(0, 40) : ""; } catch(e){ REV.n = ""; }
       applyFinal(); }
-    if(pf && pf.length > 2 && P.some(x => x.sku === pf.slice(2))) openSheet(pf.slice(2));
+    if(pf && pf.length > 2 && !PINNED){ const fp = P.find(x => x.sku === pf.slice(2)); if(fp){ PINNED = fp.sku; const i = SHOW.findIndex(x => x.sku === fp.sku); if(i >= 0) SHOW.splice(i, 1); SHOW.unshift(fp); clearInterval(showTimer); showIdx = 0; paintShow(); } }
     return; }
   const ps = parts.find(x => x.startsWith("p-")); if(ps) openSheet(ps.slice(2));
   if(h === "panel"){ state.panel = true; save(); }
@@ -1106,10 +1115,22 @@ body.final .tick,body.final .kits,body.final .order,body.final .promo,body.final
 body.final .seg,body.final #openChip,body.final .top nav,body.final .hero .quick,body.final .hero .row a[href="#kits"],
 body.final .show .pr,body.final #shAdd,body.final .trust .wrap>div:nth-child(1),body.final .trust .wrap>div:nth-child(3),body.final #orderNote{display:none!important}
 body.final .trust .wrap{grid-template-columns:1fr}
+body.final .hero .wrap{display:block;padding-block:26px 30px;max-width:640px}
+body.final .hero h1{font-size:clamp(30px,7vw,44px)}
+body.final .hero p{margin-bottom:12px}
+body.final .show{margin:6px 0 22px}
+body.final .show .card{display:block;min-height:0}
+body.final .show .ph{height:min(72vw,340px)}
+body.final .show h2{font-size:30px}
+body.final .show .why{font-size:15.5px;color:var(--soft)}
+body.final #shAsk{display:block;text-align:center;text-decoration:none;margin-top:8px;font-size:17px;padding-block:15px}
+body.final .dots{margin-top:14px}
 body.final .card2 .ask{display:block;text-align:center;text-decoration:none;margin-top:10px;width:100%}
 #sheet [hidden]{display:none!important}
 .revbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 16px}
 .revbar .shop{font-size:14px;padding:7px 14px}
+.revbar a{display:none}
+body.final .hero p{font-size:15.5px}
 </style>
 </body>
 </html>
