@@ -1008,7 +1008,7 @@ fillAdmin(); hashProduct();
 .trust,.promo,.kits,.bar,.order,.visit,.foot,.adm,dialog.cart,dialog.sheet{
   --ink:#ffffff; --panel:#ffffff; --panel2:#f4f1ec; --line:#e3ded6; --paper:#14171b; --mute:#5b6570; --soft:#3f4852;
   --orange:#e8540a; --glow:rgba(232,84,10,.28); --ok:#0f9d63;
-  background:#faf8f5; color:var(--paper); color-scheme:light;
+  background:#faf8f5; color:var(--paper); color-scheme:only light;
 }
 .kits,.order{background:#ffffff}
 .trust{border-bottom:1px solid var(--line)}
@@ -1041,6 +1041,8 @@ dialog.cart{background:#fff;border-left-color:var(--line)}
 .share .cta{text-align:left;text-decoration:none;display:block}
 .share .cta small{display:block;font-weight:500;font-size:12.5px;color:var(--mute);margin-top:2px}
 .fld select{width:100%;margin-top:6px;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:#fff;color:inherit;font:inherit}
+dialog.sheet,dialog.cart,.sh,.sh *{color-scheme:only light}
+.sh .ph img,.cart .th,.card img{color-scheme:only light}
 .finalnote{margin:6px 0 0;padding:12px;border-radius:12px;background:#faf8f5;border:1px solid var(--line);font-size:14.5px;color:var(--soft)}
 body.final>:not(dialog.sheet){display:none!important}
 body.final dialog.sheet::backdrop{background:#0b0c0e}
