@@ -66,6 +66,9 @@ dialog.det::backdrop{background:rgba(8,9,11,.55)}
 .dl small.pr{color:var(--mute)}.dl small.pr b{color:var(--text)}
 .dl .am{font-family:var(--display);font-weight:800;font-size:16px;white-space:nowrap;text-align:right}
 .dl .am small{font-family:var(--body);font-weight:500;font-size:12px;color:var(--mute)}
+.alerta{font:inherit;width:100%;text-align:left;cursor:pointer;display:flex;gap:12px;align-items:center;background:#fff4ee;border:1px solid #f0a58c;border-radius:14px;padding:12px 16px;margin:12px 0 0;font-size:14.5px;color:#7a2c08}
+.alerta[hidden]{display:none}.alerta b{font-family:var(--display);font-size:15px;display:block}.alerta i{font-style:normal;font-size:22px;line-height:1}.alerta em{font-style:normal;font-weight:700;margin-left:auto;white-space:nowrap;color:var(--orange)}
+.alerta:hover{border-color:var(--orange)}
 .k.hl{border-color:#f0b48c;background:linear-gradient(180deg,#fff7f1,#fff)}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}
@@ -129,6 +132,7 @@ td.r,th.r{text-align:right}
     <span class="since" id="since"></span>
   </div>
 
+  <button type="button" class="alerta" id="alerta" data-d="viejos" hidden></button>
   <section class="kpis" id="kpis"></section>
 
   <section class="grid">
@@ -255,7 +259,12 @@ function pintar(){
   const nomV = p => p.vendedor ? cap1(p.vendedor) : "Directo";
   const cliRows = set => [...set].map(c => { const ps = enP.filter(p => p.estado !== "No concretado" && cliente(p) === c); const u = ps[ps.length - 1] || {};
     return { c, tienda: u.tienda || c, rif: u.rif || "", ciudad: u.ciudad || "", n: ps.length, nTotal: cuenta.get(c) || ps.length, total: ps.filter(p => p.estado === "Cobrado").reduce((a, p) => a + montoCobrado(p), 0), primero: primero.get(c) }; }).sort((a, b) => b.total - a.total);
+  const dz = p => Math.max(0, Math.floor((Date.now() - new Date(p.fecha).getTime()) / 864e5));
+  const viejos = todos.filter(p => p.estado === "Pendiente" && dz(p) >= 3).sort((a, b) => new Date(b.fecha) - new Date(a.fecha)), al = $("alerta");
+  al.hidden = !viejos.length;
+  if(viejos.length) al.innerHTML = `<i aria-hidden="true">⏱</i><span><b>${viejos.length === 1 ? "1 pedido lleva" : viejos.length + " pedidos llevan"} 3 días o más sin confirmar · ${usd(viejos.reduce((a, p) => a + p.total, 0))}</b>El más antiguo espera desde hace ${Math.max(...viejos.map(dz))} días. Falta decir si se cobraron o no se concretaron.</span><em>Ver cuáles ›</em>`;
   DRILL = {
+    viejos: { t:"Pedidos que esperan confirmación", s:"Llevan 3 días o más sin marcar. Abre cada uno y confirma si se cobró o no se concretó.", peds:viejos },
     cob: { t:"Pedidos cobrados", s:per, peds:cob },
     pend: { t:"Pedidos por cobrar", s:per + ". Se marcan desde la página de Pedidos.", peds:pend },
     noc: { t:"Pedidos no concretados", s:per, peds:noc },

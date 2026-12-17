@@ -76,6 +76,11 @@ dialog.fi::backdrop{background:rgba(8,9,11,.55)}
 .ob button.yes{background:var(--ok);border-color:var(--ok);color:#fff}
 .ob button.back{font-weight:600;color:var(--soft)}
 .pill{display:inline-block;font-family:var(--body);font-size:12px;font-weight:700;border-radius:999px;padding:2px 8px;white-space:nowrap;vertical-align:middle;margin-left:6px}
+.pill.espera{background:#fde8e1;color:#a12a0a}.pill.espera.s{background:#fff1e4;color:#9a3d06}
+.o.viejo{border-color:#f0a58c;box-shadow:inset 4px 0 0 #d9480f}
+.alerta{display:flex;gap:10px;align-items:center;background:#fff4ee;border:1px solid #f0a58c;border-radius:14px;padding:12px 16px;margin:0 0 12px;font-size:14.5px;color:#7a2c08}
+.alerta[hidden]{display:none}
+.alerta b{font-family:var(--display);font-size:15px}.alerta i{font-style:normal;font-size:20px;line-height:1}
 .pill.Cobrado{background:#e3f6ee;color:#0b6b44}.pill.Pendiente{background:#fff1e4;color:#9a3d06}.pill.No{background:#f1eeea;color:#5b6570}
 .empty{color:var(--mute);padding:26px 0;text-align:center}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:999px;padding:10px 16px;font-size:14px;display:flex;gap:12px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.25);max-width:calc(100% - 24px)}
@@ -114,6 +119,7 @@ dialog.fi::backdrop{background:rgba(8,9,11,.55)}
     <input class="q" id="q" type="search" placeholder="Buscar por tienda, número o vendedor" aria-label="Buscar pedido">
   </div>
   <p class="sum" id="sum"></p>
+  <div class="alerta" id="alerta" hidden role="status"></div>
   <ul class="list" id="list"></ul>
   <p class="foot">Cada pedido que sale del catálogo llega aquí solo. Pulsa un pedido para abrir su ficha, ver todos sus datos y corregirlos. Al marcarlo cuenta en el cuadro de resultados.</p>
 </main>
@@ -131,6 +137,9 @@ const $ = id => document.getElementById(id);
 const usd = v => "$" + (Math.round(v * 100) / 100).toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const esc = t => String(t == null ? "" : t).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
 const cap1 = t => t ? t.charAt(0) + t.slice(1).toLowerCase() : "";
+const LIMITE = 3;   // días sin confirmar a partir de los cuales un pedido se resalta
+const espera = p => { const f = new Date(p.fecha); return isNaN(f) ? 0 : Math.max(0, Math.floor((Date.now() - f.getTime()) / 864e5)); };
+const viejo = p => p.estado === "Pendiente" && espera(p) >= LIMITE;
 let PED = [], TAB = "Pendiente", last = null, toastTimer, PRIMERA = false;
 const clave = () => { try { return localStorage.getItem(CLAVE_KEY) || ""; } catch(e){ return ""; } };
 
@@ -155,6 +164,10 @@ function pintar(){
   $("nP").textContent = n("Pendiente"); $("nC").textContent = n("Cobrado"); $("nN").textContent = n("No concretado");
   const q = $("q").value.trim().toLowerCase();
   const l = PED.filter(p => p.estado === TAB && (!q || (p.id + " " + p.tienda + " " + p.vendedor + " " + p.ciudad + " " + p.rif).toLowerCase().includes(q))).slice().reverse();
+  if(TAB === "Pendiente") l.sort((a, b) => (viejo(b) - viejo(a)) || (viejo(a) ? new Date(a.fecha) - new Date(b.fecha) : 0));   // los que más esperan, arriba
+  const vj = PED.filter(viejo), al = $("alerta");
+  al.hidden = !(TAB === "Pendiente" && vj.length);
+  if(!al.hidden) al.innerHTML = `<i aria-hidden="true">⏱</i><span><b>${vj.length === 1 ? "1 pedido lleva" : vj.length + " pedidos llevan"} ${LIMITE} días o más sin confirmar · ${usd(vj.reduce((a, p) => a + p.total, 0))}</b><br>Están arriba, con los días que llevan esperando. Confirma si se cobraron o si no se concretaron.</span>`;
   const tot = l.reduce((a, p) => a + p.total, 0);
   $("sum").textContent = l.length ? l.length + (l.length === 1 ? " pedido · " : " pedidos · ") + usd(tot) : "";
   $("list").innerHTML = l.length ? l.slice(0, 100).map(p => {
@@ -162,7 +175,8 @@ function pintar(){
     const btn = p.estado === "Pendiente"
       ? `<button type="button" class="yes" data-est="Cobrado" data-id="${esc(p.id)}">Marcar cobrado</button><button type="button" data-est="No concretado" data-id="${esc(p.id)}">No se concretó</button>`
       : `<button type="button" class="back" data-est="Pendiente" data-id="${esc(p.id)}">Devolver a pendiente</button>`;
-    return `<li class="o" data-row="${esc(p.id)}"><div class="od" data-open="${esc(p.id)}" role="button" tabindex="0" aria-label="Abrir la ficha del pedido ${esc(p.id)}"><b>${esc(p.id)} · <span class="tot num">${usd(p.total)}</span><span class="pill ${p.estado.split(" ")[0]}">${esc(p.estado)}</span></b>
+    const dz = espera(p), esp = p.estado === "Pendiente" && dz >= 1 ? `<span class="pill espera${dz >= LIMITE ? "" : " s"}">${dz === 1 ? "1 día" : dz + " días"} esperando</span>` : "";
+    return `<li class="o${viejo(p) ? " viejo" : ""}" data-row="${esc(p.id)}"><div class="od" data-open="${esc(p.id)}" role="button" tabindex="0" aria-label="Abrir la ficha del pedido ${esc(p.id)}"><b>${esc(p.id)} · <span class="tot num">${usd(p.total)}</span><span class="pill ${p.estado.split(" ")[0]}">${esc(p.estado)}</span>${esp}</b>
       <small>${esc(p.tienda || "Sin nombre")}${p.ciudad ? ", " + esc(p.ciudad) : ""} · ${esc(p.vendedor ? "Vendedor " + cap1(p.vendedor) : p.red)} · ${fs}${p.prueba ? " · prueba" : ""}</small>
       <small class="p">${esc(p.productos)}</small><small class="more">Ver ficha del pedido ›</small></div><div class="ob">${btn}</div></li>`;
   }).join("") : `<li class="empty">${q ? "Nada coincide con esa búsqueda." : TAB === "Pendiente" ? "No hay pedidos por confirmar. Todo al día." : "Todavía no hay pedidos aquí."}</li>`;
