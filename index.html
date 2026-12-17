@@ -363,7 +363,8 @@ button,input{font:inherit;color:inherit}
 .adm .hint{color:var(--mute);font-size:13.5px;margin:0 0 10px}
 .adm .olist{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px;max-height:420px;overflow:auto}
 .adm .olist li.o{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel2,#f4f1ec)}
-.adm .olist .od{min-width:0;flex:1 1 240px}.adm .olist .od b{display:block}.adm .olist .od small{color:var(--mute);display:block}
+.adm .olist .od{min-width:0;flex:1 1 240px}.adm .olist .od b{display:block}.adm .olist .pend{font-family:var(--body);font-size:11.5px;font-weight:700;background:#fff1e4;color:#9a3d06;border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:middle}
+.adm .olist .od small{color:var(--mute);display:block}
 .adm .olist .ob{display:flex;gap:6px}.adm .olist .ob button{font:inherit;font-size:13px;font-weight:700;border-radius:999px;padding:8px 12px;border:1px solid var(--line);background:var(--ink);color:var(--paper);cursor:pointer}
 .adm .olist .ob button.yes{background:var(--ok);border-color:var(--ok);color:#fff}
 </style>
@@ -376,7 +377,7 @@ button,input{font:inherit;color:inherit}
     <div class="cols">
       <fieldset class="wide" id="admOrders" hidden>
         <legend>Pedidos por confirmar</legend>
-        <p class="hint">Cada pedido que sale de la web llega aquí solo. Márcalo cuando se cobre o si no se concretó: con eso se calculan las ventas del cuadro.</p>
+        <p class="hint">Cada pedido que sale de la web llega aquí solo. Todos los de esta lista están pendientes. Usa los botones de la derecha cuando el pedido se cobre o si no se concretó: al marcarlo sale de la lista y cuenta en el cuadro.</p>
         <ul class="olist" id="oList"><li class="hint">Cargando…</li></ul>
         <div class="acts"><a class="cta ghost" id="toCuadro" href="cuadro/" target="_blank" rel="noopener">Abrir el cuadro de resultados</a><button class="cta ghost" type="button" id="oReload">Actualizar</button><span class="ok" id="oMsg" role="status"></span></div>
       </fieldset>
@@ -1243,8 +1244,8 @@ function cargarPedidos(){
     $("oList").innerHTML = pend.length ? pend.map(p => {
       const f = new Date(p.fecha), fs = isNaN(f) ? "" : f.toLocaleDateString("es-VE", { day:"2-digit", month:"2-digit", timeZone:"America/Caracas" }) + " " + f.toLocaleTimeString("es-VE", { hour:"2-digit", minute:"2-digit", timeZone:"America/Caracas" });
       const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
-      return `<li class="o"><div class="od"><b>${esc(p.id)} · ${usd(p.total)}</b><small>${fs} · ${esc(p.tienda || "Sin nombre")}${p.ciudad ? ", " + esc(p.ciudad) : ""} · ${esc(p.vendedor ? "Vendedor " + p.vendedor : p.red)}${p.prueba ? " · prueba" : ""}</small><small>${esc(p.productos)}</small></div>
-        <div class="ob"><button type="button" class="yes" data-est="Cobrado" data-id="${esc(p.id)}">Cobrado</button><button type="button" data-est="No concretado" data-id="${esc(p.id)}">No se concretó</button></div></li>`;
+      return `<li class="o"><div class="od"><b>${esc(p.id)} · ${usd(p.total)} <span class="pend">Pendiente</span></b><small>${fs} · ${esc(p.tienda || "Sin nombre")}${p.ciudad ? ", " + esc(p.ciudad) : ""} · ${esc(p.vendedor ? "Vendedor " + p.vendedor : p.red)}${p.prueba ? " · prueba" : ""}</small><small>${esc(p.productos)}</small></div>
+        <div class="ob"><button type="button" class="yes" data-est="Cobrado" data-id="${esc(p.id)}">Marcar cobrado</button><button type="button" data-est="No concretado" data-id="${esc(p.id)}">Marcar no concretado</button></div></li>`;
     }).join("") : `<li class="hint">No hay pedidos por confirmar.</li>`;
   }).catch(() => { $("oList").innerHTML = `<li class="hint">No se pudo cargar. Toca Actualizar.</li>`; });
 }
