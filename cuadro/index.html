@@ -39,6 +39,32 @@ h2{font-family:var(--display);font-stretch:112%;font-weight:800;font-size:18px;m
 .k b{display:block;font-family:var(--display);font-stretch:110%;font-weight:800;font-size:28px;line-height:1.15;margin:4px 0 2px}
 .k small{color:var(--soft);font-size:13px}
 .k small .up{color:var(--ok);font-weight:700}.k small .down{color:var(--bad);font-weight:700}
+button.k{font:inherit;color:inherit;text-align:left;cursor:pointer;display:block;width:100%;transition:border-color .15s,box-shadow .15s,transform .15s}
+button.k:hover,button.k:focus-visible{border-color:var(--orange);box-shadow:0 4px 14px rgba(232,84,10,.12);transform:translateY(-1px);outline:none}
+.k em{display:block;font-style:normal;font-size:12.5px;font-weight:700;color:var(--orange);margin-top:8px}
+.hb li{display:block !important}
+.hb .row{font:inherit;color:inherit;background:none;border:0;padding:6px 8px;margin:-6px -8px;width:calc(100% + 16px);border-radius:10px;cursor:pointer;text-align:left;display:grid;grid-template-columns:minmax(90px,150px) 1fr auto;gap:10px;align-items:center;font-size:14px}
+.hb .row:hover,.hb .row:focus-visible{background:#fff4ea;outline:none}
+.cols button.c{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+.cols button.c:disabled{cursor:default}
+.cols button.c:not(:disabled):hover i,.cols button.c:focus-visible i{background:#b8420a}
+dialog.det{border:0;padding:0;border-radius:18px;width:min(680px,calc(100% - 20px));max-height:min(86vh,760px);background:#fff;color:var(--text);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog.det::backdrop{background:rgba(8,9,11,.55)}
+.det .in{display:flex;flex-direction:column;max-height:min(86vh,760px)}
+.det header{display:flex;gap:12px;justify-content:space-between;align-items:flex-start;padding:18px 20px 10px;border-bottom:1px solid var(--line)}
+.det header h2{font-size:20px}.det header .sub{margin:2px 0 0}
+.det .x{font-size:26px;line-height:1;border:0;background:none;cursor:pointer;color:var(--mute);padding:0 4px}
+.det .bk{font:inherit;font-size:13.5px;font-weight:700;color:var(--orange);background:none;border:0;padding:0;margin:0 0 4px;cursor:pointer}
+.det .body{overflow:auto;padding:6px 20px 18px}
+.dl{list-style:none;margin:0;padding:0}
+.dl li{border-bottom:1px solid var(--line)}.dl li:last-child{border-bottom:0}
+.dl .row2{display:flex;gap:12px;justify-content:space-between;align-items:flex-start;padding:11px 0;width:100%;font:inherit;color:inherit;background:none;border:0;text-align:left}
+.dl button.row2{cursor:pointer}.dl button.row2:hover b{color:var(--orange)}
+.dl .row2>span:first-child{min-width:0}
+.dl small{display:block;color:var(--soft);font-size:13.5px;margin-top:2px}
+.dl small.pr{color:var(--mute)}.dl small.pr b{color:var(--text)}
+.dl .am{font-family:var(--display);font-weight:800;font-size:16px;white-space:nowrap;text-align:right}
+.dl .am small{font-family:var(--body);font-weight:500;font-size:12px;color:var(--mute)}
 .k.hl{border-color:#f0b48c;background:linear-gradient(180deg,#fff7f1,#fff)}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}
@@ -105,8 +131,8 @@ td.r,th.r{text-align:right}
   <section class="kpis" id="kpis"></section>
 
   <section class="grid">
-    <div class="card wide"><h2>Ventas cobradas por semana</h2><p class="sub">Lunes a domingo, hora de Caracas. Solo lo cobrado.</p><div class="cols" id="weeks"></div></div>
-    <div class="card"><h2>Por vendedor</h2><p class="sub">Ventas cobradas. "Directo" son pedidos sin enlace de vendedor.</p><ul class="hb" id="byVen"></ul></div>
+    <div class="card wide"><h2>Ventas cobradas por semana</h2><p class="sub">Lunes a domingo, hora de Caracas. Solo lo cobrado. Pulsa una barra para ver sus pedidos.</p><div class="cols" id="weeks"></div></div>
+    <div class="card"><h2>Por vendedor</h2><p class="sub">Ventas cobradas. "Directo" son pedidos sin enlace de vendedor. Pulsa un nombre para ver sus pedidos.</p><ul class="hb" id="byVen"></ul></div>
     <div class="card"><h2>Por red social</h2><p class="sub">De dónde vino el cliente que hizo el pedido.</p><ul class="hb" id="byRed"></ul></div>
     <div class="card"><h2>Seguidores</h2><p class="sub" id="folSub">Comparado con el día cero.</p><div class="fol" id="fol"></div></div>
     <div class="card"><h2>Productos más vendidos</h2><p class="sub">Unidades en pedidos cobrados.</p><ul class="hb" id="top"></ul></div>
@@ -116,6 +142,10 @@ td.r,th.r{text-align:right}
   <p class="foot" id="foot"></p>
 </main>
 
+<dialog class="det" id="det" aria-labelledby="detT"><div class="in">
+  <header><div><button type="button" class="bk" id="detBack" hidden>‹ Volver</button><h2 id="detT"></h2><p class="sub" id="detS"></p></div><button type="button" class="x" id="detX" aria-label="Cerrar">×</button></header>
+  <div class="body" id="detB"></div>
+</div></dialog>
 <script src="../api.js?v=2"></script>
 <script>
 const API = (window.CLK_API || "").trim(), CLAVE_KEY = "clk-clave";
@@ -125,7 +155,8 @@ const nf = v => Math.round(v).toLocaleString("es-VE");
 const esc = t => String(t == null ? "" : t).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
 const ccs = t => new Date(new Date(t).getTime() - 4 * 3600e3);          // fecha en hora de Caracas (campos UTC)
 const dia = t => ccs(t).toISOString().slice(0, 10);
-let DATA = null, PER = "cero";
+let DATA = null, PER = "cero", DRILL = {}, PREV = "";
+const cap1 = t => t ? t.charAt(0) + t.slice(1).toLowerCase() : "";
 
 /* ---------- Datos de prueba (sin hoja conectada) ---------- */
 function demo(){
@@ -180,9 +211,9 @@ function rango(){
   if(PER === "todo") return [DATA.pedidos.length ? dia(DATA.pedidos[0].fecha) < cero ? dia(DATA.pedidos[0].fecha) : cero : cero, hoy];
   return [cero, hoy];
 }
-function hbars(el, rows, fmt){
+function hbars(el, rows, fmt, pre){
   const max = Math.max(...rows.map(r => r.v), 0);
-  el.innerHTML = rows.length && max > 0 ? rows.map(r => `<li><span class="lb" title="${esc(r.k)}">${esc(r.k)}</span><span class="tr"><i style="width:${(r.v / max * 100).toFixed(1)}%"></i></span><span class="v num">${fmt(r)}</span></li>`).join("")
+  el.innerHTML = rows.length && max > 0 ? rows.map(r => `<li><button type="button" class="row" data-d="${esc(pre + r.k)}" aria-label="Ver detalle de ${esc(r.k)}"><span class="lb">${esc(r.k)}</span><span class="tr"><i style="width:${(r.v / max * 100).toFixed(1)}%"></i></span><span class="v num">${fmt(r)}</span></button></li>`).join("")
     : `<li class="empty">Todavía no hay ventas cobradas en este periodo.</li>`;
 }
 function agrupa(lista, key, val){
@@ -206,17 +237,35 @@ function pintar(){
 
   $("since").textContent = "Del " + ini.split("-").reverse().join("/") + " al " + fin.split("-").reverse().join("/");
   const k = [
-    { t:"Ventas cobradas", v:usd(ventas), s: dias < 14 ? `En ${nf(dias)} ${dias === 1 ? "día" : "días"}. El ritmo mensual sale a partir de 2 semanas` : base > 0 ? `Ritmo ${usd(alMes)} al mes · ${delta(alMes, base)} vs antes (${usd(base)})` : `Ritmo de ${usd(alMes)} al mes`, hl:true },
-    { t:"Por cobrar", v:usd(porCobrar), s:`${pend.length} ${pend.length === 1 ? "pedido pendiente" : "pedidos pendientes"}` },
-    { t:"Pedidos cobrados", v:nf(cob.length), s:`De ${enP.length} recibidos · ${(tasa * 100).toFixed(0)}% se concretan` },
-    { t:"Pedido promedio", v:usd(cob.length ? ventas / cob.length : 0), s:"Sobre los cobrados" },
-    { t:"Clientes que compraron", v:nf(activos.size), s: D.config.clientes_dia_cero > 0 ? `Antes eran ${nf(D.config.clientes_dia_cero)} activos` : "Distintos, por RIF o nombre de tienda" },
-    { t:"Clientes nuevos", v:nf(nuevos), s:"Su primer pedido fue en este periodo" },
-    { t:"Clientes que repiten", v:nf(recurrentes), s:"Con más de un pedido" }
+    { t:"Ventas cobradas", v:usd(ventas), s: dias < 14 ? `En ${nf(dias)} ${dias === 1 ? "día" : "días"}. El ritmo mensual sale a partir de 2 semanas` : base > 0 ? `Ritmo ${usd(alMes)} al mes · ${delta(alMes, base)} vs antes (${usd(base)})` : `Ritmo de ${usd(alMes)} al mes`, hl:true, d:"cob" },
+    { t:"Por cobrar", v:usd(porCobrar), s:`${pend.length} ${pend.length === 1 ? "pedido pendiente" : "pedidos pendientes"}`, d:"pend" },
+    { t:"Pedidos cobrados", v:nf(cob.length), s:`De ${enP.length} recibidos · ${(tasa * 100).toFixed(0)}% se concretan`, d:"cob" },
+    { t:"Pedido promedio", v:usd(cob.length ? ventas / cob.length : 0), s:"Sobre los cobrados", d:"prom" },
+    { t:"Clientes que compraron", v:nf(activos.size), s: D.config.clientes_dia_cero > 0 ? `Antes eran ${nf(D.config.clientes_dia_cero)} activos` : "Distintos, por RIF o nombre de tienda", d:"cli" },
+    { t:"Clientes nuevos", v:nf(nuevos), s:"Su primer pedido fue en este periodo", d:"nuevos" },
+    { t:"Clientes que repiten", v:nf(recurrentes), s:"Con más de un pedido", d:"repiten" }
   ];
-  if(pct > 0) k.push({ t:`Comisión (${pct}%)`, v:usd(ventas * pct / 100), s:"Sobre lo cobrado", hl:true });
-  else k.push({ t:"No concretados", v:nf(noc.length), s:usd(noc.reduce((a, p) => a + p.total, 0)) + " que no se cerraron" });
-  $("kpis").innerHTML = k.map(x => `<div class="k${x.hl ? " hl" : ""}"><span>${x.t}</span><b class="num">${x.v}</b><small>${x.s}</small></div>`).join("");
+  if(pct > 0) k.push({ t:`Comisión (${pct}%)`, v:usd(ventas * pct / 100), s:"Sobre lo cobrado", hl:true, d:"cob" });
+  else k.push({ t:"No concretados", v:nf(noc.length), s:usd(noc.reduce((a, p) => a + p.total, 0)) + " que no se cerraron", d:"noc" });
+  $("kpis").innerHTML = k.map(x => `<button type="button" class="k${x.hl ? " hl" : ""}" data-d="${x.d}"><span>${x.t}</span><b class="num">${x.v}</b><small>${x.s}</small><em>Ver detalle</em></button>`).join("");
+
+  // ----- detalle que se abre al pulsar -----
+  const per = "Del " + ini.split("-").reverse().join("/") + " al " + fin.split("-").reverse().join("/");
+  const nomV = p => p.vendedor ? cap1(p.vendedor) : "Directo";
+  const cliRows = set => [...set].map(c => { const ps = enP.filter(p => p.estado !== "No concretado" && cliente(p) === c); const u = ps[ps.length - 1] || {};
+    return { c, tienda: u.tienda || c, rif: u.rif || "", ciudad: u.ciudad || "", n: ps.length, nTotal: cuenta.get(c) || ps.length, total: ps.filter(p => p.estado === "Cobrado").reduce((a, p) => a + montoCobrado(p), 0), primero: primero.get(c) }; }).sort((a, b) => b.total - a.total);
+  DRILL = {
+    cob: { t:"Pedidos cobrados", s:per, peds:cob },
+    pend: { t:"Pedidos por cobrar", s:per + ". Se marcan desde la página de Pedidos.", peds:pend },
+    noc: { t:"Pedidos no concretados", s:per, peds:noc },
+    prom: { t:"Pedido promedio", s:per + ". Cobrados, del más grande al más pequeño. Promedio " + usd(cob.length ? ventas / cob.length : 0) + ".", peds:cob.slice().sort((a, b) => montoCobrado(a) - montoCobrado(b)) },
+    cli: { t:"Clientes que compraron", s:per + ". Pulsa un cliente para ver sus pedidos.", clis:cliRows(activos) },
+    nuevos: { t:"Clientes nuevos", s:per + ". Su primer pedido fue en este periodo.", clis:cliRows(new Set([...activos].filter(c => { const d = primero.get(c); return d >= ini && d <= fin; }))) },
+    repiten: { t:"Clientes que repiten", s:per + ". Tienen más de un pedido en total.", clis:cliRows(new Set([...activos].filter(c => cuenta.get(c) > 1))) }
+  };
+  for(const c of activos){ const ps = enP.filter(p => cliente(p) === c); DRILL["c:" + c] = { t:(ps[0] && ps[0].tienda) || c, s:per + ". Todos sus pedidos, con su estado.", peds:ps, back:true }; }
+  for(const v of new Set(cob.map(nomV))) DRILL["v:" + v] = { t:(v === "Directo" ? "Ventas directas" : "Ventas de " + v), s:per + ". Pedidos cobrados" + (v === "Directo" ? " sin enlace de vendedor." : ", para cotejar con lo que tiene anotado."), peds:cob.filter(p => nomV(p) === v) };
+  for(const r of new Set(cob.map(p => p.red || "Web"))) DRILL["r:" + r] = { t:"Ventas por " + r, s:per + ". Pedidos cobrados que llegaron por ahí.", peds:cob.filter(p => (p.red || "Web") === r) };
 
   // semanas (lunes)
   const lunes = d => { const x = new Date(d + "T00:00:00Z"); x.setUTCDate(x.getUTCDate() - (x.getUTCDay() + 6) % 7); return x.toISOString().slice(0, 10); };
@@ -224,12 +273,15 @@ function pintar(){
   for(let i = 0; i < 8; i++){ sem.set(w, 0); const x = new Date(w + "T00:00:00Z"); x.setUTCDate(x.getUTCDate() - 7); w = x.toISOString().slice(0, 10); }
   for(const p of todos) if(p.estado === "Cobrado"){ const l = lunes(dia(p.fecha)); if(sem.has(l)) sem.set(l, sem.get(l) + montoCobrado(p)); }
   const ws = [...sem.entries()].reverse(), wmax = Math.max(...ws.map(x => x[1]), 1);
-  $("weeks").innerHTML = ws.map(([d, v], i) => `<div class="c${i === ws.length - 1 ? " now" : ""}" title="Semana del ${d.split("-").reverse().join("/")}: ${usd(v)}"><em class="num">${v ? "$" + nf(v) : ""}</em><i style="height:${(v / wmax * 100).toFixed(1)}%"></i><span>${d.slice(8)}/${d.slice(5, 7)}</span></div>`).join("");
+  $("weeks").innerHTML = ws.map(([d, v], i) => `<button type="button" class="c${i === ws.length - 1 ? " now" : ""}" data-d="w:${d}" ${v ? "" : "disabled"} aria-label="Semana del ${d.split("-").reverse().join("/")}: ${usd(v)}"><em class="num">${v ? "$" + nf(v) : ""}</em><i style="height:${(v / wmax * 100).toFixed(1)}%"></i><span>${d.slice(8)}/${d.slice(5, 7)}</span></button>`).join("");
+  for(const [d] of ws){ const fin7 = new Date(d + "T00:00:00Z"); fin7.setUTCDate(fin7.getUTCDate() + 6);
+    DRILL["w:" + d] = { t:"Semana del " + d.split("-").reverse().slice(0, 2).join("/") + " al " + fin7.toISOString().slice(0, 10).split("-").reverse().slice(0, 2).join("/"), s:"Pedidos cobrados esa semana.", peds:todos.filter(p => p.estado === "Cobrado" && lunes(dia(p.fecha)) === d) }; }
 
-  hbars($("byVen"), agrupa(cob, p => p.vendedor ? p.vendedor.charAt(0) + p.vendedor.slice(1).toLowerCase() : "Directo", montoCobrado), r => `${usd(r.v)}<small>${r.n} ${r.n === 1 ? "pedido" : "pedidos"}</small>`);
-  hbars($("byRed"), agrupa(cob, p => p.red || "Web", montoCobrado), r => `${usd(r.v)}<small>${r.n} ${r.n === 1 ? "pedido" : "pedidos"}</small>`);
+  hbars($("byVen"), agrupa(cob, p => p.vendedor ? p.vendedor.charAt(0) + p.vendedor.slice(1).toLowerCase() : "Directo", montoCobrado), r => `${usd(r.v)}<small>${r.n} ${r.n === 1 ? "pedido" : "pedidos"}</small>`, "v:");
+  hbars($("byRed"), agrupa(cob, p => p.red || "Web", montoCobrado), r => `${usd(r.v)}<small>${r.n} ${r.n === 1 ? "pedido" : "pedidos"}</small>`, "r:");
   const units = new Map(); for(const p of cob) for(const i of p.detalle || []){ units.set(i.n, (units.get(i.n) || 0) + i.q); }
-  hbars($("top"), [...units.entries()].map(([k, v]) => ({ k, v })).sort((a, b) => b.v - a.v).slice(0, 6), r => nf(r.v) + " u.");
+  hbars($("top"), [...units.entries()].map(([k, v]) => ({ k, v })).sort((a, b) => b.v - a.v).slice(0, 6), r => nf(r.v) + " u.", "p:");
+  for(const n of units.keys()) DRILL["p:" + n] = { t:"Pedidos con " + n, s:per + ". Pedidos cobrados que llevan este producto.", peds:cob.filter(p => (p.detalle || []).some(i => i.n === n)), prod:n };
 
   // seguidores
   const sg = D.seguidores || [], redes = [["ig", "Instagram"], ["tt", "TikTok"], ["fb", "Facebook"]];
@@ -246,6 +298,28 @@ function pintar(){
     || `<tr><td colspan="6" class="empty">Todavía no hay pedidos registrados.</td></tr>`;
   $("foot").textContent = (D.demo ? "Datos de prueba generados en esta página. " : "Datos de la hoja de Google de Proton Vzla. ") + "Día cero: " + (D.config.dia_cero || "").split("-").reverse().join("/") + ". Los pedidos no concretados no cuentan como venta.";
 }
+function abrir(key){
+  const d = DRILL[key]; if(!d) return;
+  $("detT").textContent = d.t; $("detBack").hidden = !d.back;
+  const f = t => dia(t).split("-").reverse().slice(0, 2).join("/");
+  if(d.clis){
+    $("detS").textContent = d.s + " " + d.clis.length + (d.clis.length === 1 ? " cliente." : " clientes.");
+    $("detB").innerHTML = d.clis.length ? `<ul class="dl">` + d.clis.map(c => `<li><button type="button" class="row2" data-d="c:${esc(c.c)}"><span><b>${esc(c.tienda)}</b><small>${esc([c.rif, c.ciudad].filter(Boolean).join(" · "))}</small><small>${c.n} ${c.n === 1 ? "pedido" : "pedidos"} en el periodo · primer pedido ${c.primero.split("-").reverse().slice(0, 2).join("/")}</small></span><span class="am num">${usd(c.total)}<small>cobrado</small></span></button></li>`).join("") + `</ul>` : `<p class="empty">No hay clientes en este periodo.</p>`;
+    PREV = key;
+  } else {
+    const l = d.peds.slice().reverse(), tot = l.reduce((a, p) => a + (p.estado === "Cobrado" ? montoCobrado(p) : p.total), 0);
+    $("detS").textContent = d.s + " " + l.length + (l.length === 1 ? " pedido" : " pedidos") + " · " + usd(tot) + ".";
+    $("detB").innerHTML = l.length ? `<ul class="dl">` + l.map(p => { const it = d.prod ? (p.detalle || []).filter(i => i.n === d.prod).reduce((a, i) => a + i.q, 0) : 0;
+      return `<li><div class="row2"><span><b>${esc(p.id)} <span class="pill ${p.estado.split(" ")[0]}">${esc(p.estado)}</span></b><small>${f(p.fecha)} · ${esc(p.tienda || "Sin nombre")}${p.ciudad ? ", " + esc(p.ciudad) : ""} · ${esc(p.vendedor ? "Vendedor " + cap1(p.vendedor) : p.red)}</small><small class="pr">${d.prod ? `<b>${it} x ${esc(d.prod)}</b> · ` : ""}${esc(p.productos)}</small></span><span class="am num">${usd(p.estado === "Cobrado" ? montoCobrado(p) : p.total)}</span></div></li>`; }).join("") + `</ul>` : `<p class="empty">No hay pedidos aquí en este periodo.</p>`;
+    if(!d.back) PREV = "";
+  }
+  $("detB").scrollTop = 0; if(!$("det").open) $("det").showModal();
+}
+document.addEventListener("click", e => {
+  if(e.target.id === "detX" || e.target === $("det")){ $("det").close(); return; }
+  if(e.target.id === "detBack"){ abrir(PREV || "cli"); return; }
+  const b = e.target.closest("[data-d]"); if(b && !b.disabled) abrir(b.dataset.d);
+});
 cargar();
 </script>
 </body>
