@@ -357,13 +357,29 @@ button,input{font:inherit;color:inherit}
 .adm .wide{grid-column:1/-1}
 .adm .four{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.adm .span2{grid-column:span 2}
 @media (max-width:860px){.adm .cols{grid-template-columns:1fr}.adm .four{grid-template-columns:1fr 1fr}}
+.adm .login{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin:0 0 16px}.adm .login label{margin:0;min-width:220px}
+.adm .login[hidden],.adm fieldset[hidden]{display:none}
+.adm input[type=password]{background:var(--ink);border:1px solid var(--line);border-radius:9px;padding:9px 10px;width:100%;color:var(--paper);font:inherit}
+.adm .hint{color:var(--mute);font-size:13.5px;margin:0 0 10px}
+.adm .olist{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px;max-height:420px;overflow:auto}
+.adm .olist li.o{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel2,#f4f1ec)}
+.adm .olist .od{min-width:0;flex:1 1 240px}.adm .olist .od b{display:block}.adm .olist .od small{color:var(--mute);display:block}
+.adm .olist .ob{display:flex;gap:6px}.adm .olist .ob button{font:inherit;font-size:13px;font-weight:700;border-radius:999px;padding:8px 12px;border:1px solid var(--line);background:var(--ink);color:var(--paper);cursor:pointer}
+.adm .olist .ob button.yes{background:var(--ok);border-color:var(--ok);color:#fff}
 </style>
 <section class="adm" id="panel" hidden>
   <div class="wrap"><div class="frame">
-    <span class="tag">Demostración para la empresa</span>
+    <span class="tag" id="admTag">Demostración para la empresa</span>
     <h2>Así lo manejan ustedes, sin llamar a nadie</h2>
-    <p class="sub">Cambia un precio, marca un producto como agotado o publica una promo con fecha de cierre y mira cómo cambia el catálogo de arriba al instante. En esta demostración los cambios se ven solo en este dispositivo; en la versión final se hacen desde una hoja de Google y los ve todo el mundo.</p>
+    <p class="sub" id="admSub">Cambia un precio, marca un producto como agotado o publica una promo con fecha de cierre y mira cómo cambia el catálogo de arriba al instante. En esta demostración los cambios se ven solo en este dispositivo; en la versión final se hacen desde una hoja de Google y los ve todo el mundo.</p>
+    <form class="login" id="admLogin" hidden><label for="aKey">Clave de la empresa<input id="aKey" type="password" autocomplete="current-password" maxlength="40"></label><button class="cta" type="submit">Entrar</button><span class="ok" id="kMsg" role="status"></span></form>
     <div class="cols">
+      <fieldset class="wide" id="admOrders" hidden>
+        <legend>Pedidos por confirmar</legend>
+        <p class="hint">Cada pedido que sale de la web llega aquí solo. Márcalo cuando se cobre o si no se concretó: con eso se calculan las ventas del cuadro.</p>
+        <ul class="olist" id="oList"><li class="hint">Cargando…</li></ul>
+        <div class="acts"><a class="cta ghost" id="toCuadro" href="cuadro/" target="_blank" rel="noopener">Abrir el cuadro de resultados</a><button class="cta ghost" type="button" id="oReload">Actualizar</button><span class="ok" id="oMsg" role="status"></span></div>
+      </fieldset>
       <fieldset>
         <legend>Producto</legend>
         <label for="aSku">Elige el producto<select id="aSku"></select></label>
@@ -398,6 +414,16 @@ button,input{font:inherit;color:inherit}
           <label for="nF" class="span2">Descripción corta<input id="nF" type="text" maxlength="70" placeholder="Bluetooth · luces LED · control remoto"></label>
         </div>
         <div class="acts"><button class="cta" type="button" id="admNew">Montar en el catálogo</button><span class="ok" id="nMsg" role="status"></span></div>
+      </fieldset>
+      <fieldset class="wide" id="admFollow" hidden>
+        <legend>Seguidores de esta semana</legend>
+        <p class="hint">Anótalos una vez por semana, mirando cada perfil. Así el cuadro muestra cuánto han crecido las redes desde el día cero.</p>
+        <div class="four">
+          <label for="fIg">Instagram<input id="fIg" type="number" min="0" step="1" inputmode="numeric"></label>
+          <label for="fTt">TikTok<input id="fTt" type="number" min="0" step="1" inputmode="numeric"></label>
+          <label for="fFb">Facebook<input id="fFb" type="number" min="0" step="1" inputmode="numeric"></label>
+        </div>
+        <div class="acts"><button class="cta" type="button" id="admFollowBtn">Guardar seguidores</button><span class="ok" id="fMsg" role="status"></span></div>
       </fieldset>
     </div>
   </div></div>
@@ -551,6 +577,7 @@ dialog.cart[open]{animation:slide .3s cubic-bezier(.2,.8,.2,1)}
   </div>
 </dialog>
 
+<script src="api.js"></script>
 <script>
 /* ========= CONFIGURACIÓN: lo único que se edita ========= */
 const CONFIG = {
@@ -559,7 +586,8 @@ const CONFIG = {
   pocas: 24,               // con esta existencia o menos, la tarjeta avisa "Quedan N"
   detalSobreMayor: 1.30,   // MUESTRA: el PDF no trae precios Detal. Se calcula Mayor + 30% hasta que la empresa dé su lista real.
   minimoMayor: 100,        // USD. Publicado por la empresa: precio mayor en compras desde $100.
-  packSize: 12
+  packSize: 12,
+  api: (window.CLK_API || "").trim()   // dirección del conector de la hoja de Google (archivo api.js). Vacío = modo demostración.
 };
 /* Origen del visitante. Se abre la web con una terminación y el pedido sale marcado:
    #ig = Instagram · #tt = TikTok · #fb = Facebook · #wa = mensajes automáticos de WhatsApp · #v-nombre = enlace personal de un vendedor.
@@ -597,13 +625,15 @@ const usd = v => "$" + v.toFixed(2).replace(".", ",");
 const KEY = "clk-pedido-v1";
 let state = { mode:"mayor", cat:"Todos", q:"", cart:{}, tienda:"", ciudad:"", origen:"" };
 try { Object.assign(state, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch(e){}
-for(const x of (state.admin && state.admin.extra) || []) P.push(x);
+const CON_FOTO = new Set(P.map(p => p.sku));
+if(!CONFIG.api) for(const x of (state.admin && state.admin.extra) || []) P.push(x);
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} };
 const adm = () => { const a = state.admin || (state.admin = { prices:{}, out:{}, nuevo:{}, promo:null }); a.stock = a.stock || {}; a.extra = a.extra || []; return a; };
 const stockOf = sku => { const v = adm().stock[sku]; if(v != null) return v; const p = P.find(x => x.sku === sku); return p ? p.stock : null; };
 const isOut = sku => !!adm().out[sku] || (stockOf(sku) != null && stockOf(sku) <= 0);
 const cap = (sku, n) => { const st = stockOf(sku); return st == null ? n : Math.min(n, st); };
-const pic = (p, attrs) => p.noimg ? `<span class="noimg">Foto en camino</span>` : `<img ${attrs || ""} src="img/${p.sku}.jpg" alt="${p.tipo} ${p.n}">`;
+const foto = p => p.foto || "img/" + p.sku + ".jpg";
+const pic = (p, attrs) => p.noimg ? `<span class="noimg">Foto en camino</span>` : `<img ${attrs || ""} src="${foto(p)}" alt="${p.tipo} ${p.n}">`;
 const pv = (p, k) => { const o = adm().prices[p.sku]; return o && o[k] != null ? o[k] : p[k]; };
 const price = p => pv(p, state.mode === "gran" ? "g" : "m");              // precio que se muestra en el catálogo
 const dPrice = p => { const o = adm().prices[p.sku]; if(o && o.d != null) return o.d; if(p.d != null) return p.d; return Math.ceil(pv(p,"m") * CONFIG.detalSobreMayor * 10 - 1e-6) / 10; };
@@ -652,7 +682,7 @@ function tickPromo(){
 /* ========= Vitrina ========= */
 function paintShow(){
   const p = SHOW[showIdx];
-  $("shImg").src = "img/" + p.sku + ".jpg"; $("shImg").alt = p.tipo + " CLK " + p.n;
+  $("shImg").src = foto(p); $("shImg").alt = p.tipo + " CLK " + p.n;
   $("shTag").textContent = "En vitrina hoy · " + (showIdx+1) + " de " + SHOW.length;
   $("shName").textContent = p.n; $("shWhy").textContent = p.tipo + ". " + p.f + ".";
   $("shPrice").textContent = usd(price(p));
@@ -734,6 +764,7 @@ function orderText(){
   const listaN = LN[lista()];
   return [
     `Hola Proton Vzla, vengo del catálogo web (Ref: ${refCode()}).`,
+    state.oid && state.oidCart === cartSig() ? `Pedido N.º ${state.oid}` : "",
     state.origen.startsWith("VEN-") ? `Asesor: ${state.origen.slice(4)} · Canal: ${state.canal || "Web"}` : "",
     state.tienda ? `Tienda: ${state.tienda}` : "", state.rif ? `RIF/CI: ${state.rif}` : "", state.ciudad ? `Ciudad: ${state.ciudad}` : "",
     state.entrega ? `Entrega: ${state.entrega}` : "", state.entrega && state.entrega !== "Retiro en tienda" && state.direccion ? `${state.entrega === "Envío por encomienda" ? "Agencia" : "Dirección"}: ${state.direccion}` : "",
@@ -749,7 +780,7 @@ function renderOrder(){
   const items = P.filter(p => state.cart[p.sku] > 0);
   const units = items.reduce((s,p) => s + state.cart[p.sku], 0);
   const total = items.reduce((s,p) => s + cprice(p)*state.cart[p.sku], 0);
-  $("lines").innerHTML = items.map(p => `<li>${p.noimg ? '<span class="th"></span>' : `<img class="th" src="img/${p.sku}.jpg" alt="">`}
+  $("lines").innerHTML = items.map(p => `<li>${p.noimg ? '<span class="th"></span>' : `<img class="th" src="${foto(p)}" alt="">`}
     <div class="ln"><b>${p.n}</b><small class="num">${p.tipo} · ${usd(cprice(p))} c/u</small>
       <div class="qty"><button type="button" data-act="dec" data-sku="${p.sku}" aria-label="Quitar una unidad de ${p.n}">−</button><span class="num">${state.cart[p.sku]}</span><button type="button" data-act="inc" data-sku="${p.sku}" aria-label="Agregar una unidad de ${p.n}">+</button></div></div>
     <div class="rt"><b class="num">${usd(cprice(p)*state.cart[p.sku])}</b><button class="x" type="button" data-act="del" data-sku="${p.sku}">Quitar</button></div></li>`).join("");
@@ -846,7 +877,7 @@ document.addEventListener("click", e => {
   else if(b.id === "copy"){
     const done = t => { b.textContent = t; setTimeout(() => b.textContent = "Copiar pedido", 1800); };
     if(FINAL) return; if(!Object.keys(state.cart).length) return done("Agrega productos primero");
-    navigator.clipboard.writeText(orderText()).then(() => { rememberOrder(); done("Copiado"); }, () => done("No se pudo copiar"));
+    registrar(); navigator.clipboard.writeText(orderText()).then(() => { rememberOrder(); done("Copiado"); }, () => done("No se pudo copiar"));
   }
 });
 $("grid").addEventListener("change", e => { if(e.target.matches("input[data-sku]")) setQty(e.target.dataset.sku, parseInt(e.target.value, 10)); });
@@ -856,7 +887,8 @@ $("frm").addEventListener("submit", e => e.preventDefault());
 ["revN","revW"].forEach(id => { const k = id === "revN" ? "n" : "w"; $(id).value = (state.rev || {})[k] || "";
   $(id).addEventListener("input", e => { (state.rev = state.rev || {})[k] = e.target.value; save(); const p = P.find(x => x.sku === curSku); if(p) buildShare(p); }); });
 $("canal").addEventListener("change", e => { state.canal = e.target.value; renderOrder(); save(); });
-$("send").addEventListener("click", () => { if($("send").getAttribute("aria-disabled") !== "true") rememberOrder(); });
+$("send").addEventListener("click", () => { if(FINAL || $("send").getAttribute("aria-disabled") === "true") return;
+  registrar(); $("send").href = "https://wa.me/" + CONFIG.whatsapp + "?text=" + encodeURIComponent(orderText()); rememberOrder(); });
 const syncEntrega = () => { const e = state.entrega || ""; $("direccionFld").hidden = !e || e === "Retiro en tienda"; $("direccionLbl").textContent = e === "Envío por encomienda" ? "Agencia y oficina (MRW, Zoom, Tealca…)" : "Dirección de entrega"; };
 $("entrega").value = state.entrega || ""; syncEntrega();
 $("entrega").addEventListener("change", e => { state.entrega = e.target.value; syncEntrega(); renderOrder(); save(); });
@@ -880,7 +912,7 @@ function renderKits(){
       <span class="eyebrow">${k.mid ? "El más equilibrado" : "Sugerido"}</span>
       <h3>${k.n}</h3><span class="meta">${k.d}</span>
       <span class="big num">${usd(total)}</span>
-      <div class="thumbs">${it.filter(([p]) => !p.noimg).slice(0,6).map(([p]) => `<img src="img/${p.sku}.jpg" alt="">`).join("")}</div>
+      <div class="thumbs">${it.filter(([p]) => !p.noimg).slice(0,6).map(([p]) => `<img src="${foto(p)}" alt="">`).join("")}</div>
       <ul><li><b class="num">${units}</b> unidades · <b class="num">${it.length}</b> productos</li><li>Costo promedio <b class="num">${usd(total/units)}</b> por unidad</li><li>${total >= CONFIG.minimoMayor ? "Alcanza el mínimo de compra al mayor" : "Por debajo del mínimo: agrega algo más"}</li></ul>
       <button class="cta" type="button" data-kit="${i}">Cargar este kit</button></article>`;
   }).join("");
@@ -927,7 +959,7 @@ function renderFinal(){
   const items = P.filter(p => FCART[p.sku] > 0), units = items.reduce((s,p) => s + FCART[p.sku], 0);
   document.querySelectorAll("[data-fq]").forEach(el => { const p = P.find(x => x.sku === el.dataset.fq); if(p){ el.innerHTML = fqHtml(p); el.closest(".card2").classList.toggle("in", !!FCART[p.sku]); } });
   const hp = SHOW[showIdx]; if($("shFq") && hp) $("shFq").innerHTML = fqHtml(hp);
-  $("lines").innerHTML = items.map(p => `<li>${p.noimg ? '<span class="th"></span>' : `<img class="th" src="img/${p.sku}.jpg" alt="">`}
+  $("lines").innerHTML = items.map(p => `<li>${p.noimg ? '<span class="th"></span>' : `<img class="th" src="${foto(p)}" alt="">`}
     <div class="ln"><b>${ftitle(p)}</b><small>Modelo ${p.n}</small>
       <div class="qty"><button type="button" data-act="dec" data-sku="${p.sku}" aria-label="Quitar una unidad de ${p.n}">−</button><span class="num">${FCART[p.sku]}</span><button type="button" data-act="inc" data-sku="${p.sku}" aria-label="Agregar una unidad de ${p.n}">+</button></div></div>
     <div class="rt"><button class="x" type="button" data-act="del" data-sku="${p.sku}">Quitar</button></div></li>`).join("");
@@ -981,7 +1013,7 @@ function paintBuy(){
 let curSku = null, FINAL = false;   // FINAL: ficha para cliente final, sin precios ni catálogo
 function openSheet(sku){
   const p = P.find(x => x.sku === sku); if(!p) return; curSku = sku;
-  $("sImg").hidden = !!p.noimg; if(!p.noimg){ $("sImg").src = "img/" + p.sku + ".jpg"; $("sImg").alt = p.tipo + " " + p.n; }
+  $("sImg").hidden = !!p.noimg; if(!p.noimg){ $("sImg").src = foto(p); $("sImg").alt = p.tipo + " " + p.n; }
   const st = stockOf(sku);
   $("sT").textContent = p.tipo + (p.ref ? " · Ref. " + p.ref : "") + (st != null && st > 0 ? (st <= CONFIG.pocas ? " · Quedan " + st : " · " + st + " disponibles") : ""); $("sN").textContent = p.n;
   $("sD").textContent = DESC[p.sku] || ""; $("sD").hidden = !DESC[p.sku];
@@ -1131,8 +1163,149 @@ tickOpen(); setInterval(tickOpen, 30000);
   });
   box.addEventListener("pointerleave", () => card.style.transform = "");
 })();
+/* ========= Hoja de Google: catálogo en vivo, registro de pedidos y panel real ========= */
+const LIVE = !!CONFIG.api, HOJA_KEY = "clk-hoja-v1", CLAVE_KEY = "clk-clave";
+const cartSig = () => JSON.stringify(Object.entries(state.cart).sort());
+const RED = { IG:"Instagram", TT:"TikTok", FB:"Facebook", WA:"WhatsApp" };
+function nuevoOid(){
+  const d = new Date(Date.now() - 4*3600e3), z = n => String(n).padStart(2, "0");
+  const a = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let r = "";
+  for(let i = 0; i < 4; i++) r += a[Math.floor(Math.random() * a.length)];
+  return "CLK-" + z(d.getUTCMonth() + 1) + z(d.getUTCDate()) + "-" + r;
+}
+/* Cada pedido que sale (enviar o copiar) queda anotado en la hoja con su número, vendedor y red. */
+function registrar(){
+  if(FINAL) return;
+  const items = P.filter(p => state.cart[p.sku] > 0); if(!items.length) return;
+  const sig = cartSig();
+  if(state.oid && state.oidCart === sig && state.oidSent) return;        // el mismo pedido no se anota dos veces
+  if(!(state.oid && state.oidCart === sig)){ state.oid = nuevoOid(); state.oidCart = sig; }
+  const o = state.origen || "", ven = o.startsWith("VEN-") ? o.slice(4) : "";
+  const pedido = { id: state.oid, vendedor: ven, red: ven ? "Vendedor" : (RED[o] || "Web"), cerrado: ven ? (state.canal || "Web") : "",
+    lista: LN[lista()], tienda: state.tienda, rif: state.rif, ciudad: state.ciudad, entrega: state.entrega,
+    direccion: state.entrega && state.entrega !== "Retiro en tienda" ? state.direccion : "", correo: state.correo,
+    items: items.map(p => ({ sku: p.sku, n: p.n, q: state.cart[p.sku], precio: cprice(p) })) };
+  state.oidSent = true; save();
+  if(!LIVE) return;
+  const body = JSON.stringify({ a: "pedido", pedido });
+  try { if(navigator.sendBeacon && navigator.sendBeacon(CONFIG.api, new Blob([body], { type: "text/plain;charset=utf-8" }))) return; } catch(e){}
+  fetch(CONFIG.api, { method: "POST", mode: "no-cors", keepalive: true, headers: { "Content-Type": "text/plain;charset=utf-8" }, body }).catch(() => {});
+}
+/* Un pedido nuevo (carrito distinto) lleva número nuevo */
+const _renderOrder = renderOrder;
+renderOrder = function(){ if(state.oidCart && state.oidCart !== cartSig()){ state.oid = ""; state.oidCart = ""; state.oidSent = false; } _renderOrder(); };
+
+function aplicarHoja(d){
+  if(!d || !d.ok || !Array.isArray(d.productos) || !d.productos.length) return false;
+  P.length = 0;
+  for(const x of d.productos) P.push({ sku:x.sku, n:x.n, cat:x.cat, tipo:x.tipo, ref:x.ref || "", m:x.m, g:x.g != null ? x.g : x.m, d:x.d,
+    f:x.f || "", stock:x.stock, foto:x.foto || "", noimg: !x.foto && !CON_FOTO.has(x.sku) });
+  state.admin = { prices:{}, out:{}, nuevo:{}, promo:null, stock:{}, extra:[] };
+  for(const x of d.productos){ if(x.out) state.admin.out[x.sku] = true; if(x.nuevo) state.admin.nuevo[x.sku] = true; }
+  PROMOS.length = 0; for(const pr of d.promos || []) if(pr.desde && pr.hasta) PROMOS.push(pr);
+  if(d.config){ if(d.config.whatsapp) CONFIG.whatsapp = d.config.whatsapp; if(d.config.minimoMayor > 0) CONFIG.minimoMayor = d.config.minimoMayor; }
+  const r = seeded(caracasDay + 7), nuevos = P.filter(p => state.admin.nuevo[p.sku]);
+  const mezcla = P.filter(p => !state.admin.nuevo[p.sku]).map(p => [r(), p]).sort((a,b) => a[0]-b[0]).map(x => x[1]);
+  ORDER.length = 0; ORDER.push(...nuevos, ...mezcla);
+  if(!PINNED){ SHOW.length = 0; SHOW.push(...ORDER.filter(p => !p.noimg && !isOut(p.sku)).slice(0, 5)); if(!SHOW.length) SHOW.push(ORDER[0]); showIdx = 0; }
+  CATS.length = 0; CATS.push("Todos", ...new Set(P.map(p => p.cat)));
+  if(!CATS.includes(state.cat)) state.cat = "Todos";
+  for(const k of Object.keys(state.cart)) if(!P.some(p => p.sku === k) || isOut(k)) delete state.cart[k]; else state.cart[k] = cap(k, state.cart[k]);
+  $("aSku").innerHTML = P.map(p => `<option value="${p.sku}">${p.n} · ${p.tipo}</option>`).join("");
+  return true;
+}
+function cargarHoja(){
+  return fetch(CONFIG.api + "?a=catalogo&t=" + Date.now()).then(r => r.json()).then(d => {
+    if(aplicarHoja(d)){ try { localStorage.setItem(HOJA_KEY, JSON.stringify(d)); } catch(e){}
+      renderAll(); tickPromo(); fillAdmin(); if($("sheet").open && curSku) paintBuy(); }
+  }).catch(() => {});
+}
+if(LIVE){ try { aplicarHoja(JSON.parse(localStorage.getItem(HOJA_KEY) || "null")); } catch(e){} }
+
+/* ---- Panel de la empresa conectado a la hoja ---- */
+const clave = () => { try { return localStorage.getItem(CLAVE_KEY) || ""; } catch(e){ return ""; } };
+function api(a, datos){
+  return fetch(CONFIG.api, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(Object.assign({ a, clave: clave() }, datos || {})) })
+    .then(r => r.json()).catch(() => ({ ok:false, error:"Sin conexión. Prueba otra vez." }));
+}
+function pintarLogin(){
+  const dentro = !!clave();
+  $("admLogin").hidden = dentro;
+  document.querySelectorAll("#panel fieldset").forEach(f => f.disabled = !dentro);
+  $("admOrders").hidden = $("admFollow").hidden = false;
+  if(dentro) cargarPedidos();
+}
+function cargarPedidos(){
+  $("oList").innerHTML = `<li class="hint">Cargando…</li>`;
+  fetch(CONFIG.api + "?a=cuadro&clave=" + encodeURIComponent(clave()) + "&t=" + Date.now()).then(r => r.json()).then(d => {
+    if(!d.ok){ if(/clave/i.test(d.error || "")){ try { localStorage.removeItem(CLAVE_KEY); } catch(e){} pintarLogin(); flash("kMsg", "La clave cambió. Escríbela otra vez."); } return; }
+    const pend = d.pedidos.filter(p => p.estado === "Pendiente").reverse().slice(0, 25);
+    $("oList").innerHTML = pend.length ? pend.map(p => {
+      const f = new Date(p.fecha), fs = isNaN(f) ? "" : f.toLocaleDateString("es-VE", { day:"2-digit", month:"2-digit", timeZone:"America/Caracas" }) + " " + f.toLocaleTimeString("es-VE", { hour:"2-digit", minute:"2-digit", timeZone:"America/Caracas" });
+      const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+      return `<li class="o"><div class="od"><b>${esc(p.id)} · ${usd(p.total)}</b><small>${fs} · ${esc(p.tienda || "Sin nombre")}${p.ciudad ? ", " + esc(p.ciudad) : ""} · ${esc(p.vendedor ? "Vendedor " + p.vendedor : p.red)}${p.prueba ? " · prueba" : ""}</small><small>${esc(p.productos)}</small></div>
+        <div class="ob"><button type="button" class="yes" data-est="Cobrado" data-id="${esc(p.id)}">Cobrado</button><button type="button" data-est="No concretado" data-id="${esc(p.id)}">No se concretó</button></div></li>`;
+    }).join("") : `<li class="hint">No hay pedidos por confirmar.</li>`;
+  }).catch(() => { $("oList").innerHTML = `<li class="hint">No se pudo cargar. Toca Actualizar.</li>`; });
+}
+function arrancarHoja(){
+  if(!LIVE) return;
+  cargarHoja(); setInterval(() => { if(!document.hidden) cargarHoja(); }, 120000);
+  $("admTag").textContent = "Panel de la empresa";
+  $("admSub").textContent = "Lo que cambies aquí se guarda en la hoja de Google y lo ven todos los clientes al abrir o recargar el catálogo. También puedes cambiarlo directo en la hoja.";
+  $("admPromo").textContent = "Publicar promo"; $("admReset").textContent = "Borrar pedidos de prueba";
+  pintarLogin();
+}
+const n2 = v => v === "" || v == null ? null : Number(v);
+document.addEventListener("submit", e => {
+  if(e.target.id !== "admLogin") return; e.preventDefault();
+  const k = $("aKey").value.trim(); if(!k) return;
+  try { localStorage.setItem(CLAVE_KEY, k); } catch(e){}
+  flash("kMsg", "Comprobando…");
+  api("login").then(r => { if(r.ok){ $("aKey").value = ""; pintarLogin(); } else { try { localStorage.removeItem(CLAVE_KEY); } catch(e){} flash("kMsg", r.error || "Clave incorrecta"); } });
+});
+document.addEventListener("click", e => {
+  if(!LIVE) return;
+  const b = e.target.closest("#panel button"); if(!b) return;
+  const listo = (id, r, ok) => { flash(id, r.ok ? ok : (r.error || "No se pudo guardar")); if(r.ok) cargarHoja(); };
+  if(b.dataset.est){ e.stopImmediatePropagation(); b.disabled = true;
+    api("estado", { id: b.dataset.id, estado: b.dataset.est }).then(r => { flash("oMsg", r.ok ? b.dataset.id + ": " + b.dataset.est.toLowerCase() : (r.error || "No se pudo guardar")); cargarPedidos(); }); return; }
+  if(b.id === "oReload"){ e.stopImmediatePropagation(); cargarPedidos(); return; }
+  if(b.id === "admApply"){ e.stopImmediatePropagation();
+    const m = parseFloat($("aM").value), g = parseFloat($("aG").value), dv = parseFloat($("aD").value), sv = $("aSt").value.trim();
+    if(!(m >= 0) || !(g >= 0)) return flash("aMsg", "Revisa los precios: deben ser números.");
+    flash("aMsg", "Guardando…");
+    api("producto", { producto: { sku: $("aSku").value, m, g, d: dv > 0 ? dv : null, stock: sv === "" ? null : Math.max(0, parseInt(sv, 10) || 0), out: $("aOut").checked, nuevo: $("aNew").checked } })
+      .then(r => listo("aMsg", r, "Guardado. Ya lo ven todos los clientes."));
+  }
+  else if(b.id === "admPromo"){ e.stopImmediatePropagation();
+    const t = $("pT").value.trim(), x = $("pX").value.trim(), d = $("pD").value;
+    if(!t || !d) return flash("pMsg", "Pon un título y una fecha de cierre.");
+    flash("pMsg", "Publicando…");
+    api("promo", { promo: { titulo: t, texto: x, hasta: d } }).then(r => listo("pMsg", r, "Publicada. Ya sale arriba con su cuenta regresiva."));
+  }
+  else if(b.id === "admNew"){ e.stopImmediatePropagation();
+    const code = $("nC").value.trim(), name = $("nN").value.trim(), m = parseFloat($("nM").value), g = parseFloat($("nG").value), sv = $("nS").value.trim();
+    if(!code || !name || !(m > 0)) return flash("nMsg", "Faltan el código, el nombre o el precio mayor.");
+    flash("nMsg", "Guardando…");
+    api("nuevo", { producto: { sku: "x-" + code.toLowerCase().replace(/[^a-z0-9]+/g, "-"), n: code.toUpperCase(), cat: $("nK").value, tipo: name, m, g: g > 0 ? g : m,
+      f: $("nF").value.trim() || "Descripción pendiente", stock: sv === "" ? null : Math.max(0, parseInt(sv, 10) || 0) } })
+      .then(r => listo("nMsg", r, "Montado. Ya sale de primero en el catálogo. La foto se pone en la hoja."));
+  }
+  else if(b.id === "admReset"){ e.stopImmediatePropagation();
+    if(!b.dataset.sure){ b.dataset.sure = "1"; b.textContent = "Toca otra vez para borrarlos"; setTimeout(() => { delete b.dataset.sure; b.textContent = "Borrar pedidos de prueba"; }, 4000); return; }
+    delete b.dataset.sure; b.textContent = "Borrar pedidos de prueba";
+    api("limpiarPrueba").then(r => { flash("pMsg", r.ok ? "Borrados " + r.borrados + " pedidos de prueba." : (r.error || "No se pudo")); cargarPedidos(); });
+  }
+  else if(b.id === "admFollowBtn"){ e.stopImmediatePropagation();
+    const s = { ig: n2($("fIg").value), tt: n2($("fTt").value), fb: n2($("fFb").value) };
+    if(s.ig == null && s.tt == null && s.fb == null) return flash("fMsg", "Escribe al menos una red.");
+    api("seguidores", { seguidores: s }).then(r => { flash("fMsg", r.ok ? "Guardado." : (r.error || "No se pudo guardar")); if(r.ok) ["fIg","fTt","fFb"].forEach(i => $(i).value = ""); });
+  }
+}, true);
+
 renderAll(); tickPromo(); setInterval(tickPromo, 1000);
-fillAdmin(); hashProduct();
+fillAdmin(); hashProduct(); arrancarHoja();
 
 /* ========= Fondo: corriente que viaja por cables de luz ========= */
 (function(){

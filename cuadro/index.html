@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Cuadro de resultados · CLK</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#08090b; --orange:#e8540a; --ok:#0f9d63; --bad:#c2410c;
+  --bg:#faf8f5; --card:#fff; --line:#e3ded6; --text:#14171b; --soft:#3f4852; --mute:#5b6570; --track:#efebe5;
+  --display:"Archivo","Arial Narrow",system-ui,sans-serif; --body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:only light;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--body);font-size:15px;line-height:1.45;-webkit-text-size-adjust:100%}
+.num{font-variant-numeric:tabular-nums}
+.top{background:var(--ink);color:#f5f2ed}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+.top .wrap{display:flex;align-items:center;gap:12px;min-height:64px;flex-wrap:wrap}
+.brand{font-family:var(--display);font-stretch:125%;font-weight:900;font-size:22px;color:#ff6a1a;letter-spacing:.5px}
+.top h1{font-family:var(--display);font-stretch:110%;font-weight:700;font-size:16px;margin:0;color:#cdd3d9}
+.top .r{margin-left:auto;display:flex;gap:8px;align-items:center}
+.top a,.top button{font:inherit;font-size:13.5px;color:#cdd3d9;background:none;border:1px solid #252b33;border-radius:999px;padding:7px 12px;cursor:pointer;text-decoration:none}
+.demo{background:#fff4e8;border-bottom:1px solid #f3d3b4;color:#7a3a0c;font-size:14px}
+.demo .wrap{padding:10px 16px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:18px 0 6px}
+.seg{display:inline-flex;max-width:100%;overflow-x:auto;border:1px solid var(--line);border-radius:999px;background:#fff;padding:3px}
+.seg button{white-space:nowrap;font:inherit;font-size:13.5px;font-weight:600;border:0;background:none;border-radius:999px;padding:7px 12px;color:var(--soft);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.since{color:var(--mute);font-size:13.5px}
+h2{font-family:var(--display);font-stretch:112%;font-weight:800;font-size:18px;margin:0 0 4px}
+.sub{color:var(--mute);font-size:13.5px;margin:0 0 12px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:12px 0}
+.k{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-width:0}
+.k span{display:block;color:var(--mute);font-size:13px;font-weight:600}
+.k b{display:block;font-family:var(--display);font-stretch:110%;font-weight:800;font-size:28px;line-height:1.15;margin:4px 0 2px}
+.k small{color:var(--soft);font-size:13px}
+.k small .up{color:var(--ok);font-weight:700}.k small .down{color:var(--bad);font-weight:700}
+.k.hl{border-color:#f0b48c;background:linear-gradient(180deg,#fff7f1,#fff)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}
+.card.wide{grid-column:1/-1}
+.hb{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:10px}
+.hb li{display:grid;grid-template-columns:minmax(90px,150px) 1fr auto;gap:10px;align-items:center;font-size:14px}
+.hb .lb{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.hb .tr{height:12px;background:var(--track);border-radius:4px;overflow:hidden}
+.hb .tr i{display:block;height:100%;background:var(--orange);border-radius:0 4px 4px 0}
+.hb .v{text-align:right;white-space:nowrap}.hb .v small{color:var(--mute);display:block;font-size:12px}
+.cols{display:flex;align-items:flex-end;gap:8px;height:180px;margin:14px 0 0;padding-bottom:22px;position:relative;border-bottom:1px solid var(--line)}
+.cols .c{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;position:relative;min-width:0}
+.cols .c i{display:block;width:100%;max-width:46px;background:var(--orange);border-radius:4px 4px 0 0;min-height:2px}
+.cols .c em{font-style:normal;font-size:11.5px;color:var(--soft);margin-bottom:3px;white-space:nowrap}
+.cols .c span{position:absolute;bottom:-20px;font-size:11.5px;color:var(--mute);white-space:nowrap}
+.cols .c.now i{background:#ff8a4c}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12.5px;color:var(--mute);font-weight:600}
+td.r,th.r{text-align:right}
+.tbl{overflow:auto}
+.pill{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 8px;white-space:nowrap}
+.pill.Cobrado{background:#e3f6ee;color:#0b6b44}.pill.Pendiente{background:#fff1e4;color:#9a3d06}.pill.No{background:#f1eeea;color:#5b6570}
+.fol{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px}
+.fol div{border:1px solid var(--line);border-radius:12px;padding:12px}
+.fol span{color:var(--mute);font-size:13px;font-weight:600}.fol b{display:block;font-family:var(--display);font-weight:800;font-size:24px}
+.fol small{font-size:13px;color:var(--soft)}
+.empty{color:var(--mute);font-size:14px;padding:8px 0}
+.login{max-width:380px;margin:60px auto;background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px}
+.login label{display:grid;gap:6px;font-size:14px;color:var(--soft);margin:12px 0}
+.login input{font:inherit;padding:11px 12px;border:1px solid var(--line);border-radius:10px}
+.cta{font:inherit;font-weight:700;background:var(--orange);color:#fff;border:0;border-radius:999px;padding:11px 18px;cursor:pointer}
+.msg{color:var(--bad);font-size:14px;min-height:20px;margin-top:8px}
+.foot{color:var(--mute);font-size:13px;padding:20px 0 40px}
+@media (max-width:860px){.kpis{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}.k b{font-size:24px}}
+@media (max-width:600px){th.o,td.o{display:none}}
+@media (max-width:420px){.hb li{grid-template-columns:90px 1fr auto}.fol{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><span class="brand">CLK</span><h1>Cuadro de resultados · Proton Vzla</h1>
+  <div class="r"><a href="../#panel">Panel</a><button type="button" id="out" hidden>Salir</button></div></div></header>
+<div class="demo" id="demo" hidden><div class="wrap"><b>Datos de prueba.</b> Así se verá el cuadro con pedidos reales. Las cifras de abajo son inventadas para mostrar cómo funciona.</div></div>
+
+<form class="login" id="login" hidden>
+  <h2>Entrar al cuadro</h2>
+  <p class="sub">La misma clave del panel de la empresa.</p>
+  <label for="key">Clave<input id="key" type="password" autocomplete="current-password" maxlength="40" required></label>
+  <button class="cta" type="submit">Entrar</button>
+  <div class="msg" id="lmsg" role="status"></div>
+</form>
+
+<main class="wrap" id="app" hidden>
+  <div class="bar">
+    <div class="seg" id="per" role="group" aria-label="Periodo">
+      <button type="button" data-p="cero" aria-pressed="true">Desde día cero</button>
+      <button type="button" data-p="30">30 días</button>
+      <button type="button" data-p="mes">Este mes</button>
+      <button type="button" data-p="todo">Todo</button>
+    </div>
+    <span class="since" id="since"></span>
+  </div>
+
+  <section class="kpis" id="kpis"></section>
+
+  <section class="grid">
+    <div class="card wide"><h2>Ventas cobradas por semana</h2><p class="sub">Lunes a domingo, hora de Caracas. Solo lo cobrado.</p><div class="cols" id="weeks"></div></div>
+    <div class="card"><h2>Por vendedor</h2><p class="sub">Ventas cobradas. "Directo" son pedidos sin enlace de vendedor.</p><ul class="hb" id="byVen"></ul></div>
+    <div class="card"><h2>Por red social</h2><p class="sub">De dónde vino el cliente que hizo el pedido.</p><ul class="hb" id="byRed"></ul></div>
+    <div class="card"><h2>Seguidores</h2><p class="sub" id="folSub">Comparado con el día cero.</p><div class="fol" id="fol"></div></div>
+    <div class="card"><h2>Productos más vendidos</h2><p class="sub">Unidades en pedidos cobrados.</p><ul class="hb" id="top"></ul></div>
+    <div class="card wide"><h2>Últimos pedidos</h2><p class="sub">Se marcan como cobrados desde el panel de la empresa o directo en la hoja.</p>
+      <div class="tbl"><table><thead><tr><th>Fecha</th><th>Pedido</th><th>Cliente</th><th class="o">Origen</th><th class="r">Total</th><th>Estado</th></tr></thead><tbody id="last"></tbody></table></div></div>
+  </section>
+  <p class="foot" id="foot"></p>
+</main>
+
+<script src="../api.js"></script>
+<script>
+const API = (window.CLK_API || "").trim(), CLAVE_KEY = "clk-clave";
+const $ = id => document.getElementById(id);
+const usd = v => "$" + (Math.round(v * 100) / 100).toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const nf = v => Math.round(v).toLocaleString("es-VE");
+const esc = t => String(t == null ? "" : t).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+const ccs = t => new Date(new Date(t).getTime() - 4 * 3600e3);          // fecha en hora de Caracas (campos UTC)
+const dia = t => ccs(t).toISOString().slice(0, 10);
+let DATA = null, PER = "cero";
+
+/* ---------- Datos de prueba (sin hoja conectada) ---------- */
+function demo(){
+  let s = 11; const r = () => (s = s * 16807 % 2147483647) / 2147483647;
+  const prods = [["ts1-tc","TS1 TC-TC",2.5],["qc-06","QC-06",6],["hfb-02","HFB-02",9],["tpu03-tc","TPU-03 TC/TC",1.4],["qc-01","QC-01",4.5],["ms02-v8","MS02 V8",3.5],["s10-v8","S10 V8",1.6],["ckm-02","CKM-02",1.6]];
+  const tiendas = [["Accesorios El Rápido","J-40123456-1","Caracas"],["Cel Shop Petare","V-18234567","Caracas"],["Tecno Valencia","J-41234567-2","Valencia"],["Mundo Móvil","J-29876543-0","Maracay"],["La Esquina del Cable","V-20345678","Barquisimeto"],["Full Cargas","J-50112233-4","Caracas"],["Celulares Paola","V-22456789","Los Teques"],["Punto Digital","J-40998877-6","Puerto La Cruz"],["Mega Cel","J-40555666-1","Caracas"]];
+  const ven = ["", "", "", "JOSE", "MARIA", "LUIS"], red = ["Instagram","Instagram","TikTok","Web","WhatsApp","Facebook"];
+  const cero = new Date(Date.now() - 45 * 864e5), pedidos = [];
+  for(let k = 0; k < 64; k++){
+    const f = new Date(cero.getTime() + Math.pow(r(), 0.75) * 45 * 864e5);
+    const t = tiendas[Math.floor(r() * tiendas.length)], v = ven[Math.floor(r() * ven.length)], items = [];
+    for(let j = 0, n = 1 + Math.floor(r() * 4); j < n; j++){ const p = prods[Math.floor(r() * prods.length)]; items.push({ sku:p[0], n:p[1], q:12 * (1 + Math.floor(r() * 4)), precio:p[2] }); }
+    const total = Math.round(items.reduce((a, i) => a + i.q * i.precio, 0) * 100) / 100;
+    const est = Date.now() - f < 2 * 864e5 ? "Pendiente" : r() < .84 ? "Cobrado" : "No concretado";
+    pedidos.push({ fecha:f.toISOString(), id:"CLK-P" + (1000 + k), vendedor:v, red: v ? "Vendedor" : red[Math.floor(r() * red.length)], tienda:t[0], rif:t[1], ciudad:t[2],
+      productos: items.map(i => i.q + " x " + i.n).join(" · "), total, estado:est, cobrado: est === "Cobrado" ? total : null, detalle:items, prueba:true });
+  }
+  pedidos.sort((a, b) => a.fecha < b.fecha ? -1 : 1);
+  const seguidores = [0, 7, 14, 21, 28, 35, 42].map((d, i) => ({ fecha:new Date(cero.getTime() + d * 864e5).toISOString(), ig:273 + i * i * 9 + i * 14, tt: i ? 40 + i * 31 : null, fb: i ? 120 + i * 6 : null }));
+  return { ok:true, demo:true, pedidos, seguidores, config:{ dia_cero: cero.toISOString().slice(0, 10), clientes_dia_cero: null, ventas_mes_dia_cero: null, comision_pct: 0 } };
+}
+
+/* ---------- Carga ---------- */
+const clave = () => { try { return localStorage.getItem(CLAVE_KEY) || ""; } catch(e){ return ""; } };
+function cargar(){
+  if(!API){ DATA = demo(); $("demo").hidden = false; mostrar(); return; }
+  if(!clave()){ $("login").hidden = false; $("app").hidden = true; return; }
+  fetch(API + "?a=cuadro&clave=" + encodeURIComponent(clave()) + "&t=" + Date.now()).then(r => r.json()).then(d => {
+    if(!d.ok){ try { localStorage.removeItem(CLAVE_KEY); } catch(e){} $("login").hidden = false; $("app").hidden = true; $("lmsg").textContent = d.error || "No se pudo entrar"; return; }
+    DATA = d; $("demo").hidden = !d.pedidos.length || !d.pedidos.every(p => p.prueba);
+    $("out").hidden = false; mostrar();
+  }).catch(() => { $("login").hidden = false; $("lmsg").textContent = "Sin conexión. Prueba otra vez."; });
+}
+$("login").addEventListener("submit", e => { e.preventDefault(); try { localStorage.setItem(CLAVE_KEY, $("key").value.trim()); } catch(x){} $("lmsg").textContent = "Comprobando…"; cargar(); });
+$("out").addEventListener("click", () => { try { localStorage.removeItem(CLAVE_KEY); } catch(e){} location.reload(); });
+$("per").addEventListener("click", e => { const b = e.target.closest("button"); if(!b) return; PER = b.dataset.p;
+  document.querySelectorAll("#per button").forEach(x => x.setAttribute("aria-pressed", x === b)); pintar(); });
+
+function mostrar(){
+  $("login").hidden = true; $("app").hidden = false;
+  if(DATA.pedidos.length && DATA.pedidos.every(p => p.prueba)){ PER = "todo"; document.querySelectorAll("#per button").forEach(x => x.setAttribute("aria-pressed", x.dataset.p === "todo")); }
+  pintar();
+}
+
+/* ---------- Cálculos ---------- */
+const montoCobrado = p => p.estado === "Cobrado" ? (p.cobrado != null ? p.cobrado : p.total) : 0;
+const cliente = p => (p.rif || p.tienda || p.id).trim().toUpperCase();
+function rango(){
+  const hoy = dia(Date.now()), cero = DATA.config.dia_cero || "2000-01-01";
+  if(PER === "30") return [dia(Date.now() - 29 * 864e5), hoy];
+  if(PER === "mes") return [hoy.slice(0, 8) + "01", hoy];
+  if(PER === "todo") return [DATA.pedidos.length ? dia(DATA.pedidos[0].fecha) < cero ? dia(DATA.pedidos[0].fecha) : cero : cero, hoy];
+  return [cero, hoy];
+}
+function hbars(el, rows, fmt){
+  const max = Math.max(...rows.map(r => r.v), 0);
+  el.innerHTML = rows.length && max > 0 ? rows.map(r => `<li><span class="lb" title="${esc(r.k)}">${esc(r.k)}</span><span class="tr"><i style="width:${(r.v / max * 100).toFixed(1)}%"></i></span><span class="v num">${fmt(r)}</span></li>`).join("")
+    : `<li class="empty">Todavía no hay ventas cobradas en este periodo.</li>`;
+}
+function agrupa(lista, key, val){
+  const m = new Map(); for(const p of lista){ const k = key(p); const o = m.get(k) || { k, v:0, n:0 }; o.v += val(p); o.n++; m.set(k, o); }
+  return [...m.values()].sort((a, b) => b.v - a.v);
+}
+function pintar(){
+  const [ini, fin] = rango(), D = DATA, todos = D.pedidos;
+  const enP = todos.filter(p => { const d = dia(p.fecha); return d >= ini && d <= fin; });
+  const cob = enP.filter(p => p.estado === "Cobrado"), pend = enP.filter(p => p.estado === "Pendiente"), noc = enP.filter(p => p.estado === "No concretado");
+  const ventas = cob.reduce((a, p) => a + montoCobrado(p), 0), porCobrar = pend.reduce((a, p) => a + p.total, 0);
+  const cerrados = cob.length + noc.length, tasa = cerrados ? cob.length / cerrados : 0;
+  // clientes: el primer pedido de cada cliente (en toda la historia) decide si es nuevo
+  const primero = new Map(), cuenta = new Map();
+  for(const p of todos) if(p.estado !== "No concretado"){ const c = cliente(p), d = dia(p.fecha); if(!primero.has(c) || d < primero.get(c)) primero.set(c, d); cuenta.set(c, (cuenta.get(c) || 0) + 1); }
+  const activos = new Set(enP.filter(p => p.estado !== "No concretado").map(cliente));
+  let nuevos = 0, recurrentes = 0; for(const c of activos){ const d = primero.get(c); if(d >= ini && d <= fin) nuevos++; if(cuenta.get(c) > 1) recurrentes++; }
+  const dias = Math.max(1, (Date.parse(fin) - Date.parse(ini)) / 864e5 + 1), alMes = ventas / dias * 30;
+  const base = D.config.ventas_mes_dia_cero, pct = D.config.comision_pct || 0;
+  const delta = (a, b) => { if(!(b > 0)) return ""; const x = (a - b) / b * 100; return `<span class="${x >= 0 ? "up" : "down"}">${x >= 0 ? "+" : ""}${x.toFixed(0)}%</span>`; };
+
+  $("since").textContent = "Del " + ini.split("-").reverse().join("/") + " al " + fin.split("-").reverse().join("/");
+  const k = [
+    { t:"Ventas cobradas", v:usd(ventas), s: dias < 14 ? `En ${nf(dias)} ${dias === 1 ? "día" : "días"}. El ritmo mensual sale a partir de 2 semanas` : base > 0 ? `Ritmo ${usd(alMes)} al mes · ${delta(alMes, base)} vs antes (${usd(base)})` : `Ritmo de ${usd(alMes)} al mes`, hl:true },
+    { t:"Por cobrar", v:usd(porCobrar), s:`${pend.length} ${pend.length === 1 ? "pedido pendiente" : "pedidos pendientes"}` },
+    { t:"Pedidos cobrados", v:nf(cob.length), s:`De ${enP.length} recibidos · ${(tasa * 100).toFixed(0)}% se concretan` },
+    { t:"Pedido promedio", v:usd(cob.length ? ventas / cob.length : 0), s:"Sobre los cobrados" },
+    { t:"Clientes que compraron", v:nf(activos.size), s: D.config.clientes_dia_cero > 0 ? `Antes eran ${nf(D.config.clientes_dia_cero)} activos` : "Distintos, por RIF o nombre de tienda" },
+    { t:"Clientes nuevos", v:nf(nuevos), s:"Su primer pedido fue en este periodo" },
+    { t:"Clientes que repiten", v:nf(recurrentes), s:"Con más de un pedido" }
+  ];
+  if(pct > 0) k.push({ t:`Comisión (${pct}%)`, v:usd(ventas * pct / 100), s:"Sobre lo cobrado", hl:true });
+  else k.push({ t:"No concretados", v:nf(noc.length), s:usd(noc.reduce((a, p) => a + p.total, 0)) + " que no se cerraron" });
+  $("kpis").innerHTML = k.map(x => `<div class="k${x.hl ? " hl" : ""}"><span>${x.t}</span><b class="num">${x.v}</b><small>${x.s}</small></div>`).join("");
+
+  // semanas (lunes)
+  const lunes = d => { const x = new Date(d + "T00:00:00Z"); x.setUTCDate(x.getUTCDate() - (x.getUTCDay() + 6) % 7); return x.toISOString().slice(0, 10); };
+  const sem = new Map(); let w = lunes(fin);
+  for(let i = 0; i < 8; i++){ sem.set(w, 0); const x = new Date(w + "T00:00:00Z"); x.setUTCDate(x.getUTCDate() - 7); w = x.toISOString().slice(0, 10); }
+  for(const p of todos) if(p.estado === "Cobrado"){ const l = lunes(dia(p.fecha)); if(sem.has(l)) sem.set(l, sem.get(l) + montoCobrado(p)); }
+  const ws = [...sem.entries()].reverse(), wmax = Math.max(...ws.map(x => x[1]), 1);
+  $("weeks").innerHTML = ws.map(([d, v], i) => `<div class="c${i === ws.length - 1 ? " now" : ""}" title="Semana del ${d.split("-").reverse().join("/")}: ${usd(v)}"><em class="num">${v ? "$" + nf(v) : ""}</em><i style="height:${(v / wmax * 100).toFixed(1)}%"></i><span>${d.slice(8)}/${d.slice(5, 7)}</span></div>`).join("");
+
+  hbars($("byVen"), agrupa(cob, p => p.vendedor ? p.vendedor.charAt(0) + p.vendedor.slice(1).toLowerCase() : "Directo", montoCobrado), r => `${usd(r.v)}<small>${r.n} ${r.n === 1 ? "pedido" : "pedidos"}</small>`);
+  hbars($("byRed"), agrupa(cob, p => p.red || "Web", montoCobrado), r => `${usd(r.v)}<small>${r.n} ${r.n === 1 ? "pedido" : "pedidos"}</small>`);
+  const units = new Map(); for(const p of cob) for(const i of p.detalle || []){ units.set(i.n, (units.get(i.n) || 0) + i.q); }
+  hbars($("top"), [...units.entries()].map(([k, v]) => ({ k, v })).sort((a, b) => b.v - a.v).slice(0, 6), r => nf(r.v) + " u.");
+
+  // seguidores
+  const sg = D.seguidores || [], redes = [["ig", "Instagram"], ["tt", "TikTok"], ["fb", "Facebook"]];
+  $("fol").innerHTML = redes.map(([key, nom]) => {
+    const vals = sg.filter(x => x[key] != null);
+    if(!vals.length) return `<div><span>${nom}</span><b>—</b><small>Sin anotar todavía</small></div>`;
+    const a = vals[0][key], z = vals[vals.length - 1][key], d = z - a;
+    return `<div><span>${nom}</span><b class="num">${nf(z)}</b><small>${vals.length > 1 ? `<span style="color:${d >= 0 ? "var(--ok)" : "var(--bad)"};font-weight:700">${d >= 0 ? "+" : ""}${nf(d)}</span> desde ${nf(a)}` : "Punto de partida"}</small></div>`;
+  }).join("");
+  const ult = sg.length ? sg[sg.length - 1].fecha : null;
+  $("folSub").textContent = ult ? "Última anotación: " + dia(ult).split("-").reverse().join("/") + ". Se anotan una vez por semana desde el panel." : "Se anotan una vez por semana desde el panel.";
+
+  $("last").innerHTML = todos.slice(-12).reverse().map(p => `<tr><td class="num">${dia(p.fecha).split("-").reverse().slice(0, 2).join("/")}</td><td>${esc(p.id)}</td><td>${esc(p.tienda || "—")}<br><small style="color:var(--mute)">${esc(p.vendedor ? "Vendedor " + p.vendedor.charAt(0) + p.vendedor.slice(1).toLowerCase() : p.red)} · </small><small style="color:var(--mute)">${esc(p.ciudad || "")}</small></td><td class="o">${esc(p.vendedor ? "Vendedor " + p.vendedor.charAt(0) + p.vendedor.slice(1).toLowerCase() : p.red)}</td><td class="r num">${usd(p.total)}</td><td><span class="pill ${p.estado.split(" ")[0]}">${esc(p.estado)}</span></td></tr>`).join("")
+    || `<tr><td colspan="6" class="empty">Todavía no hay pedidos registrados.</td></tr>`;
+  $("foot").textContent = (D.demo ? "Datos de prueba generados en esta página. " : "Datos de la hoja de Google de Proton Vzla. ") + "Día cero: " + (D.config.dia_cero || "").split("-").reverse().join("/") + ". Los pedidos no concretados no cuentan como venta.";
+}
+cargar();
+</script>
+</body>
+</html>
