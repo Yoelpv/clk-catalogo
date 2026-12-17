@@ -1250,7 +1250,8 @@ function cargarPedidos(){
 }
 function arrancarHoja(){
   if(!LIVE) return;
-  cargarHoja(); setInterval(() => { if(!document.hidden) cargarHoja(); }, 120000);
+  const alPanel = () => { if((location.hash || "").includes("panel")) $("panel").scrollIntoView({ block:"start" }); };
+  cargarHoja().then(() => { alPanel(); setTimeout(alPanel, 600); }); setInterval(() => { if(!document.hidden) cargarHoja(); }, 120000);
   $("admTag").textContent = "Panel de la empresa";
   $("admSub").textContent = "Lo que cambies aquí se guarda en la hoja de Google y lo ven todos los clientes al abrir o recargar el catálogo. También puedes cambiarlo directo en la hoja.";
   $("admPromo").textContent = "Publicar promo"; $("admReset").textContent = "Borrar pedidos de prueba";
@@ -1262,7 +1263,7 @@ document.addEventListener("submit", e => {
   const k = $("aKey").value.trim(); if(!k) return;
   try { localStorage.setItem(CLAVE_KEY, k); } catch(e){}
   flash("kMsg", "Comprobando…");
-  api("login").then(r => { if(r.ok){ $("aKey").value = ""; pintarLogin(); } else { try { localStorage.removeItem(CLAVE_KEY); } catch(e){} flash("kMsg", r.error || "Clave incorrecta"); } });
+  api("login").then(r => { if(r.ok){ $("aKey").value = ""; pintarLogin(); $("panel").scrollIntoView({ block:"start" }); } else { try { localStorage.removeItem(CLAVE_KEY); } catch(e){} flash("kMsg", r.error || "Clave incorrecta"); } });
 });
 document.addEventListener("click", e => {
   if(!LIVE) return;
