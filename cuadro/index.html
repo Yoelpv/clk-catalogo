@@ -69,6 +69,7 @@ dialog.det::backdrop{background:rgba(8,9,11,.55)}
 .alerta{font:inherit;width:100%;text-align:left;cursor:pointer;display:flex;gap:12px;align-items:center;background:#fff4ee;border:1px solid #f0a58c;border-radius:14px;padding:12px 16px;margin:12px 0 0;font-size:14.5px;color:#7a2c08}
 .alerta[hidden]{display:none}.alerta b{font-family:var(--display);font-size:15px;display:block}.alerta i{font-style:normal;font-size:22px;line-height:1}.alerta em{font-style:normal;font-weight:700;margin-left:auto;white-space:nowrap;color:var(--orange)}
 .alerta:hover{border-color:var(--orange)}
+.yo{font-size:13px;color:#c9ced6;align-self:center;white-space:nowrap}.yo b{color:#fff}
 .k.hl{border-color:#f0b48c;background:linear-gradient(180deg,#fff7f1,#fff)}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}
@@ -110,7 +111,7 @@ td.r,th.r{text-align:right}
 </head>
 <body>
 <header class="top"><div class="wrap"><span class="brand">CLK</span><h1>Cuadro de resultados · Proton Vzla</h1>
-  <div class="r"><a href="../#panel">Panel</a><a href="../pedidos/">Pedidos</a><button type="button" id="out" hidden>Salir</button></div></div></header>
+  <div class="r"><a href="../#panel">Panel</a><span class="yo" id="yo" hidden></span><a href="../pedidos/">Pedidos</a><button type="button" id="out" hidden>Salir</button></div></div></header>
 <div class="demo" id="demo" hidden><div class="wrap"><b>Datos de prueba.</b> Así se verá el cuadro con pedidos reales. Las cifras de abajo son inventadas para mostrar cómo funciona.</div></div>
 
 <form class="login" id="login" hidden>
@@ -192,7 +193,7 @@ function cargar(){
   fetch(API + "?a=cuadro&clave=" + encodeURIComponent(clave()) + "&t=" + Date.now()).then(r => r.json()).then(d => {
     if(!d.ok){ try { localStorage.removeItem(CLAVE_KEY); } catch(e){} $("login").hidden = false; $("app").hidden = true; $("lmsg").textContent = d.error || "No se pudo entrar"; return; }
     DATA = d; $("demo").hidden = !d.pedidos.length || !d.pedidos.every(p => p.prueba);
-    $("out").hidden = false; mostrar();
+    $("out").hidden = false; if(d.usuario){ $("yo").hidden = false; $("yo").innerHTML = "Sesión de <b>" + esc(d.usuario) + "</b>"; } mostrar();
   }).catch(() => { $("login").hidden = false; $("lmsg").textContent = "Sin conexión. Prueba otra vez."; });
 }
 $("login").addEventListener("submit", e => { e.preventDefault(); try { localStorage.setItem(CLAVE_KEY, $("key").value.trim()); } catch(x){} $("lmsg").textContent = "Comprobando…"; cargar(); });

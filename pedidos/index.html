@@ -76,6 +76,13 @@ dialog.fi::backdrop{background:rgba(8,9,11,.55)}
 .ob button.yes{background:var(--ok);border-color:var(--ok);color:#fff}
 .ob button.back{font-weight:600;color:var(--soft)}
 .pill{display:inline-block;font-family:var(--body);font-size:12px;font-weight:700;border-radius:999px;padding:2px 8px;white-space:nowrap;vertical-align:middle;margin-left:6px}
+.yo{font-size:13px;color:#c9ced6;align-self:center;white-space:nowrap}.yo b{color:#fff}
+@media (max-width:560px){.yo{order:9;flex-basis:100%;text-align:right}}
+.hi{list-style:none;margin:0;padding:0;border-left:2px solid var(--line);margin-left:6px}
+.hi li{position:relative;padding:0 0 12px 16px;font-size:14px}
+.hi li::before{content:"";position:absolute;left:-6px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--orange)}
+.hi li.ini::before{background:#9aa3ad}
+.hi b{font-weight:700}.hi small{display:block;color:var(--mute);font-size:12.5px;margin-top:1px}.hi s{color:var(--mute)}
 .pill.espera{background:#fde8e1;color:#a12a0a}.pill.espera.s{background:#fff1e4;color:#9a3d06}
 .o.viejo{border-color:#f0a58c;box-shadow:inset 4px 0 0 #d9480f}
 .alerta{display:flex;gap:10px;align-items:center;background:#fff4ee;border:1px solid #f0a58c;border-radius:14px;padding:12px 16px;margin:0 0 12px;font-size:14.5px;color:#7a2c08}
@@ -99,7 +106,7 @@ dialog.fi::backdrop{background:rgba(8,9,11,.55)}
 </head>
 <body>
 <header class="top"><div class="wrap"><span class="brand">CLK</span><h1>Pedidos · Proton Vzla</h1>
-  <div class="r"><a href="../#panel">Panel</a><a href="../cuadro/">Cuadro</a><button type="button" id="out" hidden>Salir</button></div></div></header>
+  <div class="r"><a href="../#panel">Panel</a><span class="yo" id="yo" hidden></span><a href="../cuadro/">Cuadro</a><button type="button" id="out" hidden>Salir</button></div></div></header>
 
 <form class="login" id="login" hidden>
   <h2>Entrar a pedidos</h2>
@@ -153,8 +160,10 @@ function cargar(silencio){
     const pend = new Map(PED.filter(p => p._guardando).map(p => [p.id, p]));
     if(FI && EDIT) return;                                   // no recargar mientras se corrige una ficha
     PED = d.pedidos.map(p => pend.has(p.id) ? Object.assign(p, { estado: pend.get(p.id).estado, _guardando: true }) : p);
-    if(FI){ FI = PED.find(x => x.id === FI.id) || null; }
-    $("login").hidden = true; $("app").hidden = false; $("out").hidden = false; pintar();
+    if(FI){ const nh = (FI.historial || []).length; FI = PED.find(x => x.id === FI.id) || null; if(FI && (FI.historial || []).length !== nh){ const m = $("fiM") && $("fiM").textContent; ficha(FI.id); if(m) $("fiM").textContent = m; } }
+    $("login").hidden = true; $("app").hidden = false; $("out").hidden = false;
+    if(d.usuario){ $("yo").hidden = false; $("yo").innerHTML = "Sesión de <b>" + esc(d.usuario) + "</b>"; }
+    pintar();
     if(!PRIMERA){ PRIMERA = true; const h = decodeURIComponent((location.hash || "").slice(1)); const hp = PED.find(x => x.id === h);
       if(hp){ TAB = hp.estado; document.querySelectorAll("#tabs button").forEach(x => x.setAttribute("aria-pressed", x.dataset.t === TAB)); pintar(); ficha(h); } }
   }).catch(() => { if(!PED.length){ $("login").hidden = false; $("lmsg").textContent = "Sin conexión. Prueba otra vez."; } });
@@ -185,7 +194,7 @@ function guardar(p, estado){
   p._guardando = true;
   return fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ a: "estado", clave: clave(), id: p.id, estado }) })
     .then(r => r.json()).catch(() => ({ ok: false, error: "Sin conexión" }))
-    .then(r => { if(p.estado === estado) p._guardando = false; return r; });
+    .then(r => { if(p.estado === estado) p._guardando = false; if(r.ok) setTimeout(() => cargar(true), 400); return r; });
 }
 function marcar(id, estado, esDeshacer){
   const p = PED.find(x => x.id === id); if(!p || p.estado === estado) return;
@@ -228,7 +237,10 @@ function ficha(id, editar){
     <h3>Cobro y notas</h3>
     <div class="g">${EDIT
       ? (p.estado === "Cobrado" ? `<label>Monto cobrado (USD)<input name="cobrado" inputmode="decimal" value="${p.cobrado != null ? String(p.cobrado).replace(".", ",") : String(p.total).replace(".", ",")}"></label>` : "") + `<label class="w">Notas internas<textarea name="notas" maxlength="160">${esc(p.notas || "")}</textarea></label>`
-      : dd("Estado", p.estado) + dd("Monto cobrado", p.estado === "Cobrado" ? usd(p.cobrado != null ? p.cobrado : p.total) : "") + dd("Notas internas", p.notas, 1)}</div>`;
+      : dd("Estado", p.estado) + dd("Monto cobrado", p.estado === "Cobrado" ? usd(p.cobrado != null ? p.cobrado : p.total) : "") + dd("Notas internas", p.notas, 1)}</div>` + (EDIT ? "" : `
+    <h3>Historial</h3>
+    <ul class="hi">${(p.historial || []).slice().reverse().map(h => `<li><b>${esc(h.q)}</b> ${esc(h.que.charAt(0).toLowerCase() + h.que.slice(1))}${h.a || h.d ? `: ${h.a ? `<s>${esc(h.a)}</s> → ` : ""}${esc(h.d || "vacío")}` : ""}<small>${fh(h.f)}</small></li>`).join("")}
+      <li class="ini"><b>${esc(p.vendedor ? "Enlace de " + cap1(p.vendedor) : "Catálogo web")}</b> pedido recibido<small>${fh(p.fecha)}</small></li></ul>`);
   $("fiF").innerHTML = EDIT
     ? `<span class="fmsg" id="fiM" role="status"></span><button type="button" id="fiCancel">Cancelar</button><span class="sp"></span><button type="submit" class="pri">Guardar cambios</button>`
     : `<span class="fmsg" id="fiM" role="status"></span><button type="button" id="fiEdit">Corregir datos</button><span class="sp"></span>` + (p.estado === "Pendiente"
@@ -261,6 +273,7 @@ $("fiForm").addEventListener("submit", e => {
       if(!r.ok){ $("fiM").textContent = "No se guardó. " + (r.error || ""); return; }
       Object.assign(p, cambios, { editado: new Date().toISOString() }); pintar();
       if(FI === p){ ficha(p.id, false); $("fiM").textContent = "Cambios guardados."; }
+      setTimeout(() => cargar(true), 400);
     });
 });
 $("list").addEventListener("click", e => { const b = e.target.closest("button[data-est]"); if(b) return marcar(b.dataset.id, b.dataset.est);

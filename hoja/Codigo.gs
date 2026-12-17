@@ -12,12 +12,13 @@
  * Instalación (una sola vez): ver hoja/INSTALAR.md del repositorio.
  */
 
-const VERSION = 2;
+const VERSION = 3;
 const HOJA_ID = "11AzGCFZKFkl5CNPr83j-xrElY11hkCnatMK8320U2W8";   // hoja "CLK · Proton Vzla · Pedidos y catálogo"
 const libro_ = () => SpreadsheetApp.getActiveSpreadsheet() || SpreadsheetApp.openById(HOJA_ID);
 const T = {
   productos: "Productos", promos: "Promos", pedidos: "Pedidos",
-  clientes: "Clientes", seguidores: "Seguidores", config: "Config"
+  clientes: "Clientes", seguidores: "Seguidores", config: "Config",
+  usuarios: "Usuarios", historial: "Historial"
 };
 const COLS = {
   productos: ["SKU","Código","Categoría","Tipo","Ref","Mayor","Gran Mayor","Detal","Existencia","Agotado","Nuevo","Descripción","Foto","Visible"],
@@ -147,14 +148,14 @@ function doPost(e) {
     asegurar_();
     if (b.a === "pedido") return json_(guardarPedido_(b.pedido || {}));
     exigirClave_(b.clave);
-    if (b.a === "login") return json_({ ok: true });
-    if (b.a === "producto") return json_(guardarProducto_(b.producto || {}));
-    if (b.a === "nuevo") return json_(nuevoProducto_(b.producto || {}));
-    if (b.a === "promo") return json_(nuevaPromo_(b.promo || {}));
+    if (b.a === "login") return json_({ ok: true, usuario: QUIEN });
+    if (b.a === "producto") { const r = guardarProducto_(b.producto || {}); if (r.ok) log_((b.producto || {}).sku || "", "Cambió un producto", "", resumen_(b.producto)); return json_(r); }
+    if (b.a === "nuevo") { const r = nuevoProducto_(b.producto || {}); if (r.ok) log_((b.producto || {}).sku || (b.producto || {}).codigo || "", "Agregó un producto", "", resumen_(b.producto)); return json_(r); }
+    if (b.a === "promo") { const r = nuevaPromo_(b.promo || {}); if (r.ok) log_("Promo", "Publicó una promoción", "", resumen_(b.promo)); return json_(r); }
     if (b.a === "estado") return json_(cambiarEstado_(b.id, b.estado, b.cobrado));
     if (b.a === "editar") return json_(editarPedido_(b.id, b.cambios || {}));
     if (b.a === "seguidores") return json_(guardarSeguidores_(b.seguidores || {}));
-    if (b.a === "limpiarPrueba") return json_(limpiarPrueba_());
+    if (b.a === "limpiarPrueba") { const r = limpiarPrueba_(); log_("", "Borró los pedidos de prueba", "", r.borrados + " pedidos"); return json_(r); }
     return json_({ ok: false, error: "Acción desconocida" });
   } catch (err) {
     return json_({ ok: false, error: String(err.message || err) });
@@ -181,10 +182,35 @@ function config_() {
   return o;
 }
 
+/** Quién está haciendo el cambio en esta llamada. Lo fija exigirClave_. */
+let QUIEN = "";
+
+/** Cada persona entra con su propia clave (pestaña Usuarios). Devuelve su nombre. */
 function exigirClave_(c) {
-  const k = String(config_().clave || "").trim();
-  if (!k || String(c || "").trim() !== k) throw new Error("Clave incorrecta");
+  c = String(c || "").trim();
+  if (!c) throw new Error("Clave incorrecta");
+  const us = filas_(T.usuarios).filter(r => String(r[0] || "").trim() && String(r[1] || "").trim());
+  if (us.length) {
+    const u = us.filter(r => String(r[1]).trim() === c)[0];
+    if (!u) throw new Error("Clave incorrecta");
+    if (/^no$/i.test(String(u[2] || "").trim())) throw new Error("Este acceso está desactivado");
+    QUIEN = String(u[0]).trim();
+    return QUIEN;
+  }
+  const k = String(config_().clave || "").trim();   // hojas anteriores a la pestaña Usuarios
+  if (!k || c !== k) throw new Error("Clave incorrecta");
+  QUIEN = "Administración";
+  return QUIEN;
 }
+
+/** Deja escrito en la pestaña Historial quién hizo qué. */
+function log_(id, que, antes, despues) {
+  const sh = libro_().getSheetByName(T.historial);
+  if (!sh) return;
+  const t = v => v instanceof Date ? Utilities.formatDate(v, "America/Caracas", "yyyy-MM-dd HH:mm") : String(v == null ? "" : v).slice(0, 200);
+  sh.appendRow([new Date(), String(id || ""), QUIEN || "Sin identificar", que, t(antes), t(despues)]);
+}
+const resumen_ = o => { try { return Object.keys(o || {}).map(k => k + ": " + o[k]).join(" · ").slice(0, 200); } catch (x) { return ""; } };
 
 const num_ = v => (v === "" || v === null || v === undefined || isNaN(Number(v))) ? null : Number(v);
 const dia_ = (v, hora) => {
@@ -220,9 +246,12 @@ function cuadro_() {
     estado: String(r[15] || "Pendiente"), cobrado: num_(r[16]), prueba: String(r[17] || "").indexOf("PRUEBA") === 0,
     detalle: (() => { try { return JSON.parse(r[18] || "[]"); } catch (x) { return []; } })()
   }));
+  const hist = {};
+  filas_(T.historial).forEach(r => { const id = String(r[1] || ""); if (!id) return; (hist[id] = hist[id] || []).push({ f: fecha_(r[0]), q: String(r[2] || ""), que: String(r[3] || ""), a: String(r[4] || ""), d: String(r[5] || "") }); });
+  pedidos.forEach(p => { p.historial = hist[p.id] || []; });
   const seguidores = filas_(T.seguidores).filter(r => r[0]).map(r => ({ fecha: fecha_(r[0]), ig: num_(r[1]), tt: num_(r[2]), fb: num_(r[3]) }));
   return {
-    ok: true, pedidos, seguidores,
+    ok: true, usuario: QUIEN, pedidos, seguidores,
     config: {
       dia_cero: c.dia_cero instanceof Date ? Utilities.formatDate(c.dia_cero, "America/Caracas", "yyyy-MM-dd") : String(c.dia_cero || ""),
       clientes_dia_cero: num_(c.clientes_dia_cero), ventas_mes_dia_cero: num_(c.ventas_mes_dia_cero), comision_pct: num_(c.comision_pct) || 0
@@ -296,7 +325,9 @@ function cambiarEstado_(id, estado, cobrado) {
   for (let i = 0; i < v.length; i++) if (String(v[i][0]) === String(id)) {
     const total = sh.getRange(i + 2, 15).getValue();
     const monto = estado === "Cobrado" ? (num_(cobrado) !== null ? num_(cobrado) : total) : "";
+    const antes = String(sh.getRange(i + 2, 16).getValue() || "Pendiente");
     sh.getRange(i + 2, 16, 1, 2).setValues([[estado, monto]]);
+    if (antes !== estado) log_(id, "Cambió el estado", antes, estado + (estado === "Cobrado" ? " · $" + Number(monto).toFixed(2).replace(".", ",") : ""));
     return { ok: true };
   }
   return { ok: false, error: "No encuentro ese pedido" };
@@ -304,6 +335,8 @@ function cambiarEstado_(id, estado, cobrado) {
 
 /** Columnas que se pueden corregir desde la ficha del pedido (número de columna en la pestaña Pedidos). */
 const EDITABLES = { vendedor: 3, cerrado: 5, tienda: 7, rif: 8, ciudad: 9, entrega: 10, direccion: 11, correo: 12, cobrado: 17, notas: 18, telefono: 20 };
+
+const ETIQUETAS = { vendedor: "el vendedor", cerrado: "dónde se cerró", tienda: "la tienda o nombre", rif: "el RIF o cédula", ciudad: "la ciudad", entrega: "la forma de entrega", direccion: "la dirección", correo: "el correo", cobrado: "el monto cobrado", notas: "las notas", telefono: "el teléfono" };
 
 function editarPedido_(id, cambios) {
   const sh = libro_().getSheetByName(T.pedidos);
@@ -317,7 +350,10 @@ function editarPedido_(id, cambios) {
       if (k === "vendedor") val = val.toUpperCase().replace(/[^A-Z0-9-]/g, "").slice(0, 20);
       if (k === "rif") val = val.toUpperCase();
       if (k === "telefono") val = val.replace(/[^\d+ ()-]/g, "").slice(0, 24);
+      const antes = sh.getRange(fila, col).getValue();
+      if (String(antes == null ? "" : antes) === String(val)) return;
       sh.getRange(fila, col).setValue(val); n++;
+      log_(id, "Corrigió " + (ETIQUETAS[k] || k), antes, val);
     });
     if (n) sh.getRange(fila, 21).setValue(new Date());
     return { ok: true, cambios: n };
@@ -327,6 +363,7 @@ function editarPedido_(id, cambios) {
 
 /** Pone las columnas nuevas en hojas creadas con una versión anterior. */
 function asegurar_() {
+  asegurarControl_();
   const sh = libro_().getSheetByName(T.pedidos);
   if (!sh || sh.getRange(1, 20).getValue() === "Teléfono") return;
   if (sh.getMaxColumns() < 21) sh.insertColumnsAfter(sh.getMaxColumns(), 21 - sh.getMaxColumns());
@@ -334,6 +371,29 @@ function asegurar_() {
   sh.getRange(2, 20, sh.getMaxRows() - 1, 1).setNumberFormat("@");
   sh.getRange(2, 21, sh.getMaxRows() - 1, 1).setNumberFormat("yyyy-mm-dd hh:mm");
   sh.getRange(2, 1, sh.getMaxRows() - 1, 1).setNumberFormat("yyyy-mm-dd hh:mm");
+}
+
+/** Crea las pestañas Usuarios e Historial si faltan. El primer usuario hereda la clave que ya existía. */
+function asegurarControl_() {
+  const ss = libro_();
+  const cab = (sh, cols) => { sh.getRange(1, 1, 1, cols.length).setValues([cols]).setFontWeight("bold").setBackground("#111418").setFontColor("#ffffff"); sh.setFrozenRows(1); };
+  if (!ss.getSheetByName(T.usuarios)) {
+    const u = ss.insertSheet(T.usuarios);
+    cab(u, ["Nombre", "Clave", "Activo", "Notas"]);
+    u.getRange("B2:B").setNumberFormat("@");
+    const vieja = String(config_().clave || "").trim() || generarClave();
+    u.getRange(2, 1, 2, 4).setValues([
+      ["Yoel", vieja, "Sí", "Una fila por persona. Cada quien entra con su clave y sus cambios quedan a su nombre."],
+      ["Adriana", generarClave(), "Sí", "Para quitar el acceso a alguien, escribe No en Activo. Para darlo, agrega una fila con nombre y clave."]
+    ]);
+    u.setColumnWidth(4, 620);
+  }
+  if (!ss.getSheetByName(T.historial)) {
+    const h = ss.insertSheet(T.historial);
+    cab(h, ["Fecha", "N.º pedido", "Quién", "Qué hizo", "Antes", "Después"]);
+    h.getRange("A2:A").setNumberFormat("yyyy-mm-dd hh:mm");
+    h.getRange("E2:F").setNumberFormat("@");
+  }
 }
 
 function guardarSeguidores_(s) {
