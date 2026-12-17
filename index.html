@@ -376,10 +376,9 @@ button,input{font:inherit;color:inherit}
     <form class="login" id="admLogin" hidden><label for="aKey">Clave de la empresa<input id="aKey" type="password" autocomplete="current-password" maxlength="40"></label><button class="cta" type="submit">Entrar</button><span class="ok" id="kMsg" role="status"></span></form>
     <div class="cols">
       <fieldset class="wide" id="admOrders" hidden>
-        <legend>Pedidos por confirmar</legend>
-        <p class="hint">Cada pedido que sale de la web llega aquí solo. Todos los de esta lista están pendientes. Usa los botones de la derecha cuando el pedido se cobre o si no se concretó: al marcarlo sale de la lista y cuenta en el cuadro.</p>
-        <ul class="olist" id="oList"><li class="hint">Cargando…</li></ul>
-        <div class="acts"><a class="cta ghost" id="toCuadro" href="cuadro/" target="_blank" rel="noopener">Abrir el cuadro de resultados</a><button class="cta ghost" type="button" id="oReload">Actualizar</button><span class="ok" id="oMsg" role="status"></span></div>
+        <legend>Pedidos y resultados</legend>
+        <p class="hint" id="oCount">Cada pedido que sale de la web se anota solo. Desde Pedidos se marca cuál se cobró y cuál no se concretó.</p>
+        <div class="acts"><a class="cta" href="pedidos/">Abrir pedidos</a><a class="cta ghost" id="toCuadro" href="cuadro/">Abrir el cuadro de resultados</a></div>
       </fieldset>
       <fieldset>
         <legend>Producto</legend>
@@ -1237,17 +1236,11 @@ function pintarLogin(){
   if(dentro) cargarPedidos();
 }
 function cargarPedidos(){
-  $("oList").innerHTML = `<li class="hint">Cargando…</li>`;
   fetch(CONFIG.api + "?a=cuadro&clave=" + encodeURIComponent(clave()) + "&t=" + Date.now()).then(r => r.json()).then(d => {
     if(!d.ok){ if(/clave/i.test(d.error || "")){ try { localStorage.removeItem(CLAVE_KEY); } catch(e){} pintarLogin(); flash("kMsg", "La clave cambió. Escríbela otra vez."); } return; }
-    const pend = d.pedidos.filter(p => p.estado === "Pendiente").reverse().slice(0, 25);
-    $("oList").innerHTML = pend.length ? pend.map(p => {
-      const f = new Date(p.fecha), fs = isNaN(f) ? "" : f.toLocaleDateString("es-VE", { day:"2-digit", month:"2-digit", timeZone:"America/Caracas" }) + " " + f.toLocaleTimeString("es-VE", { hour:"2-digit", minute:"2-digit", timeZone:"America/Caracas" });
-      const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
-      return `<li class="o"><div class="od"><b>${esc(p.id)} · ${usd(p.total)} <span class="pend">Pendiente</span></b><small>${fs} · ${esc(p.tienda || "Sin nombre")}${p.ciudad ? ", " + esc(p.ciudad) : ""} · ${esc(p.vendedor ? "Vendedor " + p.vendedor : p.red)}${p.prueba ? " · prueba" : ""}</small><small>${esc(p.productos)}</small></div>
-        <div class="ob"><button type="button" class="yes" data-est="Cobrado" data-id="${esc(p.id)}">Marcar cobrado</button><button type="button" data-est="No concretado" data-id="${esc(p.id)}">Marcar no concretado</button></div></li>`;
-    }).join("") : `<li class="hint">No hay pedidos por confirmar.</li>`;
-  }).catch(() => { $("oList").innerHTML = `<li class="hint">No se pudo cargar. Toca Actualizar.</li>`; });
+    const n = d.pedidos.filter(p => p.estado === "Pendiente").length;
+    $("oCount").innerHTML = n ? `Tienes <b>${n} ${n === 1 ? "pedido" : "pedidos"} por confirmar</b>. Entra a Pedidos para marcar cuál se cobró y cuál no se concretó.` : "No hay pedidos por confirmar. Todo al día.";
+  }).catch(() => {});
 }
 function arrancarHoja(){
   if(!LIVE) return;
@@ -1270,9 +1263,6 @@ document.addEventListener("click", e => {
   if(!LIVE) return;
   const b = e.target.closest("#panel button"); if(!b) return;
   const listo = (id, r, ok) => { flash(id, r.ok ? ok : (r.error || "No se pudo guardar")); if(r.ok) cargarHoja(); };
-  if(b.dataset.est){ e.stopImmediatePropagation(); b.disabled = true;
-    api("estado", { id: b.dataset.id, estado: b.dataset.est }).then(r => { flash("oMsg", r.ok ? b.dataset.id + ": " + b.dataset.est.toLowerCase() : (r.error || "No se pudo guardar")); cargarPedidos(); }); return; }
-  if(b.id === "oReload"){ e.stopImmediatePropagation(); cargarPedidos(); return; }
   if(b.id === "admApply"){ e.stopImmediatePropagation();
     const m = parseFloat($("aM").value), g = parseFloat($("aG").value), dv = parseFloat($("aD").value), sv = $("aSt").value.trim();
     if(!(m >= 0) || !(g >= 0)) return flash("aMsg", "Revisa los precios: deben ser números.");

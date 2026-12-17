@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Pedidos · CLK</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#08090b; --orange:#e8540a; --ok:#0f9d63; --bad:#c2410c;
+  --bg:#faf8f5; --card:#fff; --line:#e3ded6; --text:#14171b; --soft:#3f4852; --mute:#5b6570;
+  --display:"Archivo","Arial Narrow",system-ui,sans-serif; --body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:only light;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--body);font-size:15px;line-height:1.45;-webkit-text-size-adjust:100%}
+.num{font-variant-numeric:tabular-nums}
+.top{background:var(--ink);color:#f5f2ed}
+.wrap{max-width:920px;margin:0 auto;padding:0 16px}
+.top .wrap{display:flex;align-items:center;gap:12px;min-height:64px;flex-wrap:wrap;max-width:1120px}
+.brand{font-family:var(--display);font-stretch:125%;font-weight:900;font-size:22px;color:#ff6a1a;letter-spacing:.5px}
+.top h1{font-family:var(--display);font-stretch:110%;font-weight:700;font-size:16px;margin:0;color:#cdd3d9}
+.top .r{margin-left:auto;display:flex;gap:8px;align-items:center}
+.top a,.top button{font:inherit;font-size:13.5px;color:#cdd3d9;background:none;border:1px solid #252b33;border-radius:999px;padding:7px 12px;cursor:pointer;text-decoration:none}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:18px 0 12px}
+.seg{display:inline-flex;max-width:100%;overflow-x:auto;border:1px solid var(--line);border-radius:999px;background:#fff;padding:3px}
+.seg button{white-space:nowrap;font:inherit;font-size:13.5px;font-weight:600;border:0;background:none;border-radius:999px;padding:8px 11px;color:var(--soft);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.seg button span{opacity:.7;font-weight:500;margin-left:4px}
+.q{flex:1 1 200px;font:inherit;padding:9px 14px;border:1px solid var(--line);border-radius:999px;background:#fff;min-width:0}
+.sum{color:var(--mute);font-size:13.5px;margin:0 0 10px}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.o{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;transition:opacity .25s,transform .25s}
+.o.go{opacity:0;transform:translateX(16px)}
+.od{min-width:0;flex:1 1 260px}
+.od b{font-family:var(--display);font-stretch:108%;font-weight:800;font-size:17px}
+.od .tot{color:var(--orange)}
+.od small{display:block;color:var(--soft);font-size:13.5px;margin-top:2px}
+.od small.p{color:var(--mute)}
+.ob{display:flex;gap:8px;flex-wrap:wrap}
+.ob button{font:inherit;font-size:14px;font-weight:700;border-radius:999px;padding:10px 16px;border:1px solid var(--line);background:#fff;color:var(--text);cursor:pointer;min-height:42px}
+.ob button.yes{background:var(--ok);border-color:var(--ok);color:#fff}
+.ob button.back{font-weight:600;color:var(--soft)}
+.pill{display:inline-block;font-family:var(--body);font-size:12px;font-weight:700;border-radius:999px;padding:2px 8px;white-space:nowrap;vertical-align:middle;margin-left:6px}
+.pill.Cobrado{background:#e3f6ee;color:#0b6b44}.pill.Pendiente{background:#fff1e4;color:#9a3d06}.pill.No{background:#f1eeea;color:#5b6570}
+.empty{color:var(--mute);padding:26px 0;text-align:center}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:999px;padding:10px 16px;font-size:14px;display:flex;gap:12px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.25);max-width:calc(100% - 24px)}
+.toast[hidden]{display:none}
+.toast button{font:inherit;font-weight:700;color:#ff8a4c;background:none;border:0;cursor:pointer;padding:0}
+.login{max-width:380px;margin:60px auto;background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px}
+.login h2{font-family:var(--display);font-weight:800;font-size:18px;margin:0 0 4px}
+.login p{color:var(--mute);font-size:13.5px;margin:0}
+.login label{display:grid;gap:6px;font-size:14px;color:var(--soft);margin:12px 0}
+.login input{font:inherit;padding:11px 12px;border:1px solid var(--line);border-radius:10px}
+.cta{font:inherit;font-weight:700;background:var(--orange);color:#fff;border:0;border-radius:999px;padding:11px 18px;cursor:pointer}
+.msg{color:var(--bad);font-size:14px;min-height:20px;margin-top:8px}
+.foot{color:var(--mute);font-size:13px;padding:20px 0 70px}
+@media (max-width:560px){.ob{width:100%}.ob button{flex:1}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><span class="brand">CLK</span><h1>Pedidos · Proton Vzla</h1>
+  <div class="r"><a href="../#panel">Panel</a><a href="../cuadro/">Cuadro</a><button type="button" id="out" hidden>Salir</button></div></div></header>
+
+<form class="login" id="login" hidden>
+  <h2>Entrar a pedidos</h2>
+  <p>La misma clave del panel de la empresa.</p>
+  <label for="key">Clave<input id="key" type="password" autocomplete="current-password" maxlength="40" required></label>
+  <button class="cta" type="submit">Entrar</button>
+  <div class="msg" id="lmsg" role="status"></div>
+</form>
+
+<main class="wrap" id="app" hidden>
+  <div class="bar">
+    <div class="seg" id="tabs" role="group" aria-label="Estado">
+      <button type="button" data-t="Pendiente" aria-pressed="true">Por confirmar<span id="nP"></span></button>
+      <button type="button" data-t="Cobrado">Cobrados<span id="nC"></span></button>
+      <button type="button" data-t="No concretado">No concretados<span id="nN"></span></button>
+    </div>
+    <input class="q" id="q" type="search" placeholder="Buscar por tienda, número o vendedor" aria-label="Buscar pedido">
+  </div>
+  <p class="sum" id="sum"></p>
+  <ul class="list" id="list"></ul>
+  <p class="foot">Cada pedido que sale del catálogo llega aquí solo. Al marcarlo cuenta en el cuadro de resultados. Si te equivocas, búscalo en su pestaña y devuélvelo a pendiente.</p>
+</main>
+<div class="toast" id="toast" hidden role="status"><span id="toastT"></span><button type="button" id="undo">Deshacer</button></div>
+
+<script src="../api.js?v=2"></script>
+<script>
+const API = (window.CLK_API || "").trim(), CLAVE_KEY = "clk-clave";
+const $ = id => document.getElementById(id);
+const usd = v => "$" + (Math.round(v * 100) / 100).toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const esc = t => String(t == null ? "" : t).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+const cap1 = t => t ? t.charAt(0) + t.slice(1).toLowerCase() : "";
+let PED = [], TAB = "Pendiente", last = null, toastTimer;
+const clave = () => { try { return localStorage.getItem(CLAVE_KEY) || ""; } catch(e){ return ""; } };
+
+function cargar(silencio){
+  if(!API){ $("app").hidden = false; $("list").innerHTML = `<li class="empty">Falta conectar la hoja de Google.</li>`; return; }
+  if(!clave()){ $("login").hidden = false; $("app").hidden = true; return; }
+  if(!silencio && !PED.length) { $("app").hidden = false; $("list").innerHTML = `<li class="empty">Cargando pedidos…</li>`; }
+  fetch(API + "?a=cuadro&clave=" + encodeURIComponent(clave()) + "&t=" + Date.now()).then(r => r.json()).then(d => {
+    if(!d.ok){ try { localStorage.removeItem(CLAVE_KEY); } catch(e){} $("login").hidden = false; $("app").hidden = true; $("lmsg").textContent = d.error || "No se pudo entrar"; return; }
+    // lo que el usuario acaba de marcar manda sobre lo que devuelva el servidor mientras se guarda
+    const pend = new Map(PED.filter(p => p._guardando).map(p => [p.id, p]));
+    PED = d.pedidos.map(p => pend.has(p.id) ? Object.assign(p, { estado: pend.get(p.id).estado, _guardando: true }) : p);
+    $("login").hidden = true; $("app").hidden = false; $("out").hidden = false; pintar();
+  }).catch(() => { if(!PED.length){ $("login").hidden = false; $("lmsg").textContent = "Sin conexión. Prueba otra vez."; } });
+}
+function pintar(){
+  const n = e => PED.filter(p => p.estado === e).length;
+  $("nP").textContent = n("Pendiente"); $("nC").textContent = n("Cobrado"); $("nN").textContent = n("No concretado");
+  const q = $("q").value.trim().toLowerCase();
+  const l = PED.filter(p => p.estado === TAB && (!q || (p.id + " " + p.tienda + " " + p.vendedor + " " + p.ciudad + " " + p.rif).toLowerCase().includes(q))).slice().reverse();
+  const tot = l.reduce((a, p) => a + p.total, 0);
+  $("sum").textContent = l.length ? l.length + (l.length === 1 ? " pedido · " : " pedidos · ") + usd(tot) : "";
+  $("list").innerHTML = l.length ? l.slice(0, 100).map(p => {
+    const f = new Date(p.fecha), fs = isNaN(f) ? "" : f.toLocaleDateString("es-VE", { day:"2-digit", month:"2-digit", timeZone:"America/Caracas" }) + " · " + f.toLocaleTimeString("es-VE", { hour:"2-digit", minute:"2-digit", timeZone:"America/Caracas" });
+    const btn = p.estado === "Pendiente"
+      ? `<button type="button" class="yes" data-est="Cobrado" data-id="${esc(p.id)}">Marcar cobrado</button><button type="button" data-est="No concretado" data-id="${esc(p.id)}">No se concretó</button>`
+      : `<button type="button" class="back" data-est="Pendiente" data-id="${esc(p.id)}">Devolver a pendiente</button>`;
+    return `<li class="o" data-row="${esc(p.id)}"><div class="od"><b>${esc(p.id)} · <span class="tot num">${usd(p.total)}</span><span class="pill ${p.estado.split(" ")[0]}">${esc(p.estado)}</span></b>
+      <small>${esc(p.tienda || "Sin nombre")}${p.ciudad ? ", " + esc(p.ciudad) : ""} · ${esc(p.vendedor ? "Vendedor " + cap1(p.vendedor) : p.red)} · ${fs}${p.prueba ? " · prueba" : ""}</small>
+      <small class="p">${esc(p.productos)}</small></div><div class="ob">${btn}</div></li>`;
+  }).join("") : `<li class="empty">${q ? "Nada coincide con esa búsqueda." : TAB === "Pendiente" ? "No hay pedidos por confirmar. Todo al día." : "Todavía no hay pedidos aquí."}</li>`;
+}
+function guardar(p, estado){
+  p._guardando = true;
+  return fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ a: "estado", clave: clave(), id: p.id, estado }) })
+    .then(r => r.json()).catch(() => ({ ok: false, error: "Sin conexión" }))
+    .then(r => { if(p.estado === estado) p._guardando = false; return r; });
+}
+function marcar(id, estado, esDeshacer){
+  const p = PED.find(x => x.id === id); if(!p || p.estado === estado) return;
+  const antes = p.estado; p.estado = estado;                    // al instante en pantalla
+  const li = document.querySelector(`[data-row="${CSS.escape(id)}"]`);
+  if(li){ li.classList.add("go"); setTimeout(pintar, 220); } else pintar();
+  if(!esDeshacer){ last = { id, antes }; aviso(id + ": " + (estado === "Cobrado" ? "cobrado" : estado === "Pendiente" ? "devuelto a pendiente" : "no concretado"), true); }
+  guardar(p, estado).then(r => { if(!r.ok && p.estado === estado){ p.estado = antes; pintar(); aviso("No se pudo guardar " + id + ". " + (r.error || ""), false); } });
+}
+function aviso(t, conDeshacer){ $("toastT").textContent = t; $("undo").hidden = !conDeshacer; $("toast").hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => $("toast").hidden = true, 6000); }
+
+$("list").addEventListener("click", e => { const b = e.target.closest("button[data-est]"); if(b) marcar(b.dataset.id, b.dataset.est); });
+$("undo").addEventListener("click", () => { if(last){ marcar(last.id, last.antes, true); last = null; $("toast").hidden = true; } });
+$("tabs").addEventListener("click", e => { const b = e.target.closest("button"); if(!b) return; TAB = b.dataset.t;
+  document.querySelectorAll("#tabs button").forEach(x => x.setAttribute("aria-pressed", x === b)); pintar(); });
+$("q").addEventListener("input", pintar);
+$("login").addEventListener("submit", e => { e.preventDefault(); try { localStorage.setItem(CLAVE_KEY, $("key").value.trim()); } catch(x){} $("lmsg").textContent = "Comprobando…"; cargar(); });
+$("out").addEventListener("click", () => { try { localStorage.removeItem(CLAVE_KEY); } catch(e){} location.reload(); });
+cargar();
+setInterval(() => { if(!document.hidden && clave() && API) cargar(true); }, 30000);     // los pedidos nuevos entran solos
+document.addEventListener("visibilitychange", () => { if(!document.hidden && clave() && API) cargar(true); });
+</script>
+</body>
+</html>
