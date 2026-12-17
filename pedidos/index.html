@@ -39,7 +39,39 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:var(--body);fon
 .od .tot{color:var(--orange)}
 .od small{display:block;color:var(--soft);font-size:13.5px;margin-top:2px}
 .od small.p{color:var(--mute)}
+.od[data-open]{cursor:pointer;border-radius:10px}
+.od[data-open]:hover b,.od[data-open]:focus-visible b{color:var(--orange)}
+.od[data-open]:focus-visible{outline:2px solid var(--orange);outline-offset:4px}
+.od small.more{color:var(--orange);font-weight:700;font-size:12.5px;margin-top:6px}
 .ob{display:flex;gap:8px;flex-wrap:wrap}
+dialog.fi{border:0;padding:0;border-radius:18px;width:min(720px,calc(100% - 20px));max-height:min(90vh,860px);background:#fff;color:var(--text);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog.fi::backdrop{background:rgba(8,9,11,.55)}
+.fi .in{display:flex;flex-direction:column;max-height:min(90vh,860px)}
+.fi header{display:flex;gap:12px;justify-content:space-between;align-items:flex-start;padding:18px 20px 12px;border-bottom:1px solid var(--line)}
+.fi h2{font-family:var(--display);font-stretch:110%;font-weight:800;font-size:21px;margin:0}
+.fi header p{margin:3px 0 0;color:var(--mute);font-size:13.5px}
+.fi .x{font-size:26px;line-height:1;border:0;background:none;cursor:pointer;color:var(--mute);padding:0 4px}
+.fi .body{overflow:auto;padding:14px 20px 6px}
+.fi h3{font-family:var(--display);font-weight:800;font-size:14px;margin:16px 0 8px;color:var(--soft);text-transform:uppercase;letter-spacing:.04em}
+.fi h3:first-child{margin-top:0}
+.fi .g{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+.fi .g .w{grid-column:1/-1}
+.fi dl{margin:0}.fi dt{font-size:12.5px;color:var(--mute);font-weight:600}.fi dd{margin:1px 0 0;font-size:15px;overflow-wrap:anywhere}
+.fi dd.vacio{color:var(--mute)}
+.fi label{display:grid;gap:4px;font-size:12.5px;color:var(--mute);font-weight:600}
+.fi input,.fi select,.fi textarea{font:inherit;font-size:15px;color:var(--text);padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:#fff;width:100%}
+.fi textarea{min-height:64px;resize:vertical}
+.fi table{width:100%;border-collapse:collapse;font-size:14px}
+.fi th,.fi td{text-align:left;padding:7px 4px;border-bottom:1px solid var(--line)}
+.fi th{font-size:12.5px;color:var(--mute);font-weight:600}.fi .r{text-align:right}
+.fi tfoot td{border-bottom:0;font-weight:800;font-family:var(--display);font-size:15px}
+.fi footer{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:12px 20px 16px;border-top:1px solid var(--line)}
+.fi footer .sp{flex:1}
+.fi footer button{font:inherit;font-size:14px;font-weight:700;border-radius:999px;padding:10px 16px;border:1px solid var(--line);background:#fff;color:var(--text);cursor:pointer;min-height:42px}
+.fi footer button.yes{background:var(--ok);border-color:var(--ok);color:#fff}
+.fi footer button.pri{background:var(--orange);border-color:var(--orange);color:#fff}
+.fi .fmsg{font-size:13.5px;color:var(--soft);width:100%;min-height:18px}
+@media (max-width:560px){.fi .g{grid-template-columns:1fr}}
 .ob button{font:inherit;font-size:14px;font-weight:700;border-radius:999px;padding:10px 16px;border:1px solid var(--line);background:#fff;color:var(--text);cursor:pointer;min-height:42px}
 .ob button.yes{background:var(--ok);border-color:var(--ok);color:#fff}
 .ob button.back{font-weight:600;color:var(--soft)}
@@ -83,8 +115,13 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:var(--body);fon
   </div>
   <p class="sum" id="sum"></p>
   <ul class="list" id="list"></ul>
-  <p class="foot">Cada pedido que sale del catálogo llega aquí solo. Al marcarlo cuenta en el cuadro de resultados. Si te equivocas, búscalo en su pestaña y devuélvelo a pendiente.</p>
+  <p class="foot">Cada pedido que sale del catálogo llega aquí solo. Pulsa un pedido para abrir su ficha, ver todos sus datos y corregirlos. Al marcarlo cuenta en el cuadro de resultados.</p>
 </main>
+<dialog class="fi" id="fi" aria-labelledby="fiT"><form class="in" id="fiForm" method="dialog">
+  <header><div><h2 id="fiT"></h2><p id="fiS"></p></div><button type="button" class="x" id="fiX" aria-label="Cerrar">×</button></header>
+  <div class="body" id="fiB"></div>
+  <footer id="fiF"></footer>
+</form></dialog>
 <div class="toast" id="toast" hidden role="status"><span id="toastT"></span><button type="button" id="undo">Deshacer</button></div>
 
 <script src="../api.js?v=2"></script>
@@ -94,7 +131,7 @@ const $ = id => document.getElementById(id);
 const usd = v => "$" + (Math.round(v * 100) / 100).toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const esc = t => String(t == null ? "" : t).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
 const cap1 = t => t ? t.charAt(0) + t.slice(1).toLowerCase() : "";
-let PED = [], TAB = "Pendiente", last = null, toastTimer;
+let PED = [], TAB = "Pendiente", last = null, toastTimer, PRIMERA = false;
 const clave = () => { try { return localStorage.getItem(CLAVE_KEY) || ""; } catch(e){ return ""; } };
 
 function cargar(silencio){
@@ -105,8 +142,12 @@ function cargar(silencio){
     if(!d.ok){ try { localStorage.removeItem(CLAVE_KEY); } catch(e){} $("login").hidden = false; $("app").hidden = true; $("lmsg").textContent = d.error || "No se pudo entrar"; return; }
     // lo que el usuario acaba de marcar manda sobre lo que devuelva el servidor mientras se guarda
     const pend = new Map(PED.filter(p => p._guardando).map(p => [p.id, p]));
+    if(FI && EDIT) return;                                   // no recargar mientras se corrige una ficha
     PED = d.pedidos.map(p => pend.has(p.id) ? Object.assign(p, { estado: pend.get(p.id).estado, _guardando: true }) : p);
+    if(FI){ FI = PED.find(x => x.id === FI.id) || null; }
     $("login").hidden = true; $("app").hidden = false; $("out").hidden = false; pintar();
+    if(!PRIMERA){ PRIMERA = true; const h = decodeURIComponent((location.hash || "").slice(1)); const hp = PED.find(x => x.id === h);
+      if(hp){ TAB = hp.estado; document.querySelectorAll("#tabs button").forEach(x => x.setAttribute("aria-pressed", x.dataset.t === TAB)); pintar(); ficha(h); } }
   }).catch(() => { if(!PED.length){ $("login").hidden = false; $("lmsg").textContent = "Sin conexión. Prueba otra vez."; } });
 }
 function pintar(){
@@ -121,9 +162,9 @@ function pintar(){
     const btn = p.estado === "Pendiente"
       ? `<button type="button" class="yes" data-est="Cobrado" data-id="${esc(p.id)}">Marcar cobrado</button><button type="button" data-est="No concretado" data-id="${esc(p.id)}">No se concretó</button>`
       : `<button type="button" class="back" data-est="Pendiente" data-id="${esc(p.id)}">Devolver a pendiente</button>`;
-    return `<li class="o" data-row="${esc(p.id)}"><div class="od"><b>${esc(p.id)} · <span class="tot num">${usd(p.total)}</span><span class="pill ${p.estado.split(" ")[0]}">${esc(p.estado)}</span></b>
+    return `<li class="o" data-row="${esc(p.id)}"><div class="od" data-open="${esc(p.id)}" role="button" tabindex="0" aria-label="Abrir la ficha del pedido ${esc(p.id)}"><b>${esc(p.id)} · <span class="tot num">${usd(p.total)}</span><span class="pill ${p.estado.split(" ")[0]}">${esc(p.estado)}</span></b>
       <small>${esc(p.tienda || "Sin nombre")}${p.ciudad ? ", " + esc(p.ciudad) : ""} · ${esc(p.vendedor ? "Vendedor " + cap1(p.vendedor) : p.red)} · ${fs}${p.prueba ? " · prueba" : ""}</small>
-      <small class="p">${esc(p.productos)}</small></div><div class="ob">${btn}</div></li>`;
+      <small class="p">${esc(p.productos)}</small><small class="more">Ver ficha del pedido ›</small></div><div class="ob">${btn}</div></li>`;
   }).join("") : `<li class="empty">${q ? "Nada coincide con esa búsqueda." : TAB === "Pendiente" ? "No hay pedidos por confirmar. Todo al día." : "Todavía no hay pedidos aquí."}</li>`;
 }
 function guardar(p, estado){
@@ -142,7 +183,75 @@ function marcar(id, estado, esDeshacer){
 }
 function aviso(t, conDeshacer){ $("toastT").textContent = t; $("undo").hidden = !conDeshacer; $("toast").hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => $("toast").hidden = true, 6000); }
 
-$("list").addEventListener("click", e => { const b = e.target.closest("button[data-est]"); if(b) marcar(b.dataset.id, b.dataset.est); });
+/* ---------- Ficha del pedido ---------- */
+let FI = null, EDIT = false;
+const CAMPOS = [["tienda","Tienda o nombre"],["rif","RIF o cédula"],["telefono","Teléfono o WhatsApp"],["correo","Correo"],["ciudad","Ciudad"],["entrega","Cómo lo recibe"],["direccion","Dirección o agencia","w"]];
+const ENTREGAS = ["Retiro en tienda","Envío por encomienda","Delivery en Caracas"], CIERRES = ["Web","Mostrador","Llamada","Visita al cliente"];
+const fh = t => { const f = new Date(t); return isNaN(f) ? "" : f.toLocaleDateString("es-VE", { day:"2-digit", month:"2-digit", year:"numeric", timeZone:"America/Caracas" }) + ", " + f.toLocaleTimeString("es-VE", { hour:"2-digit", minute:"2-digit", timeZone:"America/Caracas" }); };
+function ficha(id, editar){
+  const p = PED.find(x => x.id === id); if(!p) return;
+  FI = p; EDIT = !!editar;
+  $("fiT").innerHTML = `Pedido ${esc(p.id)} <span class="pill ${p.estado.split(" ")[0]}">${esc(p.estado)}</span>`;
+  $("fiS").textContent = "Recibido el " + fh(p.fecha) + " (hora de Caracas)" + (p.editado ? " · corregido el " + fh(p.editado) : "") + (p.prueba ? " · pedido de prueba" : "");
+  const dd = (t, v, w) => `<dl${w ? ' class="w"' : ""}><dt>${t}</dt><dd${v ? "" : ' class="vacio"'}>${v ? esc(v) : "Sin dato"}</dd></dl>`;
+  const inp = (k, t, w) => k === "entrega"
+    ? `<label${w ? ' class="w"' : ""}>${t}<select name="entrega"><option value="">Sin dato</option>${ENTREGAS.concat(ENTREGAS.includes(p.entrega) || !p.entrega ? [] : [p.entrega]).map(o => `<option${o === p.entrega ? " selected" : ""}>${esc(o)}</option>`).join("")}</select></label>`
+    : `<label${w ? ' class="w"' : ""}>${t}<input name="${k}" value="${esc(p[k] || "")}" maxlength="120"${k === "telefono" ? ' type="tel" inputmode="tel"' : k === "correo" ? ' type="email"' : ""}></label>`;
+  const items = p.detalle || [], sub = items.reduce((a, i) => a + i.q * i.precio, 0);
+  const origen = p.vendedor ? "Enlace del vendedor " + cap1(p.vendedor) : "Llegó por " + (p.red || "Web");
+  $("fiB").innerHTML = `
+    <h3>Cliente y entrega</h3>
+    <div class="g">${CAMPOS.map(([k, t, w]) => EDIT ? inp(k, t, w) : dd(t, p[k], w)).join("")}</div>
+    <h3>Quién lo vendió</h3>
+    <div class="g">${EDIT
+      ? `<label>Vendedor (vacío = venta directa)<input name="vendedor" value="${esc(p.vendedor || "")}" maxlength="20" placeholder="JOSE"></label>
+         <label>Dónde se cerró<select name="cerrado"><option value="">Sin dato</option>${CIERRES.map(o => `<option${o === p.cerrado ? " selected" : ""}>${o}</option>`).join("")}</select></label>`
+      : dd("Vendedor", p.vendedor ? cap1(p.vendedor) : "Venta directa, sin vendedor") + dd("De dónde vino", origen) + dd("Dónde se cerró", p.cerrado || (p.vendedor ? "" : "Por la web")) + dd("Lista de precios", p.lista)}</div>
+    <h3>Productos</h3>
+    <table><thead><tr><th>Producto</th><th class="r">Cant.</th><th class="r">Precio</th><th class="r">Subtotal</th></tr></thead>
+      <tbody>${items.length ? items.map(i => `<tr><td>${esc(i.n)}</td><td class="r num">${i.q}</td><td class="r num">${usd(i.precio)}</td><td class="r num">${usd(i.q * i.precio)}</td></tr>`).join("") : `<tr><td colspan="4">${esc(p.productos)}</td></tr>`}</tbody>
+      <tfoot><tr><td colspan="3">Total del pedido · ${p.unidades} unidades</td><td class="r num">${usd(items.length ? sub : p.total)}</td></tr></tfoot></table>
+    <h3>Cobro y notas</h3>
+    <div class="g">${EDIT
+      ? (p.estado === "Cobrado" ? `<label>Monto cobrado (USD)<input name="cobrado" inputmode="decimal" value="${p.cobrado != null ? String(p.cobrado).replace(".", ",") : String(p.total).replace(".", ",")}"></label>` : "") + `<label class="w">Notas internas<textarea name="notas" maxlength="160">${esc(p.notas || "")}</textarea></label>`
+      : dd("Estado", p.estado) + dd("Monto cobrado", p.estado === "Cobrado" ? usd(p.cobrado != null ? p.cobrado : p.total) : "") + dd("Notas internas", p.notas, 1)}</div>`;
+  $("fiF").innerHTML = EDIT
+    ? `<span class="fmsg" id="fiM" role="status"></span><button type="button" id="fiCancel">Cancelar</button><span class="sp"></span><button type="submit" class="pri">Guardar cambios</button>`
+    : `<span class="fmsg" id="fiM" role="status"></span><button type="button" id="fiEdit">Corregir datos</button><span class="sp"></span>` + (p.estado === "Pendiente"
+        ? `<button type="button" data-fe="No concretado">No se concretó</button><button type="button" class="yes" data-fe="Cobrado">Marcar cobrado</button>`
+        : `<button type="button" data-fe="Pendiente">Devolver a pendiente</button>`);
+  $("fiB").scrollTop = 0; if(!$("fi").open) $("fi").showModal();
+  try { history.replaceState(null, "", "#" + p.id); } catch(e){}
+}
+function cerrarFicha(){ if($("fi").open) $("fi").close(); FI = null; try { history.replaceState(null, "", location.pathname); } catch(e){} }
+$("fi").addEventListener("close", () => { FI = null; try { history.replaceState(null, "", location.pathname); } catch(e){} });
+$("fi").addEventListener("click", e => {
+  if(e.target.id === "fiX" || e.target === $("fi")) return cerrarFicha();
+  if(e.target.id === "fiEdit") return ficha(FI.id, true);
+  if(e.target.id === "fiCancel") return ficha(FI.id, false);
+  const b = e.target.closest("button[data-fe]"); if(b && FI){ const id = FI.id; cerrarFicha(); marcar(id, b.dataset.fe); }
+});
+$("fiForm").addEventListener("submit", e => {
+  e.preventDefault(); if(!FI || !EDIT) return;
+  const p = FI, fd = new FormData($("fiForm")), cambios = {};
+  for(const [k, v] of fd.entries()){
+    let nv = String(v).trim(); if(k === "vendedor") nv = nv.toUpperCase().replace(/[^A-Z0-9-]/g, "");
+    if(k === "cobrado"){ const n = parseFloat(nv.replace(",", ".")); if(!(n >= 0)){ $("fiM").textContent = "El monto cobrado debe ser un número."; return; } if(n !== (p.cobrado != null ? p.cobrado : p.total)) cambios.cobrado = n; continue; }
+    if(nv !== String(p[k] || "")) cambios[k] = nv;
+  }
+  if(!Object.keys(cambios).length) return ficha(p.id, false);
+  $("fiM").textContent = "Guardando…";
+  fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ a: "editar", clave: clave(), id: p.id, cambios }) })
+    .then(r => r.json()).catch(() => ({ ok: false, error: "Sin conexión. Prueba otra vez." }))
+    .then(r => {
+      if(!r.ok){ $("fiM").textContent = "No se guardó. " + (r.error || ""); return; }
+      Object.assign(p, cambios, { editado: new Date().toISOString() }); pintar();
+      if(FI === p){ ficha(p.id, false); $("fiM").textContent = "Cambios guardados."; }
+    });
+});
+$("list").addEventListener("click", e => { const b = e.target.closest("button[data-est]"); if(b) return marcar(b.dataset.id, b.dataset.est);
+  const o = e.target.closest("[data-open]"); if(o) ficha(o.dataset.open); });
+$("list").addEventListener("keydown", e => { if((e.key === "Enter" || e.key === " ") && e.target.matches("[data-open]")){ e.preventDefault(); ficha(e.target.dataset.open); } });
 $("undo").addEventListener("click", () => { if(last){ marcar(last.id, last.antes, true); last = null; $("toast").hidden = true; } });
 $("tabs").addEventListener("click", e => { const b = e.target.closest("button"); if(!b) return; TAB = b.dataset.t;
   document.querySelectorAll("#tabs button").forEach(x => x.setAttribute("aria-pressed", x === b)); pintar(); });

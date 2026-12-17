@@ -527,6 +527,7 @@ dialog.cart[open]{animation:slide .3s cubic-bezier(.2,.8,.2,1)}
       <label class="fld" id="canalFld" for="canal" hidden>¿Dónde se cerró esta venta?<select id="canal"><option value="">Por la web</option><option>Mostrador</option><option>Llamada</option><option>Visita al cliente</option></select></label>
       <label class="fld" for="tienda">Nombre de tu tienda o tu nombre<input id="tienda" autocomplete="organization" maxlength="60"></label>
       <label class="fld" for="ciudad">Ciudad de entrega<input id="ciudad" autocomplete="address-level2" maxlength="40"></label>
+      <label class="fld" for="telefono">Teléfono o WhatsApp <small>(opcional, para avisarte del envío)</small><input id="telefono" type="tel" inputmode="tel" autocomplete="tel" maxlength="24" placeholder="0414 000 00 00"></label>
       <label class="fld" id="entregaFld" for="entrega">¿Cómo lo recibes?<select id="entrega"><option value="">Elige una opción</option><option>Retiro en tienda</option><option>Envío por encomienda</option><option>Delivery en Caracas</option></select></label>
       <label class="fld" id="direccionFld" for="direccion" hidden><span id="direccionLbl">Dirección de entrega</span><input id="direccion" autocomplete="street-address" maxlength="120"></label>
       <label class="fld" id="rifFld" for="rif">RIF o cédula para la factura <small>(opcional)</small><input id="rif" maxlength="14" autocomplete="off" placeholder="J-00000000-0"></label>
@@ -768,7 +769,7 @@ function orderText(){
     state.origen.startsWith("VEN-") ? `Asesor: ${state.origen.slice(4)} · Canal: ${state.canal || "Web"}` : "",
     state.tienda ? `Tienda: ${state.tienda}` : "", state.rif ? `RIF/CI: ${state.rif}` : "", state.ciudad ? `Ciudad: ${state.ciudad}` : "",
     state.entrega ? `Entrega: ${state.entrega}` : "", state.entrega && state.entrega !== "Retiro en tienda" && state.direccion ? `${state.entrega === "Envío por encomienda" ? "Agencia" : "Dirección"}: ${state.direccion}` : "",
-    state.correo ? `Correo: ${state.correo}` : "",
+    state.correo ? `Correo: ${state.correo}` : "", state.telefono ? `Teléfono: ${state.telefono}` : "",
     "", "Quiero este pedido:",
     ...items.map(p => `• ${state.cart[p.sku]} x ${p.n}${p.ref ? " (" + p.ref + ")" : ""} a ${usd(cprice(p))}`),
     "", `Total estimado: ${usd(total)} USD (${listaN})`, lista() === "d" ? "Precio Detal de muestra, por confirmar con la empresa." : "", "¿Me confirman disponibilidad y datos de pago?"
@@ -892,7 +893,7 @@ $("send").addEventListener("click", () => { if(FINAL || $("send").getAttribute("
 const syncEntrega = () => { const e = state.entrega || ""; $("direccionFld").hidden = !e || e === "Retiro en tienda"; $("direccionLbl").textContent = e === "Envío por encomienda" ? "Agencia y oficina (MRW, Zoom, Tealca…)" : "Dirección de entrega"; };
 $("entrega").value = state.entrega || ""; syncEntrega();
 $("entrega").addEventListener("change", e => { state.entrega = e.target.value; syncEntrega(); renderOrder(); save(); });
-["tienda","ciudad","direccion","rif","correo"].forEach(id => { $(id).value = state[id] || ""; $(id).addEventListener("input", e => { state[id] = e.target.value; renderOrder(); save(); }); });
+["tienda","ciudad","direccion","rif","correo","telefono"].forEach(id => { $(id).value = state[id] || ""; $(id).addEventListener("input", e => { state[id] = e.target.value; renderOrder(); save(); }); });
 document.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", x.dataset.mode === state.mode));
 $("q").value = state.q || "";
 
@@ -1183,7 +1184,7 @@ function registrar(){
   const o = state.origen || "", ven = o.startsWith("VEN-") ? o.slice(4) : "";
   const pedido = { id: state.oid, vendedor: ven, red: ven ? "Vendedor" : (RED[o] || "Web"), cerrado: ven ? (state.canal || "Web") : "",
     lista: LN[lista()], tienda: state.tienda, rif: state.rif, ciudad: state.ciudad, entrega: state.entrega,
-    direccion: state.entrega && state.entrega !== "Retiro en tienda" ? state.direccion : "", correo: state.correo,
+    direccion: state.entrega && state.entrega !== "Retiro en tienda" ? state.direccion : "", correo: state.correo, telefono: state.telefono,
     items: items.map(p => ({ sku: p.sku, n: p.n, q: state.cart[p.sku], precio: cprice(p) })) };
   state.oidSent = true; save();
   if(!LIVE) return;

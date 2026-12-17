@@ -12,7 +12,7 @@
  * Instalación (una sola vez): ver hoja/INSTALAR.md del repositorio.
  */
 
-const VERSION = 1;
+const VERSION = 2;
 const HOJA_ID = "11AzGCFZKFkl5CNPr83j-xrElY11hkCnatMK8320U2W8";   // hoja "CLK · Proton Vzla · Pedidos y catálogo"
 const libro_ = () => SpreadsheetApp.getActiveSpreadsheet() || SpreadsheetApp.openById(HOJA_ID);
 const T = {
@@ -22,7 +22,7 @@ const T = {
 const COLS = {
   productos: ["SKU","Código","Categoría","Tipo","Ref","Mayor","Gran Mayor","Detal","Existencia","Agotado","Nuevo","Descripción","Foto","Visible"],
   promos: ["Título","Texto","Desde","Hasta","SKUs","Etiqueta","Activa"],
-  pedidos: ["Fecha","N.º pedido","Vendedor","Red","Cerrado por","Lista","Tienda","RIF/CI","Ciudad","Entrega","Dirección o agencia","Correo","Productos","Unidades","Total USD","Estado","Cobrado USD","Notas","Detalle"],
+  pedidos: ["Fecha","N.º pedido","Vendedor","Red","Cerrado por","Lista","Tienda","RIF/CI","Ciudad","Entrega","Dirección o agencia","Correo","Productos","Unidades","Total USD","Estado","Cobrado USD","Notas","Detalle","Teléfono","Última edición"],
   seguidores: ["Fecha","Instagram","TikTok","Facebook","Nota"]
 };
 const ESTADOS = ["Pendiente","Cobrado","No concretado"];
@@ -68,6 +68,8 @@ function instalar() {
     const regla = SpreadsheetApp.newDataValidation().requireValueInList(ESTADOS, true).build();
     pe.getRange("P2:P").setDataValidation(regla);
     pe.hideColumns(19);
+    pe.getRange("T2:T").setNumberFormat("@");
+    pe.getRange("U2:U").setNumberFormat("yyyy-mm-dd hh:mm");
     pe.setColumnWidth(13, 320);
   }
 
@@ -142,6 +144,7 @@ function doPost(e) {
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
+    asegurar_();
     if (b.a === "pedido") return json_(guardarPedido_(b.pedido || {}));
     exigirClave_(b.clave);
     if (b.a === "login") return json_({ ok: true });
@@ -149,6 +152,7 @@ function doPost(e) {
     if (b.a === "nuevo") return json_(nuevoProducto_(b.producto || {}));
     if (b.a === "promo") return json_(nuevaPromo_(b.promo || {}));
     if (b.a === "estado") return json_(cambiarEstado_(b.id, b.estado, b.cobrado));
+    if (b.a === "editar") return json_(editarPedido_(b.id, b.cambios || {}));
     if (b.a === "seguidores") return json_(guardarSeguidores_(b.seguidores || {}));
     if (b.a === "limpiarPrueba") return json_(limpiarPrueba_());
     return json_({ ok: false, error: "Acción desconocida" });
@@ -210,6 +214,8 @@ function cuadro_() {
   const pedidos = filas_(T.pedidos).filter(r => r[1]).map(r => ({
     fecha: fecha_(r[0]), id: String(r[1]), vendedor: String(r[2] || ""), red: String(r[3] || ""), cerrado: String(r[4] || ""),
     lista: String(r[5] || ""), tienda: String(r[6] || ""), rif: String(r[7] || ""), ciudad: String(r[8] || ""),
+    entrega: String(r[9] || ""), direccion: String(r[10] || ""), correo: String(r[11] || ""), telefono: String(r[19] || ""),
+    notas: String(r[17] || ""), editado: r[20] ? fecha_(r[20]) : "",
     productos: String(r[12] || ""), unidades: num_(r[13]) || 0, total: num_(r[14]) || 0,
     estado: String(r[15] || "Pendiente"), cobrado: num_(r[16]), prueba: String(r[17] || "").indexOf("PRUEBA") === 0,
     detalle: (() => { try { return JSON.parse(r[18] || "[]"); } catch (x) { return []; } })()
@@ -243,7 +249,7 @@ function guardarPedido_(p) {
   sh.appendRow([
     new Date(), id, txt(p.vendedor), txt(p.red) || "Web", txt(p.cerrado), txt(p.lista), txt(p.tienda), txt(p.rif).toUpperCase(), txt(p.ciudad),
     txt(p.entrega), txt(p.direccion), txt(p.correo), items.map(i => i.q + " x " + i.n).join(" · "), unidades, total,
-    "Pendiente", "", "", JSON.stringify(items)
+    "Pendiente", "", "", JSON.stringify(items), txt(p.telefono).replace(/[^\d+ ()-]/g, "").slice(0, 24), ""
   ]);
   return { ok: true, id };
 }
@@ -294,6 +300,40 @@ function cambiarEstado_(id, estado, cobrado) {
     return { ok: true };
   }
   return { ok: false, error: "No encuentro ese pedido" };
+}
+
+/** Columnas que se pueden corregir desde la ficha del pedido (número de columna en la pestaña Pedidos). */
+const EDITABLES = { vendedor: 3, cerrado: 5, tienda: 7, rif: 8, ciudad: 9, entrega: 10, direccion: 11, correo: 12, cobrado: 17, notas: 18, telefono: 20 };
+
+function editarPedido_(id, cambios) {
+  const sh = libro_().getSheetByName(T.pedidos);
+  const v = sh.getRange(2, 2, Math.max(1, sh.getLastRow() - 1), 1).getValues();
+  for (let i = 0; i < v.length; i++) if (String(v[i][0]) === String(id)) {
+    const fila = i + 2; let n = 0;
+    Object.keys(cambios).forEach(k => {
+      const col = EDITABLES[k]; if (!col) return;
+      let val = String(cambios[k] == null ? "" : cambios[k]).trim().slice(0, 160);
+      if (k === "cobrado") { if (sh.getRange(fila, 16).getValue() !== "Cobrado") return; val = num_(val.replace(",", ".")); if (val === null || val < 0) return; }
+      if (k === "vendedor") val = val.toUpperCase().replace(/[^A-Z0-9-]/g, "").slice(0, 20);
+      if (k === "rif") val = val.toUpperCase();
+      if (k === "telefono") val = val.replace(/[^\d+ ()-]/g, "").slice(0, 24);
+      sh.getRange(fila, col).setValue(val); n++;
+    });
+    if (n) sh.getRange(fila, 21).setValue(new Date());
+    return { ok: true, cambios: n };
+  }
+  return { ok: false, error: "No encuentro ese pedido" };
+}
+
+/** Pone las columnas nuevas en hojas creadas con una versión anterior. */
+function asegurar_() {
+  const sh = libro_().getSheetByName(T.pedidos);
+  if (!sh || sh.getRange(1, 20).getValue() === "Teléfono") return;
+  if (sh.getMaxColumns() < 21) sh.insertColumnsAfter(sh.getMaxColumns(), 21 - sh.getMaxColumns());
+  sh.getRange(1, 20, 1, 2).setValues([["Teléfono", "Última edición"]]).setFontWeight("bold").setBackground("#111418").setFontColor("#ffffff");
+  sh.getRange(2, 20, sh.getMaxRows() - 1, 1).setNumberFormat("@");
+  sh.getRange(2, 21, sh.getMaxRows() - 1, 1).setNumberFormat("yyyy-mm-dd hh:mm");
+  sh.getRange(2, 1, sh.getMaxRows() - 1, 1).setNumberFormat("yyyy-mm-dd hh:mm");
 }
 
 function guardarSeguidores_(s) {
@@ -350,7 +390,7 @@ function cargarPrueba_() {
     const est = k < 4 ? "Pendiente" : (rnd() < 0.82 ? "Cobrado" : "No concretado");
     filas.push([f, "CLK-P" + (1000 + k), v, v ? (rnd() < 0.5 ? "WhatsApp" : "Instagram") : red[Math.floor(rnd() * red.length)], v && rnd() < 0.4 ? "Mostrador" : "", total >= 100 ? "Precio Mayor" : "Detal",
       t[0], t[1], t[2], "Envío por encomienda", "", "", items.map(i => i.q + " x " + i.n).join(" · "), items.reduce((s, i) => s + i.q, 0), total,
-      est, est === "Cobrado" ? total : "", "PRUEBA", JSON.stringify(items)]);
+      est, est === "Cobrado" ? total : "", "PRUEBA", JSON.stringify(items), "", ""]);
   }
   filas.sort((a, b) => a[0] - b[0]);
   sh.getRange(2, 1, filas.length, filas[0].length).setValues(filas);

@@ -59,7 +59,8 @@ dialog.det::backdrop{background:rgba(8,9,11,.55)}
 .dl{list-style:none;margin:0;padding:0}
 .dl li{border-bottom:1px solid var(--line)}.dl li:last-child{border-bottom:0}
 .dl .row2{display:flex;gap:12px;justify-content:space-between;align-items:flex-start;padding:11px 0;width:100%;font:inherit;color:inherit;background:none;border:0;text-align:left}
-.dl button.row2{cursor:pointer}.dl button.row2:hover b{color:var(--orange)}
+.dl button.row2{cursor:pointer}.dl button.row2:hover b,.dl a.row2:hover b{color:var(--orange)}
+.dl a.row2{text-decoration:none}.dl a.row2 .am small{color:var(--orange);font-weight:700}
 .dl .row2>span:first-child{min-width:0}
 .dl small{display:block;color:var(--soft);font-size:13.5px;margin-top:2px}
 .dl small.pr{color:var(--mute)}.dl small.pr b{color:var(--text)}
@@ -294,7 +295,7 @@ function pintar(){
   const ult = sg.length ? sg[sg.length - 1].fecha : null;
   $("folSub").textContent = ult ? "Última anotación: " + dia(ult).split("-").reverse().join("/") + ". Se anotan una vez por semana desde el panel." : "Se anotan una vez por semana desde el panel.";
 
-  $("last").innerHTML = todos.slice(-12).reverse().map(p => `<tr><td class="num">${dia(p.fecha).split("-").reverse().slice(0, 2).join("/")}</td><td>${esc(p.id)}</td><td>${esc(p.tienda || "—")}<br><small style="color:var(--mute)">${esc(p.vendedor ? "Vendedor " + p.vendedor.charAt(0) + p.vendedor.slice(1).toLowerCase() : p.red)} · </small><small style="color:var(--mute)">${esc(p.ciudad || "")}</small></td><td class="o">${esc(p.vendedor ? "Vendedor " + p.vendedor.charAt(0) + p.vendedor.slice(1).toLowerCase() : p.red)}</td><td class="r num">${usd(p.total)}</td><td><span class="pill ${p.estado.split(" ")[0]}">${esc(p.estado)}</span></td></tr>`).join("")
+  $("last").innerHTML = todos.slice(-12).reverse().map(p => `<tr><td class="num">${dia(p.fecha).split("-").reverse().slice(0, 2).join("/")}</td><td><a href="../pedidos/#${encodeURIComponent(p.id)}" style="color:inherit;font-weight:700">${esc(p.id)}</a></td><td>${esc(p.tienda || "—")}<br><small style="color:var(--mute)">${esc(p.vendedor ? "Vendedor " + p.vendedor.charAt(0) + p.vendedor.slice(1).toLowerCase() : p.red)} · </small><small style="color:var(--mute)">${esc(p.ciudad || "")}</small></td><td class="o">${esc(p.vendedor ? "Vendedor " + p.vendedor.charAt(0) + p.vendedor.slice(1).toLowerCase() : p.red)}</td><td class="r num">${usd(p.total)}</td><td><span class="pill ${p.estado.split(" ")[0]}">${esc(p.estado)}</span></td></tr>`).join("")
     || `<tr><td colspan="6" class="empty">Todavía no hay pedidos registrados.</td></tr>`;
   $("foot").textContent = (D.demo ? "Datos de prueba generados en esta página. " : "Datos de la hoja de Google de Proton Vzla. ") + "Día cero: " + (D.config.dia_cero || "").split("-").reverse().join("/") + ". Los pedidos no concretados no cuentan como venta.";
 }
@@ -310,7 +311,7 @@ function abrir(key){
     const l = d.peds.slice().reverse(), tot = l.reduce((a, p) => a + (p.estado === "Cobrado" ? montoCobrado(p) : p.total), 0);
     $("detS").textContent = d.s + " " + l.length + (l.length === 1 ? " pedido" : " pedidos") + " · " + usd(tot) + ".";
     $("detB").innerHTML = l.length ? `<ul class="dl">` + l.map(p => { const it = d.prod ? (p.detalle || []).filter(i => i.n === d.prod).reduce((a, i) => a + i.q, 0) : 0;
-      return `<li><div class="row2"><span><b>${esc(p.id)} <span class="pill ${p.estado.split(" ")[0]}">${esc(p.estado)}</span></b><small>${f(p.fecha)} · ${esc(p.tienda || "Sin nombre")}${p.ciudad ? ", " + esc(p.ciudad) : ""} · ${esc(p.vendedor ? "Vendedor " + cap1(p.vendedor) : p.red)}</small><small class="pr">${d.prod ? `<b>${it} x ${esc(d.prod)}</b> · ` : ""}${esc(p.productos)}</small></span><span class="am num">${usd(p.estado === "Cobrado" ? montoCobrado(p) : p.total)}</span></div></li>`; }).join("") + `</ul>` : `<p class="empty">No hay pedidos aquí en este periodo.</p>`;
+      return `<li><a class="row2" href="../pedidos/#${encodeURIComponent(p.id)}" title="Abrir la ficha del pedido"><span><b>${esc(p.id)} <span class="pill ${p.estado.split(" ")[0]}">${esc(p.estado)}</span></b><small>${f(p.fecha)} · ${esc(p.tienda || "Sin nombre")}${p.ciudad ? ", " + esc(p.ciudad) : ""} · ${esc(p.vendedor ? "Vendedor " + cap1(p.vendedor) : p.red)}</small><small class="pr">${d.prod ? `<b>${it} x ${esc(d.prod)}</b> · ` : ""}${esc(p.productos)}</small></span><span class="am num">${usd(p.estado === "Cobrado" ? montoCobrado(p) : p.total)}<small>Ver ficha ›</small></span></a></li>`; }).join("") + `</ul>` : `<p class="empty">No hay pedidos aquí en este periodo.</p>`;
     if(!d.back) PREV = "";
   }
   $("detB").scrollTop = 0; if(!$("det").open) $("det").showModal();
