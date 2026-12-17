@@ -198,7 +198,7 @@ button,input{font:inherit;color:inherit}
 .kit{position:relative;border:1px solid var(--line);border-radius:18px;padding:18px;background:linear-gradient(165deg,#1b2129,#0f1216);display:flex;flex-direction:column;gap:8px;min-width:0;overflow:hidden;transition:transform .25s,box-shadow .25s,border-color .25s}
 .kit::before{content:"";position:absolute;inset:auto -30% -60% -30%;height:70%;background:radial-gradient(closest-side,rgba(255,106,26,.28),transparent);pointer-events:none}
 .kit:hover{transform:translateY(-4px);border-color:#5a3a25;box-shadow:0 22px 50px -26px var(--glow)}
-.kit.mid{border-color:var(--orange)}
+.kit .reco{align-self:flex-start;background:var(--orange);color:#fff;font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;border-radius:999px;padding:4px 10px}
 .kit h3{font-size:22px;font-weight:800}
 .kit .big{font-family:var(--display);font-weight:900;font-size:40px;color:var(--orange);text-shadow:0 0 22px var(--glow);line-height:1}
 .kit ul{list-style:none;margin:4px 0 8px;padding:0;color:var(--soft);font-size:13.5px;display:grid;gap:3px}
@@ -287,7 +287,7 @@ button,input{font:inherit;color:inherit}
 .batt{margin:4px 0 16px}
 .batt .shell{position:relative;height:34px;border:2px solid #3a424d;border-radius:10px;padding:3px;margin-right:10px}
 .batt .shell::after{content:"";position:absolute;right:-9px;top:9px;width:6px;height:12px;border-radius:0 3px 3px 0;background:#3a424d}
-.batt .fill{height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,#ff8a3d,var(--orange));box-shadow:0 0 18px var(--glow);transition:width .6s cubic-bezier(.2,.8,.2,1),background .4s;position:relative;overflow:hidden}
+.batt .fill{border:0;padding:0;margin:0;box-sizing:border-box;height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,#ff8a3d,var(--orange));box-shadow:0 0 18px var(--glow);transition:width .6s cubic-bezier(.2,.8,.2,1),background .4s;position:relative;overflow:hidden}
 .batt .fill::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);animation:sweep 2.6s linear infinite}
 .batt.full .fill{background:linear-gradient(90deg,#2fbf83,var(--ok));box-shadow:0 0 18px rgba(61,220,151,.55)}
 .batt p{margin:8px 0 0;font-size:14.500px;color:var(--soft)}
@@ -910,7 +910,7 @@ function renderKits(){
     const it = Object.entries(k.q).map(([s,n]) => [P.find(p => p.sku===s), cap(s, n)]).filter(([p]) => p && !isOut(p.sku));
     const total = it.reduce((a,[p,n]) => a + price(p)*n, 0), units = it.reduce((a,[,n]) => a + n, 0);
     return `<article class="kit${k.mid ? " mid" : ""}">
-      <span class="eyebrow">${k.mid ? "El más equilibrado" : "Sugerido"}</span>
+      ${k.mid ? `<span class="reco">Recomendado</span>` : `<span class="eyebrow">Sugerido</span>`}
       <h3>${k.n}</h3><span class="meta">${k.d}</span>
       <span class="big num">${usd(total)}</span>
       <div class="thumbs">${it.filter(([p]) => !p.noimg).slice(0,6).map(([p]) => `<img src="${foto(p)}" alt="">`).join("")}</div>
