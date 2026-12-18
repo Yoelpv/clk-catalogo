@@ -12,7 +12,7 @@
  * Instalación (una sola vez): ver hoja/INSTALAR.md del repositorio.
  */
 
-const VERSION = 4;
+const VERSION = 5;
 const HOJA_ID = "11AzGCFZKFkl5CNPr83j-xrElY11hkCnatMK8320U2W8";   // hoja "CLK · Proton Vzla · Pedidos y catálogo"
 const libro_ = () => SpreadsheetApp.getActiveSpreadsheet() || SpreadsheetApp.openById(HOJA_ID);
 const T = {
@@ -290,6 +290,28 @@ function guardarPedido_(p) {
   return { ok: true, id };
 }
 
+/**
+ * Suma o resta del almacén las unidades de un pedido. Solo toca productos que tienen existencia anotada.
+ * Los pedidos de prueba (notas que empiezan por PRUEBA) nunca mueven inventario.
+ */
+function moverInventario_(shPed, fila, id, signo) {
+  if (String(shPed.getRange(fila, 18).getValue()).indexOf("PRUEBA") === 0) return [];
+  let items = [];
+  try { items = JSON.parse(shPed.getRange(fila, 19).getValue() || "[]"); } catch (x) { return []; }
+  const pr = libro_().getSheetByName(T.productos), out = [];
+  items.forEach(it => {
+    const q = Math.max(0, Math.round(Number(it.q) || 0)), r = filaPorSku_(pr, String(it.sku || "").trim());
+    if (!r || !q) return;
+    const c = pr.getRange(r, 9), act = c.getValue();
+    if (act === "" || act === null || isNaN(Number(act))) return;   // sin existencia anotada: no se lleva inventario de ese producto
+    const nuevo = Number(act) + signo * q;   // puede quedar en negativo: avisa de que se vendió más de lo que había, y al deshacer vuelve exacto
+    c.setValue(nuevo);
+    out.push({ n: String(it.n || it.sku), de: Number(act), a: nuevo });
+  });
+  if (out.length) log_(id, signo < 0 ? "Salió del almacén" : "Volvió al almacén", out.map(o => o.n + " " + o.de).join(" · "), out.map(o => o.n + " " + o.a).join(" · "));
+  return out;
+}
+
 function filaPorSku_(sh, sku) {
   const v = sh.getRange(2, 1, Math.max(1, sh.getLastRow() - 1), 1).getValues();
   for (let i = 0; i < v.length; i++) if (String(v[i][0]).trim() === sku) return i + 2;
@@ -335,7 +357,11 @@ function cambiarEstado_(id, estado, cobrado) {
     const antes = String(sh.getRange(i + 2, 16).getValue() || "Pendiente");
     sh.getRange(i + 2, 16, 1, 2).setValues([[estado, monto]]);
     if (antes !== estado) log_(id, "Cambió el estado", antes, estado + (estado === "Cobrado" ? " · $" + Number(monto).toFixed(2).replace(".", ",") : ""));
-    return { ok: true };
+    // Inventario: al cobrar salen las unidades del almacén; si se deshace el cobro, vuelven
+    let inventario = [];
+    if (antes !== "Cobrado" && estado === "Cobrado") inventario = moverInventario_(sh, i + 2, id, -1);
+    else if (antes === "Cobrado" && estado !== "Cobrado") inventario = moverInventario_(sh, i + 2, id, 1);
+    return { ok: true, inventario };
   }
   return { ok: false, error: "No encuentro ese pedido" };
 }

@@ -212,7 +212,9 @@ function marcar(id, estado, esDeshacer){
   const li = document.querySelector(`[data-row="${CSS.escape(id)}"]`);
   if(li){ li.classList.add("go"); setTimeout(pintar, 220); } else pintar();
   if(!esDeshacer){ last = { id, antes }; aviso(id + ": " + (estado === "Cobrado" ? "cobrado" : estado === "Pendiente" ? "devuelto a pendiente" : "no concretado"), true); }
-  guardar(p, estado).then(r => { if(!r.ok && p.estado === estado){ p.estado = antes; pintar(); aviso("No se pudo guardar " + id + ". " + (r.error || ""), false); } });
+  guardar(p, estado).then(r => { if(!r.ok && p.estado === estado){ p.estado = antes; pintar(); aviso("No se pudo guardar " + id + ". " + (r.error || ""), false); }
+    else if(r.ok && r.inventario && r.inventario.length && !esDeshacer){ const ag = r.inventario.filter(x => x.a <= 0).map(x => x.n);
+      aviso(id + ": " + (estado === "Cobrado" ? "cobrado. Almacén actualizado" : "unidades devueltas al almacén") + " (" + r.inventario.length + (r.inventario.length === 1 ? " producto" : " productos") + ")" + (ag.length ? ". Se agotó: " + ag.join(", ") : ""), true); } });
 }
 function aviso(t, conDeshacer){ $("toastT").textContent = t; $("undo").hidden = !conDeshacer; $("toast").hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => $("toast").hidden = true, 6000); }
 
