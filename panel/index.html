@@ -93,6 +93,16 @@ input[type=text],input[type=number],input[type=date],select{font:inherit;font-si
 @media (max-width:760px){.f{grid-template-columns:1fr 1fr}}
 @media (max-width:420px){.f{grid-template-columns:1fr}.f .s2{grid-column:auto}}
 
+.low{background:#fff4ee;border:1px solid #f0a58c;border-radius:16px;padding:14px 16px;margin:12px 0 0}
+.low h2{font-family:var(--display);font-stretch:110%;font-weight:800;font-size:16.5px;margin:0;color:#7a2c08}
+.low p{margin:2px 0 10px;font-size:13.5px;color:#7a2c08}
+.low ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.low li{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#fff;border:1px solid #f3cdbd;border-radius:12px;padding:9px 12px}
+.low li div{flex:1 1 180px;min-width:0}
+.low li b{font-family:var(--display);font-weight:800;font-size:15px}
+.low li small{display:block;color:var(--soft);font-size:13px}
+.low li button{font:inherit;font-size:13.5px;font-weight:700;border-radius:999px;padding:8px 14px;border:1px solid var(--line);background:#fff;color:var(--text);cursor:pointer;min-height:38px}
+.low li button.pri{background:var(--orange);border-color:var(--orange);color:#fff}
 .done{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:#e9f8f1;border:1px solid #a6dcc3;border-radius:14px;padding:12px 16px;margin-bottom:14px;color:#0b5a3a}
 .done i{font-style:normal;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ok);color:#fff;font-weight:800;flex:none}
 .done div{flex:1 1 240px;min-width:0}.done b{display:block;font-family:var(--display);font-size:15.5px}
@@ -130,6 +140,8 @@ dialog.ed::backdrop{background:rgba(8,9,11,.55)}
 
 <main class="wrap" id="app" hidden>
   <section class="hero" id="hero" aria-label="Resumen"></section>
+
+  <section class="low" id="low" hidden aria-label="Productos que se están acabando"></section>
 
   <div class="done" id="done" hidden role="status"></div>
 
@@ -248,6 +260,7 @@ function pintar(){
     <a class="st" href="../cuadro/"><span>Pedidos cobrados</span><b class="num">${PED.filter(p => p.estado === "Cobrado").length}</b><small>De ${PED.length} recibidos${prueba ? " · " + prueba + " de prueba" : ""}</small><em>Abrir el cuadro ›</em></a>
     <div class="st"><span>Productos publicados</span><b class="num">${PROD.length}</b><small>${ag ? ag + (ag === 1 ? " agotado" : " agotados") : "Ninguno agotado"}</small></div>
     <a class="st" href="../"><span>Catálogo</span><b>En línea</b><small>Lo que ven tus clientes ahora</small><em>Ver catálogo ›</em></a>`;
+  pintarStock();
   const q = $("q").value.trim().toLowerCase();
   const l = PROD.filter(p => !q || (p.n + " " + p.tipo + " " + p.cat + " " + p.ref + " " + p.sku).toLowerCase().includes(q));
   $("cnt").textContent = l.length + (l.length === 1 ? " producto" : " productos");
@@ -257,6 +270,21 @@ function pintar(){
       <span class="pr"><b class="num">${usd(p.m)}</b>Gran Mayor ${usd(p.g != null ? p.g : p.m)}</span><span class="go">Editar ›</span></button></li>`).join("")
     : `<li class="note" style="padding:18px 0;text-align:center">Nada coincide con esa búsqueda.</li>`;
 }
+/* ---- alerta de poco stock: se puede descartar; vuelve a salir si el producto sigue bajando ---- */
+const UMBRAL = 24, OK_KEY = "clk-stock-ok";
+const vistos = () => { try { return JSON.parse(localStorage.getItem(OK_KEY) || "{}"); } catch(e){ return {}; } };
+function pintarStock(){
+  const v = vistos();
+  const l = PROD.filter(p => p.stock != null && !p.out && p.stock <= UMBRAL && !(p.sku in v && p.stock >= v[p.sku])).sort((a, b) => a.stock - b.stock);
+  $("low").hidden = !l.length; if(!l.length) return;
+  $("low").innerHTML = `<h2>${l.length === 1 ? "1 producto se está acabando" : l.length + " productos se están acabando"}</h2><p>Quedan ${UMBRAL} unidades o menos. Repón, o descarta el aviso si no hace falta.</p><ul>` + l.map(p =>
+    `<li><div><b>${esc(p.n)}</b><small>${p.stock < 0 ? "Se vendió más de lo que había: faltan " + (-p.stock) + " unidades" : p.stock === 0 ? "Agotado: ya sale así en el catálogo" : "Quedan " + p.stock + (p.stock === 1 ? " unidad" : " unidades")} · ${esc(p.tipo)}</small></div>
+     <button type="button" class="pri" data-sku="${esc(p.sku)}">Actualizar existencia</button><button type="button" data-ok="${esc(p.sku)}">Descartar</button></li>`).join("") + "</ul>";
+}
+$("low").addEventListener("click", e => {
+  const o = e.target.closest("[data-ok]"); if(o){ const p = PROD.find(x => x.sku === o.dataset.ok), v = vistos(); if(p){ v[p.sku] = p.stock; try { localStorage.setItem(OK_KEY, JSON.stringify(v)); } catch(x){} } pintarStock(); return; }
+  const b = e.target.closest("[data-sku]"); if(b) editar(b.dataset.sku); });
+
 function hecho(titulo, texto, href, cta){
   $("done").innerHTML = `<i aria-hidden="true">✓</i><div><b>${esc(titulo)}</b><span>${esc(texto)}</span></div>${href ? `<a href="${esc(href)}">${esc(cta)}</a>` : ""}<button type="button" aria-label="Cerrar aviso" id="doneX">×</button>`;
   $("done").hidden = false; $("done").scrollIntoView({ block: "nearest", behavior: "smooth" });
@@ -272,11 +300,12 @@ $("q").addEventListener("input", pintar);
 $("done").addEventListener("click", e => { if(e.target.id === "doneX") $("done").hidden = true; });
 
 /* ---- editar producto ---- */
-$("list").addEventListener("click", e => { const b = e.target.closest("[data-sku]"); if(!b) return;
-  const p = PROD.find(x => x.sku === b.dataset.sku); if(!p) return; ED = p; const f = $("fEd");
+$("list").addEventListener("click", e => { const b = e.target.closest("[data-sku]"); if(b) editar(b.dataset.sku); });
+function editar(sku){
+  const p = PROD.find(x => x.sku === sku); if(!p) return; ED = p; const f = $("fEd");
   $("edT").textContent = p.n; $("edS").textContent = p.tipo + " · " + p.cat; $("edI").src = foto(p); $("edI").hidden = false; $("edI").onerror = () => $("edI").hidden = true;
   f.m.value = p.m != null ? p.m.toFixed(2) : ""; f.g.value = (p.g != null ? p.g : p.m).toFixed(2); f.d.value = p.d != null ? p.d.toFixed(2) : ""; f.stock.value = p.stock != null ? p.stock : "";
-  f.out.checked = !!p.out; f.nuevo.checked = !!p.nuevo; $("eMsg").textContent = ""; ocupado(f, false); $("ed").showModal(); });
+  f.out.checked = !!p.out; f.nuevo.checked = !!p.nuevo; $("eMsg").textContent = ""; ocupado(f, false); $("ed").showModal(); }
 $("ed").addEventListener("click", e => { if(e.target.id === "edX" || e.target.id === "edC" || e.target === $("ed")) $("ed").close(); });
 $("fEd").addEventListener("submit", e => { e.preventDefault(); const f = e.target, p = ED; if(!p) return;
   const m = num(f.m.value), g = num(f.g.value), d = num(f.d.value), sv = f.stock.value.trim();
