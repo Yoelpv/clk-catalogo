@@ -118,7 +118,7 @@ dialog.ed::backdrop{background:rgba(8,9,11,.55)}
 </head>
 <body>
 <header class="top"><div class="wrap"><span class="brand">CLK</span><h1>Panel · Proton Vzla</h1>
-  <div class="r"><a class="cat" href="../" target="_blank" rel="noopener">Ver catálogo</a><a href="../pedidos/">Pedidos</a><a href="../cuadro/">Cuadro</a><span class="yo" id="yo" hidden></span><button type="button" id="out" hidden aria-label="Cerrar sesión" title="Cerrar sesión"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 3v9"/><path d="M6.4 6.8a8 8 0 1 0 11.2 0"/></svg></button></div></div></header>
+  <div class="r"><a class="cat" href="../">Ver catálogo</a><a href="../pedidos/">Pedidos</a><a href="../cuadro/">Cuadro</a><span class="yo" id="yo" hidden></span><button type="button" id="out" hidden aria-label="Cerrar sesión" title="Cerrar sesión"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 3v9"/><path d="M6.4 6.8a8 8 0 1 0 11.2 0"/></svg></button></div></div></header>
 
 <form class="login" id="login" hidden>
   <h2>Entrar al panel</h2>
@@ -245,7 +245,7 @@ function pintar(){
     <a class="st${viejos.length ? " warn" : ""}" href="../pedidos/"><span>Pedidos por confirmar</span><b class="num">${pend.length}</b><small>${viejos.length ? viejos.length + (viejos.length === 1 ? " lleva" : " llevan") + " 3 días o más esperando" : pend.length ? usd(pend.reduce((a, p) => a + p.total, 0)) + " por cobrar" : "Todo al día"}</small><em>Abrir pedidos ›</em></a>
     <a class="st" href="../cuadro/"><span>Pedidos cobrados</span><b class="num">${PED.filter(p => p.estado === "Cobrado").length}</b><small>De ${PED.length} recibidos${prueba ? " · " + prueba + " de prueba" : ""}</small><em>Abrir el cuadro ›</em></a>
     <div class="st"><span>Productos publicados</span><b class="num">${PROD.length}</b><small>${ag ? ag + (ag === 1 ? " agotado" : " agotados") : "Ninguno agotado"}</small></div>
-    <a class="st" href="../" target="_blank" rel="noopener"><span>Catálogo</span><b>En línea</b><small>Lo que ven tus clientes ahora</small><em>Ver catálogo ›</em></a>`;
+    <a class="st" href="../"><span>Catálogo</span><b>En línea</b><small>Lo que ven tus clientes ahora</small><em>Ver catálogo ›</em></a>`;
   const q = $("q").value.trim().toLowerCase();
   const l = PROD.filter(p => !q || (p.n + " " + p.tipo + " " + p.cat + " " + p.ref + " " + p.sku).toLowerCase().includes(q));
   $("cnt").textContent = l.length + (l.length === 1 ? " producto" : " productos");
@@ -256,7 +256,7 @@ function pintar(){
     : `<li class="note" style="padding:18px 0;text-align:center">Nada coincide con esa búsqueda.</li>`;
 }
 function hecho(titulo, texto, href, cta){
-  $("done").innerHTML = `<i aria-hidden="true">✓</i><div><b>${esc(titulo)}</b><span>${esc(texto)}</span></div>${href ? `<a href="${esc(href)}" target="_blank" rel="noopener">${esc(cta)}</a>` : ""}<button type="button" aria-label="Cerrar aviso" id="doneX">×</button>`;
+  $("done").innerHTML = `<i aria-hidden="true">✓</i><div><b>${esc(titulo)}</b><span>${esc(texto)}</span></div>${href ? `<a href="${esc(href)}">${esc(cta)}</a>` : ""}<button type="button" aria-label="Cerrar aviso" id="doneX">×</button>`;
   $("done").hidden = false; $("done").scrollIntoView({ block: "nearest", behavior: "smooth" });
 }
 const ocupado = (form, si) => form.querySelectorAll("button[type=submit]").forEach(b => b.disabled = si);

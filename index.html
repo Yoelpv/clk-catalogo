@@ -63,7 +63,8 @@ button,input{font:inherit;color:inherit}
 .top nav a{font-weight:600;font-size:14px;text-decoration:none;border-radius:999px;padding:7px 12px;color:var(--soft)}
 .top nav a:hover{color:var(--orange)}
 .top nav a.ig{border:1px solid var(--line)}
-@media (max-width:700px){.top nav a:not(.ig){display:none}.top nav{margin-left:0}}
+.top nav a.pan{background:var(--orange);color:#fff;white-space:nowrap}.top nav a.pan:hover{color:#fff;filter:brightness(1.1)}.top nav a.pan[hidden]{display:none}
+@media (max-width:700px){.top nav a:not(.ig):not(.pan){display:none}.top nav{margin-left:0}.top nav.staff a.ig{display:none}.top nav.staff{order:1;margin-left:auto}.top nav.staff+*,.top .open{order:2}.top nav a.pan{padding:7px 11px;font-size:13px}}
 .open{font-size:12.5px;font-weight:700;border-radius:999px;padding:5px 11px;border:1px solid var(--line);display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
 .open::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--mute)}
 .open.on{border-color:#1f6e4f;color:#b9f3da}.open.on::before{background:var(--ok);box-shadow:0 0 0 0 rgba(61,220,151,.7);animation:ping 1.8s infinite}
@@ -83,6 +84,7 @@ button,input{font:inherit;color:inherit}
     <nav>
       <a href="#catalogo">Catálogo</a><a href="#pedido" data-cart>Carrito</a><a href="#visita">Dónde estamos</a>
       <a class="ig" href="https://www.instagram.com/protonvzla" target="_blank" rel="noopener">@protonvzla</a>
+      <a class="pan" id="toPanel" href="panel/" hidden>‹ Volver al panel</a>
     </nav>
   </div>
 </header>
@@ -1297,6 +1299,8 @@ document.addEventListener("click", e => {
 
 renderAll(); tickPromo(); setInterval(tickPromo, 1000);
 fillAdmin(); hashProduct(); arrancarHoja();
+/* Quien tiene sesión de la empresa en este dispositivo ve el botón para volver al panel. El cliente nunca lo ve. */
+try { if(CONFIG.api && localStorage.getItem("clk-clave")){ $("toPanel").hidden = false; $("toPanel").parentElement.classList.add("staff"); } } catch(e){}
 
 /* ========= Fondo: corriente que viaja por cables de luz ========= */
 (function(){
