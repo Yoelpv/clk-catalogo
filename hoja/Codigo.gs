@@ -12,7 +12,7 @@
  * Instalación (una sola vez): ver hoja/INSTALAR.md del repositorio.
  */
 
-const VERSION = 3;
+const VERSION = 4;
 const HOJA_ID = "11AzGCFZKFkl5CNPr83j-xrElY11hkCnatMK8320U2W8";   // hoja "CLK · Proton Vzla · Pedidos y catálogo"
 const libro_ = () => SpreadsheetApp.getActiveSpreadsheet() || SpreadsheetApp.openById(HOJA_ID);
 const T = {
@@ -148,7 +148,8 @@ function doPost(e) {
     asegurar_();
     if (b.a === "pedido") return json_(guardarPedido_(b.pedido || {}));
     exigirClave_(b.clave);
-    if (b.a === "login") return json_({ ok: true, usuario: QUIEN });
+    if (b.a === "login") return json_({ ok: true, usuario: QUIEN, rol: ROL });
+    if (SOLO_ADMIN[b.a]) exigirAdmin_();
     if (b.a === "producto") { const r = guardarProducto_(b.producto || {}); if (r.ok) log_((b.producto || {}).sku || "", "Cambió un producto", "", resumen_(b.producto)); return json_(r); }
     if (b.a === "nuevo") { const r = nuevoProducto_(b.producto || {}); if (r.ok) log_((b.producto || {}).sku || (b.producto || {}).codigo || "", "Agregó un producto", "", resumen_(b.producto)); return json_(r); }
     if (b.a === "promo") { const r = nuevaPromo_(b.promo || {}); if (r.ok) log_("Promo", "Publicó una promoción", "", resumen_(b.promo)); return json_(r); }
@@ -183,7 +184,11 @@ function config_() {
 }
 
 /** Quién está haciendo el cambio en esta llamada. Lo fija exigirClave_. */
-let QUIEN = "";
+let QUIEN = "", ROL = "";
+const ADMIN = "Administrador", VEND = "Vendedor";
+/** Acciones reservadas al Administrador. El Vendedor solo gestiona pedidos. */
+const SOLO_ADMIN = { producto: 1, nuevo: 1, promo: 1, seguidores: 1, limpiarPrueba: 1 };
+function exigirAdmin_() { if (ROL !== ADMIN) throw new Error("Tu usuario no tiene permiso para esto. Pídeselo a un administrador."); }
 
 /** Cada persona entra con su propia clave (pestaña Usuarios). Devuelve su nombre. */
 function exigirClave_(c) {
@@ -195,11 +200,13 @@ function exigirClave_(c) {
     if (!u) throw new Error("Clave incorrecta");
     if (/^no$/i.test(String(u[2] || "").trim())) throw new Error("Este acceso está desactivado");
     QUIEN = String(u[0]).trim();
+    const conRol = String(libro_().getSheetByName(T.usuarios).getRange(1, 5).getValue()) === "Rol";   // hojas anteriores a los roles: todos administran
+    ROL = !conRol || /^admin/i.test(String(u[4] || "").trim()) ? ADMIN : VEND;
     return QUIEN;
   }
   const k = String(config_().clave || "").trim();   // hojas anteriores a la pestaña Usuarios
   if (!k || c !== k) throw new Error("Clave incorrecta");
-  QUIEN = "Administración";
+  QUIEN = "Administración"; ROL = ADMIN;
   return QUIEN;
 }
 
@@ -251,7 +258,7 @@ function cuadro_() {
   pedidos.forEach(p => { p.historial = hist[p.id] || []; });
   const seguidores = filas_(T.seguidores).filter(r => r[0]).map(r => ({ fecha: fecha_(r[0]), ig: num_(r[1]), tt: num_(r[2]), fb: num_(r[3]) }));
   return {
-    ok: true, usuario: QUIEN, pedidos, seguidores,
+    ok: true, usuario: QUIEN, rol: ROL, pedidos, seguidores: ROL === ADMIN ? seguidores : [],
     config: {
       dia_cero: c.dia_cero instanceof Date ? Utilities.formatDate(c.dia_cero, "America/Caracas", "yyyy-MM-dd") : String(c.dia_cero || ""),
       clientes_dia_cero: num_(c.clientes_dia_cero), ventas_mes_dia_cero: num_(c.ventas_mes_dia_cero), comision_pct: num_(c.comision_pct) || 0
@@ -345,6 +352,7 @@ function editarPedido_(id, cambios) {
     const fila = i + 2; let n = 0;
     Object.keys(cambios).forEach(k => {
       const col = EDITABLES[k]; if (!col) return;
+      if (k === "vendedor" && ROL !== ADMIN) return;   // a quién se le anota la venta solo lo cambia un administrador
       let val = String(cambios[k] == null ? "" : cambios[k]).trim().slice(0, 160);
       if (k === "cobrado") { if (sh.getRange(fila, 16).getValue() !== "Cobrado") return; val = num_(val.replace(",", ".")); if (val === null || val < 0) return; }
       if (k === "vendedor") val = val.toUpperCase().replace(/[^A-Z0-9-]/g, "").slice(0, 20);
@@ -379,14 +387,23 @@ function asegurarControl_() {
   const cab = (sh, cols) => { sh.getRange(1, 1, 1, cols.length).setValues([cols]).setFontWeight("bold").setBackground("#111418").setFontColor("#ffffff"); sh.setFrozenRows(1); };
   if (!ss.getSheetByName(T.usuarios)) {
     const u = ss.insertSheet(T.usuarios);
-    cab(u, ["Nombre", "Clave", "Activo", "Notas"]);
+    cab(u, ["Nombre", "Clave", "Activo", "Notas", "Rol"]);
     u.getRange("B2:B").setNumberFormat("@");
     const vieja = String(config_().clave || "").trim() || generarClave();
-    u.getRange(2, 1, 2, 4).setValues([
-      ["Yoel", vieja, "Sí", "Una fila por persona. Cada quien entra con su clave y sus cambios quedan a su nombre."],
-      ["Adriana", generarClave(), "Sí", "Para quitar el acceso a alguien, escribe No en Activo. Para darlo, agrega una fila con nombre y clave."]
+    u.getRange(2, 1, 2, 5).setValues([
+      ["Yoel", vieja, "Sí", "Una fila por persona. Cada quien entra con su clave y sus cambios quedan a su nombre.", ADMIN],
+      ["Adriana", generarClave(), "Sí", "Para quitar el acceso a alguien, escribe No en Activo. Para darlo, agrega una fila con nombre y clave.", ADMIN]
     ]);
     u.setColumnWidth(4, 620);
+  }
+  // Roles: quien ya estaba queda como Administrador; una fila nueva sin rol entra como Vendedor
+  const us = ss.getSheetByName(T.usuarios);
+  if (String(us.getRange(1, 5).getValue()) !== "Rol") {
+    us.getRange(1, 5).setValue("Rol").setFontWeight("bold").setBackground("#111418").setFontColor("#ffffff");
+    const n = us.getLastRow() - 1;
+    if (n > 0) us.getRange(2, 5, n, 1).setValues(us.getRange(2, 1, n, 1).getValues().map(r => [r[0] ? ADMIN : ""]));
+    us.getRange(2, 5, 200, 1).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList([ADMIN, VEND], true).build());
+    us.getRange(us.getLastRow() + 2, 4).setValue("Rol Administrador: todo. Rol Vendedor: solo ve y gestiona pedidos; no cambia precios, promos ni ve el cuadro. Sin rol = Vendedor.");
   }
   if (!ss.getSheetByName(T.historial)) {
     const h = ss.insertSheet(T.historial);

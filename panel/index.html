@@ -194,6 +194,7 @@ dialog.ed::backdrop{background:rgba(8,9,11,.55)}
   <p class="foot">Todo lo que cambies aquí queda anotado con tu nombre en la pestaña Historial de la hoja de Google.</p>
 </main>
 
+<section class="login" id="noperm" hidden><h2>Esta página es solo para administradores</h2><p>Tu usuario gestiona pedidos. Si necesitas entrar aquí, pídeselo a un administrador.</p><p style="margin-top:14px"><a class="cta" style="text-decoration:none;display:inline-block" href="../pedidos/">Ir a pedidos</a></p></section>
 <dialog class="ed" id="ed" aria-labelledby="edT"><form id="fEd" novalidate>
   <header><img id="edI" alt=""><div><h2 id="edT"></h2><p id="edS"></p></div><button type="button" class="x" id="edX" aria-label="Cerrar">×</button></header>
   <div class="body"><div class="f">
@@ -231,6 +232,7 @@ function cargar(){
     fetch(API + "?a=catalogo&t=" + Date.now()).then(r => r.json())
   ]).then(([c, k]) => {
     if(!c.ok) return salir(c.error || "No se pudo entrar");
+    if(c.rol && c.rol !== "Administrador"){ $("login").hidden = true; $("app").hidden = true; $("noperm").hidden = false; $("out").hidden = false; if(c.usuario){ $("yo").hidden = false; $("yo").innerHTML = "<i aria-hidden=\"true\">" + esc(c.usuario.charAt(0).toUpperCase()) + "</i><b>" + esc(c.usuario) + "</b>"; } document.querySelectorAll(".top .r a").forEach(a => { if(!/pedidos/.test(a.getAttribute("href"))) a.hidden = true; }); return; }
     PED = c.pedidos || []; PROD = (k.ok && k.productos) || [];
     $("login").hidden = true; $("app").hidden = false; $("out").hidden = false;
     if(c.usuario){ $("yo").hidden = false; $("yo").innerHTML = "<i aria-hidden=\"true\">" + esc(c.usuario.charAt(0).toUpperCase()) + "</i><b>" + esc(c.usuario) + "</b>"; $("yo").title = "Sesión de " + c.usuario; }
@@ -323,7 +325,7 @@ $("limpiar").addEventListener("click", e => { const b = e.currentTarget;
   api("limpiarPrueba").then(r => { b.disabled = false; $("mMsg").textContent = r.ok ? "Borrados " + r.borrados + " pedidos de prueba." : (r.error || "No se pudo"); if(r.ok) cargar(); }); });
 
 $("login").addEventListener("submit", e => { e.preventDefault(); try { localStorage.setItem(CLAVE_KEY, $("key").value.trim()); } catch(x){} $("lmsg").textContent = "Comprobando…"; $("key").value = ""; cargar(); });
-$("out").addEventListener("click", () => { salir(""); });
+$("out").addEventListener("click", () => { $("noperm").hidden = true; document.querySelectorAll(".top .r a").forEach(a => a.hidden = false); salir(""); });
 cargar();
 </script>
 </body>

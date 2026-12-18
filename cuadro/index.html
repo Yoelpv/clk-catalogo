@@ -156,6 +156,7 @@ td.r,th.r{text-align:right}
   <p class="foot" id="foot"></p>
 </main>
 
+<section class="login" id="noperm" hidden><h2>Esta página es solo para administradores</h2><p>Tu usuario gestiona pedidos. Si necesitas entrar aquí, pídeselo a un administrador.</p><p style="margin-top:14px"><a class="cta" style="text-decoration:none;display:inline-block" href="../pedidos/">Ir a pedidos</a></p></section>
 <dialog class="det" id="det" aria-labelledby="detT"><div class="in">
   <header><div><button type="button" class="bk" id="detBack" hidden>‹ Volver</button><h2 id="detT"></h2><p class="sub" id="detS"></p></div><button type="button" class="x" id="detX" aria-label="Cerrar">×</button></header>
   <div class="body" id="detB"></div>
@@ -200,6 +201,7 @@ function cargar(){
   if(!clave()){ $("login").hidden = false; $("app").hidden = true; return; }
   fetch(API + "?a=cuadro&clave=" + encodeURIComponent(clave()) + "&t=" + Date.now()).then(r => r.json()).then(d => {
     if(!d.ok){ try { localStorage.removeItem(CLAVE_KEY); } catch(e){} $("login").hidden = false; $("app").hidden = true; $("lmsg").textContent = d.error || "No se pudo entrar"; return; }
+    if(d.rol && d.rol !== "Administrador"){ $("login").hidden = true; $("noperm").hidden = false; $("out").hidden = false; if(d.usuario){ $("yo").hidden = false; $("yo").innerHTML = "<i aria-hidden=\"true\">" + esc(d.usuario.charAt(0).toUpperCase()) + "</i><b>" + esc(d.usuario) + "</b>"; } document.querySelectorAll(".top .r a").forEach(a => { if(!/pedidos/.test(a.getAttribute("href"))) a.hidden = true; }); return; }
     DATA = d; $("demo").hidden = !d.pedidos.length || !d.pedidos.every(p => p.prueba);
     $("out").hidden = false; if(d.usuario){ $("yo").hidden = false; $("yo").innerHTML = "<i aria-hidden=\"true\">" + esc(d.usuario.charAt(0).toUpperCase()) + "</i><b>" + esc(d.usuario) + "</b>"; $("yo").title = "Sesión de " + d.usuario; } mostrar();
   }).catch(() => { $("login").hidden = false; $("lmsg").textContent = "Sin conexión. Prueba otra vez."; });
