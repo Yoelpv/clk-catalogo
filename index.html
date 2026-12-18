@@ -1068,7 +1068,8 @@ function hashProduct(){
       applyFinal(); }
     if(pf && pf.length > 2 && !PINNED){ const fp = P.find(x => x.sku === pf.slice(2)); if(fp){ PINNED = fp.sku; const i = SHOW.findIndex(x => x.sku === fp.sku); if(i >= 0) SHOW.splice(i, 1); SHOW.unshift(fp); clearInterval(showTimer); showIdx = 0; paintShow(); } }
     return; }
-  const ps = parts.find(x => x.startsWith("p-")); if(ps) openSheet(ps.slice(2));
+  const ps = parts.find(x => x.startsWith("p-")); if(ps){ try { openSheet(decodeURIComponent(ps.slice(2))); } catch(e){} }
+  if(CONFIG.api){ if(h === "panel"){ location.replace("panel/"); return; } $("panel").hidden = true; return; }   // con la hoja conectada el panel vive en su propia página
   if(h === "panel"){ state.panel = true; save(); }
   $("panel").hidden = !state.panel;
   if(h === "panel") $("panel").scrollIntoView({ block:"start" });
@@ -1246,11 +1247,8 @@ function cargarPedidos(){
 function arrancarHoja(){
   if(!LIVE) return;
   const alPanel = () => { if((location.hash || "").includes("panel")) $("panel").scrollIntoView({ block:"start" }); };
-  cargarHoja().then(() => { alPanel(); setTimeout(alPanel, 600); }); setInterval(() => { if(!document.hidden) cargarHoja(); }, 120000);
-  $("admTag").textContent = "Panel de la empresa";
-  $("admSub").textContent = "Lo que cambies aquí se guarda en la hoja de Google y lo ven todos los clientes al abrir o recargar el catálogo. También puedes cambiarlo directo en la hoja.";
-  $("admPromo").textContent = "Publicar promo"; $("admReset").textContent = "Borrar pedidos de prueba";
-  pintarLogin();
+  cargarHoja().then(() => { const ps = (location.hash || "").slice(1).split("+").find(x => x.startsWith("p-"));   // producto recién cargado desde el panel: abrirlo cuando llegue la hoja
+    if(ps && !$("sheet").open){ try { openSheet(decodeURIComponent(ps.slice(2))); } catch(e){} } }); setInterval(() => { if(!document.hidden) cargarHoja(); }, 120000);
 }
 const n2 = v => v === "" || v == null ? null : Number(v);
 document.addEventListener("submit", e => {

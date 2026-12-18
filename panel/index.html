@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Panel · CLK</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#08090b; --orange:#e8540a; --ok:#0f9d63; --bad:#c2410c;
+  --bg:#faf8f5; --card:#fff; --line:#e3ded6; --text:#14171b; --soft:#3f4852; --mute:#5b6570;
+  --display:"Archivo","Arial Narrow",system-ui,sans-serif; --body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:only light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--body);font-size:15px;line-height:1.45;-webkit-text-size-adjust:100%}
+.num{font-variant-numeric:tabular-nums}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+.top{background:var(--ink);color:#f5f2ed}
+.top .wrap{display:flex;align-items:center;gap:12px;min-height:64px;flex-wrap:wrap}
+.brand{font-family:var(--display);font-stretch:125%;font-weight:900;font-size:22px;color:#ff6a1a;letter-spacing:.5px}
+.top h1{font-family:var(--display);font-stretch:110%;font-weight:700;font-size:16px;margin:0;color:#cdd3d9}
+.top .r{margin-left:auto;display:flex;gap:8px;align-items:center}
+.top a,.top button{font:inherit;font-size:13.5px;color:#cdd3d9;background:none;border:1px solid #252b33;border-radius:999px;padding:7px 12px;cursor:pointer;text-decoration:none}
+.top a{white-space:nowrap}
+.top a:hover{border-color:#4a525c;color:#fff}
+.yo{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;color:#f5f2ed;font-weight:600;white-space:nowrap;margin-left:6px;padding-left:14px;border-left:1px solid #252b33}
+.yo i{font-style:normal;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#252b33;color:#fff;font-family:var(--display);font-weight:800;font-size:13px}
+.top button#out{display:grid;place-items:center;width:36px;height:36px;padding:0;border-radius:50%;background:var(--orange);border-color:var(--orange);color:#fff;transition:filter .15s,box-shadow .15s}
+.top button#out:hover{filter:brightness(1.1);box-shadow:0 0 0 4px rgba(232,84,10,.25)}
+.top button#out:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.top button#out svg{width:17px;height:17px;display:block}
+@media (max-width:560px){.top .r a.cat{display:none}.top .wrap{padding-bottom:10px}.top h1{font-size:13.5px}.yo b{max-width:90px;overflow:hidden;text-overflow:ellipsis}}
+
+.login{max-width:380px;margin:60px auto;background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px}
+.login h2{font-family:var(--display);font-weight:800;font-size:18px;margin:0 0 4px}
+.login p{color:var(--mute);font-size:13.5px;margin:0}
+.login label{display:grid;gap:6px;font-size:14px;color:var(--soft);margin:12px 0}
+.login input{font:inherit;padding:11px 12px;border:1px solid var(--line);border-radius:10px}
+.msg{color:var(--bad);font-size:14px;min-height:20px;margin-top:8px}
+
+.cta{font:inherit;font-weight:700;font-size:14.5px;background:var(--orange);color:#fff;border:1px solid var(--orange);border-radius:999px;padding:10px 18px;cursor:pointer;text-decoration:none;display:inline-block;min-height:42px}
+.cta.ghost{background:#fff;color:var(--text);border-color:var(--line)}
+.cta:disabled{opacity:.6;cursor:default}
+.cta:focus-visible,.row:focus-visible,.tabs button:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+
+.hero{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0 6px}
+.st{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-width:0;text-decoration:none;color:inherit;display:block}
+a.st:hover{border-color:#f0b48f}
+.st span{font-size:13px;color:var(--mute);font-weight:600}
+.st b{display:block;font-family:var(--display);font-stretch:110%;font-weight:800;font-size:26px;line-height:1.15;margin:2px 0}
+.st small{color:var(--soft);font-size:13px}
+.st em{font-style:normal;font-weight:700;font-size:13px;color:var(--orange);display:block;margin-top:6px}
+.st.warn{border-color:#f0a58c;background:#fff4ee}
+
+.tabs{display:inline-flex;max-width:100%;overflow-x:auto;border:1px solid var(--line);border-radius:999px;background:#fff;padding:3px;margin:16px 0 12px}
+.tabs button{white-space:nowrap;font:inherit;font-size:14px;font-weight:600;border:0;background:none;border-radius:999px;padding:9px 14px;color:var(--soft);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--ink);color:#fff}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}
+.card h2{font-family:var(--display);font-stretch:110%;font-weight:800;font-size:19px;margin:0 0 2px}
+.card .sub{color:var(--mute);font-size:13.5px;margin:0 0 14px;max-width:72ch}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.tools input{flex:1 1 220px;font:inherit;padding:10px 14px;border:1px solid var(--line);border-radius:999px;background:#fff;min-width:0}
+.tools .cnt{color:var(--mute);font-size:13.5px}
+
+.list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.row{width:100%;font:inherit;color:inherit;text-align:left;display:grid;grid-template-columns:52px minmax(0,1fr) auto auto;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 12px 8px 8px;cursor:pointer;transition:border-color .15s}
+.row:hover{border-color:#f0b48f}
+.row img,.row .ph{width:52px;height:52px;border-radius:9px;object-fit:cover;background:#eef1f4;display:block}
+.row .nm b{font-family:var(--display);font-stretch:110%;font-weight:800;font-size:15.5px;display:block;overflow-wrap:anywhere}
+.row .nm small{color:var(--mute);font-size:13px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .pr{text-align:right;font-size:13px;color:var(--mute);white-space:nowrap}
+.row .pr b{display:block;font-family:var(--display);font-weight:800;font-size:16px;color:var(--text)}
+.row .go{color:var(--orange);font-weight:700;font-size:13px;white-space:nowrap}
+.pill{display:inline-block;font-family:var(--body);font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 8px;white-space:nowrap;vertical-align:middle;margin-left:6px}
+.pill.out{background:#f1eeea;color:#5b6570}.pill.new{background:#e3f6ee;color:#0b6b44}.pill.low{background:#fff1e4;color:#9a3d06}
+@media (max-width:640px){.row{grid-template-columns:44px minmax(0,1fr) auto}.row img,.row .ph{width:44px;height:44px}.row .go{display:none}.hero{grid-template-columns:1fr 1fr}}
+
+.f{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 14px}
+.f .s2{grid-column:span 2}.f .s4{grid-column:1/-1}
+label{display:grid;gap:5px;font-size:13px;color:var(--soft);font-weight:600}
+label small{font-weight:400;color:var(--mute)}
+input[type=text],input[type=number],input[type=date],select{font:inherit;font-size:15px;font-weight:400;color:var(--text);padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;width:100%;min-width:0}
+.chk{display:flex;gap:18px;flex-wrap:wrap}
+.chk label{display:flex;align-items:center;gap:8px;font-size:14.5px;font-weight:500;color:var(--text)}
+.chk input{accent-color:var(--orange);width:18px;height:18px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.note{font-size:13.5px;color:var(--soft);min-height:20px}
+@media (max-width:760px){.f{grid-template-columns:1fr 1fr}}
+@media (max-width:420px){.f{grid-template-columns:1fr}.f .s2{grid-column:auto}}
+
+.done{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:#e9f8f1;border:1px solid #a6dcc3;border-radius:14px;padding:12px 16px;margin-bottom:14px;color:#0b5a3a}
+.done i{font-style:normal;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ok);color:#fff;font-weight:800;flex:none}
+.done div{flex:1 1 240px;min-width:0}.done b{display:block;font-family:var(--display);font-size:15.5px}
+.done span{font-size:13.5px}
+.done a{font-weight:700;color:#fff;background:var(--ok);border-radius:999px;padding:9px 16px;text-decoration:none;white-space:nowrap}
+.done button{font:inherit;font-size:20px;line-height:1;background:none;border:0;color:#0b5a3a;cursor:pointer;padding:2px 6px}
+
+dialog.ed{border:0;padding:0;border-radius:18px;width:min(620px,calc(100% - 20px));max-height:min(92vh,820px);background:#fff;color:var(--text);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog.ed::backdrop{background:rgba(8,9,11,.55)}
+.ed form{display:flex;flex-direction:column;max-height:min(92vh,820px)}
+.ed header{display:flex;gap:12px;align-items:center;padding:16px 18px 12px;border-bottom:1px solid var(--line)}
+.ed header img{width:56px;height:56px;border-radius:10px;object-fit:cover;background:#eef1f4}
+.ed header div{flex:1;min-width:0}
+.ed h2{font-family:var(--display);font-stretch:110%;font-weight:800;font-size:20px;margin:0}
+.ed header p{margin:2px 0 0;color:var(--mute);font-size:13.5px}
+.ed .x{font-size:26px;line-height:1;border:0;background:none;cursor:pointer;color:var(--mute);padding:0 4px}
+.ed .body{overflow:auto;padding:16px 18px}
+.ed .f{grid-template-columns:1fr 1fr}
+.ed footer{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 18px 16px;border-top:1px solid var(--line)}
+.ed footer .note{flex:1 1 100%}.ed footer .note:empty{display:none}.ed footer{justify-content:flex-end}
+.foot{color:var(--mute);font-size:13px;padding:10px 0 50px}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><span class="brand">CLK</span><h1>Panel · Proton Vzla</h1>
+  <div class="r"><a class="cat" href="../" target="_blank" rel="noopener">Ver catálogo</a><a href="../pedidos/">Pedidos</a><a href="../cuadro/">Cuadro</a><span class="yo" id="yo" hidden></span><button type="button" id="out" hidden aria-label="Cerrar sesión" title="Cerrar sesión"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 3v9"/><path d="M6.4 6.8a8 8 0 1 0 11.2 0"/></svg></button></div></div></header>
+
+<form class="login" id="login" hidden>
+  <h2>Entrar al panel</h2>
+  <p>Cada persona entra con su propia clave.</p>
+  <label for="key">Clave<input id="key" type="password" autocomplete="current-password" maxlength="40" required></label>
+  <button class="cta" type="submit">Entrar</button>
+  <div class="msg" id="lmsg" role="status"></div>
+</form>
+
+<main class="wrap" id="app" hidden>
+  <section class="hero" id="hero" aria-label="Resumen"></section>
+
+  <div class="done" id="done" hidden role="status"></div>
+
+  <div class="tabs" id="tabs" role="tablist">
+    <button type="button" role="tab" data-t="prod" aria-selected="true">Productos</button>
+    <button type="button" role="tab" data-t="nuevo" aria-selected="false">Producto nuevo</button>
+    <button type="button" role="tab" data-t="promo" aria-selected="false">Promoción</button>
+    <button type="button" role="tab" data-t="redes" aria-selected="false">Seguidores</button>
+    <button type="button" role="tab" data-t="mant" aria-selected="false">Mantenimiento</button>
+  </div>
+
+  <section class="card" data-p="prod">
+    <h2>Productos del catálogo</h2>
+    <p class="sub">Pulsa un producto para cambiar su precio, su existencia o marcarlo como agotado. El cambio lo ven todos los clientes al abrir o recargar el catálogo.</p>
+    <div class="tools"><input id="q" type="search" placeholder="Buscar por código o nombre" aria-label="Buscar producto"><span class="cnt" id="cnt"></span></div>
+    <ul class="list" id="list"></ul>
+  </section>
+
+  <section class="card" data-p="nuevo" hidden>
+    <h2>Producto nuevo</h2>
+    <p class="sub">Al guardarlo sale de primero en el catálogo con la etiqueta "Recién llegado". La foto se pone después en la hoja de Google, columna Foto.</p>
+    <form id="fNuevo" class="f" novalidate>
+      <label>Código<input name="code" type="text" maxlength="14" placeholder="AO-809" required></label>
+      <label class="s2">Qué es<input name="tipo" type="text" maxlength="30" placeholder="Corneta recargable 8 pulgadas" required></label>
+      <label>Categoría<select name="cat"><option>Cables</option><option>Cargadores</option><option>Audio</option><option>Otros</option></select></label>
+      <label>Precio Mayor (USD)<input name="m" type="number" step="0.05" min="0" inputmode="decimal" required></label>
+      <label>Gran Mayor (USD) <small>vacío = igual al Mayor</small><input name="g" type="number" step="0.05" min="0" inputmode="decimal"></label>
+      <label>Existencia <small>vacío = no se muestra</small><input name="stock" type="number" min="0" step="1" inputmode="numeric"></label>
+      <label class="s4">Descripción corta<input name="f" type="text" maxlength="70" placeholder="Bluetooth · luces LED · control remoto"></label>
+      <div class="acts s4"><button class="cta" type="submit">Montar en el catálogo</button><span class="note" id="nMsg" role="status"></span></div>
+    </form>
+  </section>
+
+  <section class="card" data-p="promo" hidden>
+    <h2>Promoción con fecha de cierre</h2>
+    <p class="sub">Sale arriba del catálogo con su cuenta regresiva y se quita sola al terminar el día que pongas. Publicar una nueva reemplaza a la anterior.</p>
+    <form id="fPromo" class="f" novalidate>
+      <label class="s2">Título<input name="titulo" type="text" maxlength="40" placeholder="Semana del cargador" required></label>
+      <label>Termina el día<input name="hasta" type="date" required></label>
+      <label class="s4">Texto de la oferta<input name="texto" type="text" maxlength="120" placeholder="Escribe aquí la oferta tal como la quieres ver publicada"></label>
+      <div class="acts s4"><button class="cta" type="submit">Publicar promoción</button><span class="note" id="pMsg" role="status"></span></div>
+    </form>
+  </section>
+
+  <section class="card" data-p="redes" hidden>
+    <h2>Seguidores de esta semana</h2>
+    <p class="sub">Anótalos una vez por semana, mirando cada perfil. Así el cuadro muestra cuánto han crecido las redes desde el día cero.</p>
+    <form id="fRedes" class="f" novalidate>
+      <label>Instagram<input name="ig" type="number" min="0" step="1" inputmode="numeric"></label>
+      <label>TikTok<input name="tt" type="number" min="0" step="1" inputmode="numeric"></label>
+      <label>Facebook<input name="fb" type="number" min="0" step="1" inputmode="numeric"></label>
+      <div class="acts s4"><button class="cta" type="submit">Guardar seguidores</button><span class="note" id="fMsg" role="status"></span></div>
+    </form>
+  </section>
+
+  <section class="card" data-p="mant" hidden>
+    <h2>Mantenimiento</h2>
+    <p class="sub">Los pedidos de prueba son los que tienen la palabra PRUEBA al inicio de sus notas. Bórralos antes de empezar a usar el catálogo con clientes reales. Los pedidos reales no se tocan.</p>
+    <div class="acts"><button class="cta ghost" type="button" id="limpiar">Borrar pedidos de prueba</button><span class="note" id="mMsg" role="status"></span></div>
+  </section>
+
+  <p class="foot">Todo lo que cambies aquí queda anotado con tu nombre en la pestaña Historial de la hoja de Google.</p>
+</main>
+
+<dialog class="ed" id="ed" aria-labelledby="edT"><form id="fEd" novalidate>
+  <header><img id="edI" alt=""><div><h2 id="edT"></h2><p id="edS"></p></div><button type="button" class="x" id="edX" aria-label="Cerrar">×</button></header>
+  <div class="body"><div class="f">
+    <label>Precio Mayor (USD)<input name="m" type="number" step="0.05" min="0" inputmode="decimal" required></label>
+    <label>Gran Mayor (USD)<input name="g" type="number" step="0.05" min="0" inputmode="decimal" required></label>
+    <label>Detal (USD) <small>vacío = Mayor + 30%</small><input name="d" type="number" step="0.05" min="0" inputmode="decimal"></label>
+    <label>Existencia <small>vacío = no se muestra</small><input name="stock" type="number" min="0" step="1" inputmode="numeric"></label>
+    <div class="chk s4"><label><input name="out" type="checkbox"> Agotado</label><label><input name="nuevo" type="checkbox"> Recién llegado</label></div>
+  </div></div>
+  <footer><span class="note" id="eMsg" role="status"></span><button type="button" class="cta ghost" id="edC">Cancelar</button><button type="submit" class="cta">Guardar cambios</button></footer>
+</form></dialog>
+
+<script src="../api.js?v=2"></script>
+<script>
+const API = (window.CLK_API || "").trim(), CLAVE_KEY = "clk-clave";
+const $ = id => document.getElementById(id);
+const usd = v => "$" + (Math.round(v * 100) / 100).toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const esc = t => String(t == null ? "" : t).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+const clave = () => { try { return localStorage.getItem(CLAVE_KEY) || ""; } catch(e){ return ""; } };
+const foto = p => p.foto ? (/^https?:/.test(p.foto) ? p.foto : "../" + p.foto) : "../img/" + p.sku + ".jpg";
+const enlace = sku => "../#p-" + encodeURIComponent(sku);
+let PROD = [], PED = [], ED = null;
+
+function api(a, datos){
+  return fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(Object.assign({ a, clave: clave() }, datos || {})) })
+    .then(r => r.json()).catch(() => ({ ok: false, error: "Sin conexión. Prueba otra vez." }));
+}
+function salir(msg){ try { localStorage.removeItem(CLAVE_KEY); } catch(e){} $("login").hidden = false; $("app").hidden = true; $("out").hidden = true; $("yo").hidden = true; $("lmsg").textContent = msg || ""; }
+
+function cargar(){
+  if(!API){ $("login").hidden = false; $("lmsg").textContent = "Falta conectar la hoja de Google."; return; }
+  if(!clave()){ $("login").hidden = false; $("app").hidden = true; return; }
+  return Promise.all([
+    fetch(API + "?a=cuadro&clave=" + encodeURIComponent(clave()) + "&t=" + Date.now()).then(r => r.json()),
+    fetch(API + "?a=catalogo&t=" + Date.now()).then(r => r.json())
+  ]).then(([c, k]) => {
+    if(!c.ok) return salir(c.error || "No se pudo entrar");
+    PED = c.pedidos || []; PROD = (k.ok && k.productos) || [];
+    $("login").hidden = true; $("app").hidden = false; $("out").hidden = false;
+    if(c.usuario){ $("yo").hidden = false; $("yo").innerHTML = "<i aria-hidden=\"true\">" + esc(c.usuario.charAt(0).toUpperCase()) + "</i><b>" + esc(c.usuario) + "</b>"; $("yo").title = "Sesión de " + c.usuario; }
+    pintar();
+  }).catch(() => { if(!PROD.length){ $("login").hidden = false; $("lmsg").textContent = "Sin conexión. Prueba otra vez."; } });
+}
+const agotado = p => p.out || (p.stock != null && p.stock <= 0);
+function pintar(){
+  const pend = PED.filter(p => p.estado === "Pendiente"), dias = p => Math.floor((Date.now() - new Date(p.fecha).getTime()) / 864e5), viejos = pend.filter(p => dias(p) >= 3);
+  const ag = PROD.filter(agotado).length, prueba = PED.filter(p => p.prueba).length;
+  $("hero").innerHTML = `
+    <a class="st${viejos.length ? " warn" : ""}" href="../pedidos/"><span>Pedidos por confirmar</span><b class="num">${pend.length}</b><small>${viejos.length ? viejos.length + (viejos.length === 1 ? " lleva" : " llevan") + " 3 días o más esperando" : pend.length ? usd(pend.reduce((a, p) => a + p.total, 0)) + " por cobrar" : "Todo al día"}</small><em>Abrir pedidos ›</em></a>
+    <a class="st" href="../cuadro/"><span>Pedidos cobrados</span><b class="num">${PED.filter(p => p.estado === "Cobrado").length}</b><small>De ${PED.length} recibidos${prueba ? " · " + prueba + " de prueba" : ""}</small><em>Abrir el cuadro ›</em></a>
+    <div class="st"><span>Productos publicados</span><b class="num">${PROD.length}</b><small>${ag ? ag + (ag === 1 ? " agotado" : " agotados") : "Ninguno agotado"}</small></div>
+    <a class="st" href="../" target="_blank" rel="noopener"><span>Catálogo</span><b>En línea</b><small>Lo que ven tus clientes ahora</small><em>Ver catálogo ›</em></a>`;
+  const q = $("q").value.trim().toLowerCase();
+  const l = PROD.filter(p => !q || (p.n + " " + p.tipo + " " + p.cat + " " + p.ref + " " + p.sku).toLowerCase().includes(q));
+  $("cnt").textContent = l.length + (l.length === 1 ? " producto" : " productos");
+  $("list").innerHTML = l.length ? l.map(p => `<li><button type="button" class="row" data-sku="${esc(p.sku)}" aria-label="Editar ${esc(p.n)}">
+      <img src="${esc(foto(p))}" alt="" loading="lazy" onerror="this.outerHTML='<span class=&quot;ph&quot;></span>'">
+      <span class="nm"><b>${esc(p.n)}${agotado(p) ? '<span class="pill out">Agotado</span>' : p.stock != null && p.stock <= 24 ? '<span class="pill low">Quedan ' + p.stock + '</span>' : ""}${p.nuevo ? '<span class="pill new">Recién llegado</span>' : ""}</b><small>${esc(p.tipo)} · ${esc(p.cat)}${p.stock != null ? " · " + p.stock + " en almacén" : ""}</small></span>
+      <span class="pr"><b class="num">${usd(p.m)}</b>Gran Mayor ${usd(p.g != null ? p.g : p.m)}</span><span class="go">Editar ›</span></button></li>`).join("")
+    : `<li class="note" style="padding:18px 0;text-align:center">Nada coincide con esa búsqueda.</li>`;
+}
+function hecho(titulo, texto, href, cta){
+  $("done").innerHTML = `<i aria-hidden="true">✓</i><div><b>${esc(titulo)}</b><span>${esc(texto)}</span></div>${href ? `<a href="${esc(href)}" target="_blank" rel="noopener">${esc(cta)}</a>` : ""}<button type="button" aria-label="Cerrar aviso" id="doneX">×</button>`;
+  $("done").hidden = false; $("done").scrollIntoView({ block: "nearest", behavior: "smooth" });
+}
+const ocupado = (form, si) => form.querySelectorAll("button[type=submit]").forEach(b => b.disabled = si);
+const num = v => { const n = parseFloat(String(v).replace(",", ".")); return isNaN(n) ? null : n; };
+
+/* ---- pestañas ---- */
+$("tabs").addEventListener("click", e => { const b = e.target.closest("button[data-t]"); if(!b) return;
+  document.querySelectorAll("#tabs button").forEach(x => x.setAttribute("aria-selected", x === b));
+  document.querySelectorAll("[data-p]").forEach(s => s.hidden = s.dataset.p !== b.dataset.t); });
+$("q").addEventListener("input", pintar);
+$("done").addEventListener("click", e => { if(e.target.id === "doneX") $("done").hidden = true; });
+
+/* ---- editar producto ---- */
+$("list").addEventListener("click", e => { const b = e.target.closest("[data-sku]"); if(!b) return;
+  const p = PROD.find(x => x.sku === b.dataset.sku); if(!p) return; ED = p; const f = $("fEd");
+  $("edT").textContent = p.n; $("edS").textContent = p.tipo + " · " + p.cat; $("edI").src = foto(p); $("edI").hidden = false; $("edI").onerror = () => $("edI").hidden = true;
+  f.m.value = p.m != null ? p.m.toFixed(2) : ""; f.g.value = (p.g != null ? p.g : p.m).toFixed(2); f.d.value = p.d != null ? p.d.toFixed(2) : ""; f.stock.value = p.stock != null ? p.stock : "";
+  f.out.checked = !!p.out; f.nuevo.checked = !!p.nuevo; $("eMsg").textContent = ""; ocupado(f, false); $("ed").showModal(); });
+$("ed").addEventListener("click", e => { if(e.target.id === "edX" || e.target.id === "edC" || e.target === $("ed")) $("ed").close(); });
+$("fEd").addEventListener("submit", e => { e.preventDefault(); const f = e.target, p = ED; if(!p) return;
+  const m = num(f.m.value), g = num(f.g.value), d = num(f.d.value), sv = f.stock.value.trim();
+  if(!(m > 0) || !(g > 0)){ $("eMsg").textContent = "Revisa los precios: deben ser números mayores que cero."; return; }
+  const nuevo = { sku: p.sku, m, g, d: d > 0 ? d : null, stock: sv === "" ? null : Math.max(0, parseInt(sv, 10) || 0), out: f.out.checked, nuevo: f.nuevo.checked };
+  $("eMsg").textContent = "Guardando…"; ocupado(f, true);
+  api("producto", { producto: nuevo }).then(r => { ocupado(f, false);
+    if(!r.ok){ $("eMsg").textContent = "No se guardó. " + (r.error || ""); return; }
+    Object.assign(p, nuevo); $("ed").close(); pintar();
+    hecho(p.n + " quedó actualizado", "Precio Mayor " + usd(m) + (nuevo.out ? " · marcado como agotado" : nuevo.stock != null ? " · " + nuevo.stock + " en almacén" : "") + ". Ya lo ven todos los clientes.", enlace(p.sku), "Verlo en el catálogo ›"); }); });
+
+/* ---- producto nuevo ---- */
+$("fNuevo").addEventListener("submit", e => { e.preventDefault(); const f = e.target;
+  const code = f.code.value.trim(), tipo = f.tipo.value.trim(), m = num(f.m.value), g = num(f.g.value), sv = f.stock.value.trim();
+  if(!code || !tipo || !(m > 0)){ $("nMsg").textContent = "Faltan el código, qué es o el precio mayor."; return; }
+  const p = { sku: "x-" + code.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""), n: code.toUpperCase(), cat: f.cat.value, tipo, m, g: g > 0 ? g : m, f: f.f.value.trim() || "Descripción pendiente", stock: sv === "" ? null : Math.max(0, parseInt(sv, 10) || 0) };
+  $("nMsg").textContent = "Guardando…"; ocupado(f, true);
+  api("nuevo", { producto: p }).then(r => { ocupado(f, false);
+    if(!r.ok){ $("nMsg").textContent = "No se guardó. " + (r.error || ""); return; }
+    $("nMsg").textContent = ""; f.reset(); PROD.unshift(Object.assign({ ref: "", d: null, out: false, nuevo: true, foto: "" }, p)); pintar();
+    hecho("Producto cargado con éxito: " + p.n, p.tipo + " a " + usd(p.m) + ". Ya sale de primero en el catálogo con la etiqueta Recién llegado.", enlace(p.sku), "Verlo en el catálogo ›"); }); });
+
+/* ---- promoción ---- */
+$("fPromo").addEventListener("submit", e => { e.preventDefault(); const f = e.target;
+  const titulo = f.titulo.value.trim(), hasta = f.hasta.value;
+  if(!titulo || !hasta){ $("pMsg").textContent = "Pon un título y el día en que termina."; return; }
+  $("pMsg").textContent = "Publicando…"; ocupado(f, true);
+  api("promo", { promo: { titulo, texto: f.texto.value.trim(), hasta } }).then(r => { ocupado(f, false);
+    if(!r.ok){ $("pMsg").textContent = "No se publicó. " + (r.error || ""); return; }
+    $("pMsg").textContent = ""; f.reset();
+    hecho("Promoción publicada: " + titulo, "Sale arriba del catálogo con su cuenta regresiva hasta el " + hasta.split("-").reverse().join("/") + ".", "../", "Verla en el catálogo ›"); }); });
+
+/* ---- seguidores ---- */
+$("fRedes").addEventListener("submit", e => { e.preventDefault(); const f = e.target, v = k => f[k].value.trim() === "" ? null : Number(f[k].value);
+  const s = { ig: v("ig"), tt: v("tt"), fb: v("fb") };
+  if(s.ig == null && s.tt == null && s.fb == null){ $("fMsg").textContent = "Escribe al menos una red."; return; }
+  $("fMsg").textContent = "Guardando…"; ocupado(f, true);
+  api("seguidores", { seguidores: s }).then(r => { ocupado(f, false);
+    if(!r.ok){ $("fMsg").textContent = "No se guardó. " + (r.error || ""); return; }
+    $("fMsg").textContent = ""; f.reset(); hecho("Seguidores guardados", "Ya cuentan en el cuadro de resultados.", "../cuadro/", "Abrir el cuadro ›"); }); });
+
+/* ---- mantenimiento ---- */
+$("limpiar").addEventListener("click", e => { const b = e.currentTarget;
+  if(!b.dataset.sure){ b.dataset.sure = "1"; b.textContent = "Pulsa otra vez para borrarlos"; setTimeout(() => { delete b.dataset.sure; b.textContent = "Borrar pedidos de prueba"; }, 4000); return; }
+  delete b.dataset.sure; b.textContent = "Borrar pedidos de prueba"; b.disabled = true; $("mMsg").textContent = "Borrando…";
+  api("limpiarPrueba").then(r => { b.disabled = false; $("mMsg").textContent = r.ok ? "Borrados " + r.borrados + " pedidos de prueba." : (r.error || "No se pudo"); if(r.ok) cargar(); }); });
+
+$("login").addEventListener("submit", e => { e.preventDefault(); try { localStorage.setItem(CLAVE_KEY, $("key").value.trim()); } catch(x){} $("lmsg").textContent = "Comprobando…"; $("key").value = ""; cargar(); });
+$("out").addEventListener("click", () => { salir(""); });
+cargar();
+</script>
+</body>
+</html>
