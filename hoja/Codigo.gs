@@ -12,7 +12,7 @@
  * Instalación (una sola vez): ver hoja/INSTALAR.md del repositorio.
  */
 
-const VERSION = 5;
+const VERSION = 6;
 const HOJA_ID = "11AzGCFZKFkl5CNPr83j-xrElY11hkCnatMK8320U2W8";   // hoja "CLK · Proton Vzla · Pedidos y catálogo"
 const libro_ = () => SpreadsheetApp.getActiveSpreadsheet() || SpreadsheetApp.openById(HOJA_ID);
 const T = {
@@ -155,6 +155,7 @@ function doPost(e) {
     if (b.a === "promo") { const r = nuevaPromo_(b.promo || {}); if (r.ok) log_("Promo", "Publicó una promoción", "", resumen_(b.promo)); return json_(r); }
     if (b.a === "estado") return json_(cambiarEstado_(b.id, b.estado, b.cobrado));
     if (b.a === "editar") return json_(editarPedido_(b.id, b.cambios || {}));
+    if (b.a === "contacto") return json_(anotarContacto_(b.id, b.cliente));
     if (b.a === "seguidores") return json_(guardarSeguidores_(b.seguidores || {}));
     if (b.a === "limpiarPrueba") { const r = limpiarPrueba_(); log_("", "Borró los pedidos de prueba", "", r.borrados + " pedidos"); return json_(r); }
     return json_({ ok: false, error: "Acción desconocida" });
@@ -310,6 +311,17 @@ function moverInventario_(shPed, fila, id, signo) {
   });
   if (out.length) log_(id, signo < 0 ? "Salió del almacén" : "Volvió al almacén", out.map(o => o.n + " " + o.de).join(" · "), out.map(o => o.n + " " + o.a).join(" · "));
   return out;
+}
+
+/** Deja anotado en el historial que alguien escribió a un cliente para que vuelva a comprar. */
+function anotarContacto_(id, cliente) {
+  const sh = libro_().getSheetByName(T.pedidos);
+  const v = sh.getRange(2, 2, Math.max(1, sh.getLastRow() - 1), 1).getValues();
+  for (let i = 0; i < v.length; i++) if (String(v[i][0]) === String(id)) {
+    log_(id, "Contactó al cliente por WhatsApp", "", String(cliente || "").slice(0, 80));
+    return { ok: true };
+  }
+  return { ok: false, error: "Pedido no encontrado" };
 }
 
 function filaPorSku_(sh, sku) {
