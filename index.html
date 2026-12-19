@@ -109,7 +109,7 @@ button,input{font:inherit;color:inherit}
 @property --a{syntax:"<angle>";inherits:false;initial-value:0deg}
 @keyframes spin{to{--a:360deg}}
 .show .card{position:relative;background:linear-gradient(160deg,#1a2028,#0f1216);border:1px solid #333b45;border-radius:22px;overflow:hidden;display:grid;grid-template-columns:minmax(0,46%) 1fr;min-height:440px}
-.show .ph{position:relative;background:linear-gradient(180deg,#35617f,#2c4a5f);overflow:hidden}
+.show .ph{position:relative;background:#08090b;overflow:hidden}
 .show .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;transition:opacity .45s,transform .9s}
 .show.swap .ph img{opacity:0;transform:scale(1.06)}
 .show .ph::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.28) 50%,transparent 60%);transform:translateX(-120%);animation:sweep 4.2s ease-in-out infinite}
@@ -205,7 +205,7 @@ button,input{font:inherit;color:inherit}
 .kit .big{font-family:var(--display);font-weight:900;font-size:40px;color:var(--orange);text-shadow:0 0 22px var(--glow);line-height:1}
 .kit ul{list-style:none;margin:4px 0 8px;padding:0;color:var(--soft);font-size:13.5px;display:grid;gap:3px}
 .kit .thumbs{display:flex;margin:2px 0 4px}
-.kit .thumbs img{width:44px;height:44px;border-radius:10px;object-fit:cover;border:2px solid #0f1216;margin-right:-10px;background:var(--steel)}
+.kit .thumbs img{width:44px;height:44px;border-radius:10px;object-fit:cover;border:2px solid #0f1216;margin-right:-10px;background:#08090b}
 .kit .cta{margin-top:auto;position:relative}
 .kit .meta{color:var(--mute);font-size:13px}
 @media (max-width:860px){.kgrid{grid-template-columns:1fr}}
@@ -236,7 +236,7 @@ button,input{font:inherit;color:inherit}
 @keyframes rise{from{opacity:.35;transform:translateY(12px)}}
 .card2:hover{transform:translateY(-4px);border-color:#5a3a25;box-shadow:0 18px 40px -22px var(--glow)}
 .card2.in{border-color:var(--orange);box-shadow:0 0 0 1px var(--orange),0 14px 40px -20px var(--glow)}
-.card2 .ph{background:linear-gradient(180deg,#35617f,#2c4a5f);aspect-ratio:4/5;position:relative;overflow:hidden}
+.card2 .ph{background:#08090b;aspect-ratio:4/5;position:relative;overflow:hidden}
 .card2 .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:transform .6s}
 .card2:hover .ph img{transform:scale(1.06)}
 .card2 .ph::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 42%,rgba(255,255,255,.30) 50%,transparent 58%);transform:translateX(-130%);transition:transform .7s}
@@ -470,7 +470,7 @@ dialog.sheet::backdrop{background:rgba(4,5,7,.78);backdrop-filter:blur(6px)}
 dialog.sheet[open]{animation:pop .28s cubic-bezier(.2,.9,.3,1.2)}
 @keyframes pop{from{opacity:.4;transform:scale(.96) translateY(10px)}}
 .sh{display:grid;grid-template-columns:44% 56%}
-.sh .ph{background:linear-gradient(180deg,#35617f,#2c4a5f);position:relative;min-height:440px}
+.sh .ph{background:#08090b;position:relative;min-height:440px}
 .sh .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .sh .tx{padding:22px;display:flex;flex-direction:column;gap:10px;min-width:0}
 .sh h2{font-size:30px;font-weight:900;overflow-wrap:anywhere}
@@ -502,7 +502,7 @@ dialog.cart[open]{animation:slide .3s cubic-bezier(.2,.8,.2,1)}
 .cart .body{padding:14px 20px;flex:1}
 .cart .lines{gap:0}
 .cart .lines li{grid-template-columns:58px 1fr auto;gap:12px;align-items:start;padding:12px 0;border-bottom:1px solid var(--line)}
-.cart .th{width:58px;height:72px;border-radius:10px;object-fit:contain;background:linear-gradient(180deg,#35617f,#2c4a5f);display:block}
+.cart .th{width:58px;height:72px;border-radius:10px;object-fit:contain;background:#08090b;display:block}
 .cart .ln b{font-family:var(--display);font-stretch:118%;font-size:16px;display:block;overflow-wrap:anywhere}
 .cart .ln small{color:var(--mute);font-size:12.5px;display:block;margin:2px 0 8px}
 .cart .qty{margin:0}.cart .qty button{width:32px;height:32px;font-size:16px}.cart .qty span{min-width:34px;text-align:center;font-weight:700}
