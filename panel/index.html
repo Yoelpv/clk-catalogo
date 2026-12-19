@@ -326,7 +326,7 @@ function pintarVen(){
     return `<li><div class="vr"><div class="vn"><b>${esc(cap1(v))}</b><small>${cobT.length} ${cobT.length === 1 ? "pedido cobrado" : "pedidos cobrados"} · ${usd(ven)} vendido${pend ? " · " + pend + " por confirmar" : ""}${cobT.length && cob.length === 0 ? " · solo pruebas" : ""}</small></div>
       <label>Comisión<input type="text" inputmode="decimal" data-v="${esc(v)}" value="${pn(pctVig(v))}" aria-label="Porcentaje de comisión de ${esc(cap1(v))}">%</label>
       <div class="vg"><span>Lleva ganado</span><b class="num">${usd(ga)}</b></div></div>
-      ${cobT.length ? `<details><summary>Ver cuánto lleva en cada pedido</summary>${cobT.slice().reverse().map(p => `<a href="../pedidos/#${encodeURIComponent(p.id)}"><span>${esc(p.id)} · ${esc(p.tienda || "Sin nombre")}<small>${usd(monto(p))} cobrado · ${pn(pctDe(p))}%</small></span><em class="num">${usd(gana(p))}</em></a>`).join("")}</details>` : ""}</li>`;
+      ${cobT.length ? `<details><summary>Ver cuánto lleva en cada pedido</summary>${cobT.slice().reverse().map(p => `<a href="../pedidos/#${encodeURIComponent(p.id)}"><span>${esc(p.id)} · ${esc(p.tienda || "Sin nombre")}<small>Se cobraron ${usd(monto(p))} · gana el ${pn(pctDe(p))}%</small></span><em class="num">${usd(gana(p))}</em></a>`).join("")}</details>` : ""}</li>`;
   }).join("") : `<li><div class="vr"><div class="vn"><b>Todavía no hay vendedores</b><small>Cuando entre el primer pedido con un enlace de vendedor, aparecerá aquí para poner su porcentaje.</small></div></div></li>`;
 }
 $("venSave").addEventListener("click", () => {
