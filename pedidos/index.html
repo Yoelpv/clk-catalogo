@@ -156,6 +156,7 @@ const LIMITE = 3;   // días sin confirmar a partir de los cuales un pedido se r
 const espera = p => { const f = new Date(p.fecha); return isNaN(f) ? 0 : Math.max(0, Math.floor((Date.now() - f.getTime()) / 864e5)); };
 const viejo = p => p.estado === "Pendiente" && espera(p) >= LIMITE;
 let ROL = "Administrador";
+let VEN = [];
 let PED = [], TAB = "Pendiente", last = null, toastTimer, PRIMERA = false;
 const clave = () => { try { return localStorage.getItem(CLAVE_KEY) || ""; } catch(e){ return ""; } };
 
@@ -168,6 +169,7 @@ function cargar(silencio){
     // lo que el usuario acaba de marcar manda sobre lo que devuelva el servidor mientras se guarda
     const pend = new Map(PED.filter(p => p._guardando).map(p => [p.id, p]));
     if(FI && EDIT) return;                                   // no recargar mientras se corrige una ficha
+    VEN = d.vendedores || [];
     PED = d.pedidos.map(p => pend.has(p.id) ? Object.assign(p, { estado: pend.get(p.id).estado, _guardando: true }) : p);
     if(FI){ const nh = (FI.historial || []).length; FI = PED.find(x => x.id === FI.id) || null; if(FI && (FI.historial || []).length !== nh){ const m = $("fiM") && $("fiM").textContent; ficha(FI.id); if(m) $("fiM").textContent = m; } }
     $("login").hidden = true; $("app").hidden = false; $("out").hidden = false;
@@ -223,6 +225,13 @@ let FI = null, EDIT = false;
 const CAMPOS = [["tienda","Tienda o nombre"],["rif","RIF o cédula"],["telefono","Teléfono o WhatsApp"],["correo","Correo"],["ciudad","Ciudad"],["entrega","Cómo lo recibe"],["direccion","Dirección o agencia","w"]];
 const ENTREGAS = ["Retiro en tienda","Envío por encomienda","Delivery en Caracas"], CIERRES = ["Web","Mostrador","Llamada","Visita al cliente"];
 const fh = t => { const f = new Date(t); return isNaN(f) ? "" : f.toLocaleDateString("es-VE", { day:"2-digit", month:"2-digit", year:"numeric", timeZone:"America/Caracas" }) + ", " + f.toLocaleTimeString("es-VE", { hour:"2-digit", minute:"2-digit", timeZone:"America/Caracas" }); };
+function comision(p){
+  if(ROL !== "Administrador" || !p.vendedor) return "";
+  const vig = (VEN.find(r => r.v === p.vendedor.toUpperCase()) || {}).pct || 0, pct = p.comPct != null ? p.comPct : vig, mt = p.cobrado != null ? p.cobrado : p.total;
+  if(p.estado === "Cobrado") return dd2("Comisión del vendedor", pct > 0 ? usd(Math.round(mt * pct) / 100) + " (" + String(pct).replace(".", ",") + "% de " + usd(mt) + ")" : "Sin porcentaje configurado en el panel");
+  return vig > 0 && p.estado === "Pendiente" ? dd2("Comisión del vendedor", "Se calcula al cobrar (" + String(vig).replace(".", ",") + "%)") : "";
+}
+const dd2 = (t, v) => `<dl><dt>${t}</dt><dd>${esc(v)}</dd></dl>`;
 function ficha(id, editar){
   const p = PED.find(x => x.id === id); if(!p) return;
   FI = p; EDIT = !!editar;
@@ -241,7 +250,7 @@ function ficha(id, editar){
     <div class="g">${EDIT
       ? (ROL === "Administrador" ? `<label>Vendedor (vacío = venta directa)<input name="vendedor" value="${esc(p.vendedor || "")}" maxlength="20" placeholder="JOSE"></label>` : dd("Vendedor (solo lo cambia un administrador)", p.vendedor ? cap1(p.vendedor) : "Venta directa")) + `
          <label>Dónde se cerró<select name="cerrado"><option value="">Sin dato</option>${CIERRES.map(o => `<option${o === p.cerrado ? " selected" : ""}>${o}</option>`).join("")}</select></label>`
-      : dd("Vendedor", p.vendedor ? cap1(p.vendedor) : "Venta directa, sin vendedor") + dd("De dónde vino", origen) + dd("Dónde se cerró", p.cerrado || (p.vendedor ? "" : "Por la web")) + dd("Lista de precios", p.lista)}</div>
+      : dd("Vendedor", p.vendedor ? cap1(p.vendedor) : "Venta directa, sin vendedor") + comision(p) + dd("De dónde vino", origen) + dd("Dónde se cerró", p.cerrado || (p.vendedor ? "" : "Por la web")) + dd("Lista de precios", p.lista)}</div>
     <h3>Productos</h3>
     <table><thead><tr><th>Producto</th><th class="r">Cant.</th><th class="r">Precio</th><th class="r">Subtotal</th></tr></thead>
       <tbody>${items.length ? items.map(i => `<tr><td>${esc(i.n)}</td><td class="r num">${i.q}</td><td class="r num">${usd(i.precio)}</td><td class="r num">${usd(i.q * i.precio)}</td></tr>`).join("") : `<tr><td colspan="4">${esc(p.productos)}</td></tr>`}</tbody>

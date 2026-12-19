@@ -12,13 +12,13 @@
  * Instalación (una sola vez): ver hoja/INSTALAR.md del repositorio.
  */
 
-const VERSION = 6;
+const VERSION = 7;
 const HOJA_ID = "11AzGCFZKFkl5CNPr83j-xrElY11hkCnatMK8320U2W8";   // hoja "CLK · Proton Vzla · Pedidos y catálogo"
 const libro_ = () => SpreadsheetApp.getActiveSpreadsheet() || SpreadsheetApp.openById(HOJA_ID);
 const T = {
   productos: "Productos", promos: "Promos", pedidos: "Pedidos",
   clientes: "Clientes", seguidores: "Seguidores", config: "Config",
-  usuarios: "Usuarios", historial: "Historial"
+  usuarios: "Usuarios", historial: "Historial", vendedores: "Vendedores"
 };
 const COLS = {
   productos: ["SKU","Código","Categoría","Tipo","Ref","Mayor","Gran Mayor","Detal","Existencia","Agotado","Nuevo","Descripción","Foto","Visible"],
@@ -156,6 +156,7 @@ function doPost(e) {
     if (b.a === "estado") return json_(cambiarEstado_(b.id, b.estado, b.cobrado));
     if (b.a === "editar") return json_(editarPedido_(b.id, b.cambios || {}));
     if (b.a === "contacto") return json_(anotarContacto_(b.id, b.cliente));
+    if (b.a === "vendedores") return json_(guardarVendedores_(b.lista || []));
     if (b.a === "seguidores") return json_(guardarSeguidores_(b.seguidores || {}));
     if (b.a === "limpiarPrueba") { const r = limpiarPrueba_(); log_("", "Borró los pedidos de prueba", "", r.borrados + " pedidos"); return json_(r); }
     return json_({ ok: false, error: "Acción desconocida" });
@@ -188,7 +189,7 @@ function config_() {
 let QUIEN = "", ROL = "";
 const ADMIN = "Administrador", VEND = "Vendedor";
 /** Acciones reservadas al Administrador. El Vendedor solo gestiona pedidos. */
-const SOLO_ADMIN = { producto: 1, nuevo: 1, promo: 1, seguidores: 1, limpiarPrueba: 1 };
+const SOLO_ADMIN = { producto: 1, nuevo: 1, promo: 1, seguidores: 1, limpiarPrueba: 1, vendedores: 1 };
 function exigirAdmin_() { if (ROL !== ADMIN) throw new Error("Tu usuario no tiene permiso para esto. Pídeselo a un administrador."); }
 
 /** Cada persona entra con su propia clave (pestaña Usuarios). Devuelve su nombre. */
@@ -249,7 +250,7 @@ function cuadro_() {
     fecha: fecha_(r[0]), id: String(r[1]), vendedor: String(r[2] || ""), red: String(r[3] || ""), cerrado: String(r[4] || ""),
     lista: String(r[5] || ""), tienda: String(r[6] || ""), rif: String(r[7] || ""), ciudad: String(r[8] || ""),
     entrega: String(r[9] || ""), direccion: String(r[10] || ""), correo: String(r[11] || ""), telefono: String(r[19] || ""),
-    notas: String(r[17] || ""), editado: r[20] ? fecha_(r[20]) : "",
+    notas: String(r[17] || ""), editado: r[20] ? fecha_(r[20]) : "", comPct: ROL === ADMIN ? num_(r[21]) : null,
     productos: String(r[12] || ""), unidades: num_(r[13]) || 0, total: num_(r[14]) || 0,
     estado: String(r[15] || "Pendiente"), cobrado: num_(r[16]), prueba: String(r[17] || "").indexOf("PRUEBA") === 0,
     detalle: (() => { try { return JSON.parse(r[18] || "[]"); } catch (x) { return []; } })()
@@ -259,7 +260,7 @@ function cuadro_() {
   pedidos.forEach(p => { p.historial = hist[p.id] || []; });
   const seguidores = filas_(T.seguidores).filter(r => r[0]).map(r => ({ fecha: fecha_(r[0]), ig: num_(r[1]), tt: num_(r[2]), fb: num_(r[3]) }));
   return {
-    ok: true, usuario: QUIEN, rol: ROL, pedidos, seguidores: ROL === ADMIN ? seguidores : [],
+    ok: true, usuario: QUIEN, rol: ROL, pedidos, seguidores: ROL === ADMIN ? seguidores : [], vendedores: ROL === ADMIN ? vendedores_() : [],
     config: {
       dia_cero: c.dia_cero instanceof Date ? Utilities.formatDate(c.dia_cero, "America/Caracas", "yyyy-MM-dd") : String(c.dia_cero || ""),
       clientes_dia_cero: num_(c.clientes_dia_cero), ventas_mes_dia_cero: num_(c.ventas_mes_dia_cero), comision_pct: num_(c.comision_pct) || 0
@@ -368,6 +369,9 @@ function cambiarEstado_(id, estado, cobrado) {
     const monto = estado === "Cobrado" ? (num_(cobrado) !== null ? num_(cobrado) : total) : "";
     const antes = String(sh.getRange(i + 2, 16).getValue() || "Pendiente");
     sh.getRange(i + 2, 16, 1, 2).setValues([[estado, monto]]);
+    // Comisión del vendedor: se congela con el porcentaje vigente al cobrar, así un cambio posterior no altera lo ya ganado
+    if (antes !== "Cobrado" && estado === "Cobrado") { const vend = String(sh.getRange(i + 2, 3).getValue() || "").trim(); sh.getRange(i + 2, 22).setValue(vend ? pctDe_(vend) : ""); }
+    else if (antes === "Cobrado" && estado !== "Cobrado") sh.getRange(i + 2, 22).setValue("");
     if (antes !== estado) log_(id, "Cambió el estado", antes, estado + (estado === "Cobrado" ? " · $" + Number(monto).toFixed(2).replace(".", ",") : ""));
     // Inventario: al cobrar salen las unidades del almacén; si se deshace el cobro, vuelven
     let inventario = [];
@@ -399,6 +403,7 @@ function editarPedido_(id, cambios) {
       const antes = sh.getRange(fila, col).getValue();
       if (String(antes == null ? "" : antes) === String(val)) return;
       sh.getRange(fila, col).setValue(val); n++;
+      if (k === "vendedor" && sh.getRange(fila, 16).getValue() === "Cobrado") sh.getRange(fila, 22).setValue(val ? pctDe_(val) : "");
       log_(id, "Corrigió " + (ETIQUETAS[k] || k), antes, val);
     });
     if (n) sh.getRange(fila, 21).setValue(new Date());
@@ -410,6 +415,7 @@ function editarPedido_(id, cambios) {
 /** Pone las columnas nuevas en hojas creadas con una versión anterior. */
 function asegurar_() {
   asegurarControl_();
+  asegurarComision_();
   const sh = libro_().getSheetByName(T.pedidos);
   if (!sh || sh.getRange(1, 20).getValue() === "Teléfono") return;
   if (sh.getMaxColumns() < 21) sh.insertColumnsAfter(sh.getMaxColumns(), 21 - sh.getMaxColumns());
@@ -417,6 +423,57 @@ function asegurar_() {
   sh.getRange(2, 20, sh.getMaxRows() - 1, 1).setNumberFormat("@");
   sh.getRange(2, 21, sh.getMaxRows() - 1, 1).setNumberFormat("yyyy-mm-dd hh:mm");
   sh.getRange(2, 1, sh.getMaxRows() - 1, 1).setNumberFormat("yyyy-mm-dd hh:mm");
+}
+
+/** Pestaña Vendedores (porcentaje de cada uno) y columna Comisión % en Pedidos. */
+function asegurarComision_() {
+  const ss = libro_();
+  if (!ss.getSheetByName(T.vendedores)) {
+    const v = ss.insertSheet(T.vendedores);
+    v.getRange(1, 1, 1, 3).setValues([["Vendedor", "Comisión %", "Notas"]]).setFontWeight("bold").setBackground("#111418").setFontColor("#ffffff");
+    v.setFrozenRows(1); v.getRange("A2:A").setNumberFormat("@"); v.getRange("B2:B").setNumberFormat("0.##");
+    v.getRange(1, 5).setValue("El porcentaje se cambia desde el panel (pestaña Vendedores). Es lo que la empresa le paga a cada vendedor sobre lo cobrado.");
+  }
+  const sh = ss.getSheetByName(T.pedidos);
+  if (sh && sh.getRange(1, 22).getValue() !== "Comisión %") {
+    if (sh.getMaxColumns() < 22) sh.insertColumnsAfter(sh.getMaxColumns(), 22 - sh.getMaxColumns());
+    sh.getRange(1, 22).setValue("Comisión %").setFontWeight("bold").setBackground("#111418").setFontColor("#ffffff");
+    sh.getRange(2, 22, Math.max(1, sh.getMaxRows() - 1), 1).setNumberFormat("0.##");
+  }
+}
+
+/** Lista de vendedores con su porcentaje. */
+function vendedores_() {
+  return filas_(T.vendedores).filter(r => String(r[0] || "").trim()).map(r => ({ v: String(r[0]).trim().toUpperCase(), pct: num_(r[1]) || 0 }));
+}
+function pctDe_(vend) {
+  const c = String(vend || "").trim().toUpperCase(), x = vendedores_().filter(r => r.v === c)[0];
+  return x ? x.pct : 0;
+}
+
+/** Guarda los porcentajes. Antes de cambiar uno, congela el porcentaje anterior en los cobros que aún no lo tenían. */
+function guardarVendedores_(lista) {
+  const ss = libro_(), sh = ss.getSheetByName(T.vendedores), ped = ss.getSheetByName(T.pedidos);
+  const antes = {}; vendedores_().forEach(r => { antes[r.v] = r.pct; });
+  const nuevo = [], vistos = {};
+  (lista || []).slice(0, 100).forEach(x => {
+    const v = String(x.v || "").toUpperCase().replace(/[^A-Z0-9-]/g, "").slice(0, 20), p = num_(String(x.pct == null ? "" : x.pct).replace(",", "."));
+    if (!v || vistos[v] || p === null || p < 0 || p > 100) return;
+    vistos[v] = 1; nuevo.push([v, Math.round(p * 100) / 100, ""]);
+  });
+  const notas = {}; filas_(T.vendedores).forEach(r => { notas[String(r[0]).trim().toUpperCase()] = r[2]; });
+  if (ped && ped.getLastRow() > 1) {
+    const d = ped.getRange(2, 1, ped.getLastRow() - 1, 22).getValues();
+    nuevo.forEach(n => {
+      if (antes[n[0]] === undefined || !(antes[n[0]] > 0) || antes[n[0]] === n[1]) return;
+      d.forEach((r, i) => { if (String(r[2]).toUpperCase() === n[0] && r[15] === "Cobrado" && (r[21] === "" || r[21] == null)) ped.getRange(i + 2, 22).setValue(antes[n[0]]); });
+    });
+  }
+  nuevo.forEach(n => { n[2] = notas[n[0]] || ""; });
+  if (sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, 3).clearContent();
+  if (nuevo.length) { sh.getRange(2, 1, nuevo.length, 3).setValues(nuevo); sh.getRange(2, 1, nuevo.length, 1).setNumberFormat("@"); }
+  nuevo.forEach(n => { if ((antes[n[0]] || 0) !== n[1]) log_(n[0], "Cambió la comisión del vendedor", (antes[n[0]] || 0) + "%", n[1] + "%"); });
+  return { ok: true, vendedores: vendedores_() };
 }
 
 /** Crea las pestañas Usuarios e Historial si faltan. El primer usuario hereda la clave que ya existía. */

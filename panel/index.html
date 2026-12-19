@@ -123,6 +123,18 @@ dialog.ed::backdrop{background:rgba(8,9,11,.55)}
 .ed .f{grid-template-columns:1fr 1fr}
 .ed footer{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 18px 16px;border-top:1px solid var(--line)}
 .ed footer .note{flex:1 1 100%}.ed footer .note:empty{display:none}.ed footer{justify-content:flex-end}
+.vl{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:10px}
+.vl>li{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:8px}
+.vr{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.vr .vn{flex:1 1 200px;min-width:0}.vr .vn b{font-family:var(--display);font-weight:800;font-size:17px}
+.vr .vn small{display:block;color:var(--soft);font-size:13.5px}
+.vr label{display:flex;gap:6px;align-items:center;font-size:13.5px;color:var(--soft);font-weight:600}
+.vr input{font:inherit;font-size:16px;width:84px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;text-align:right}
+.vr .vg{text-align:right;min-width:96px}.vr .vg span{display:block;font-size:12px;color:var(--mute);font-weight:600}.vr .vg b{font-family:var(--display);font-weight:900;font-size:18px;color:var(--orange)}
+.vl details summary{cursor:pointer;font-size:13.5px;font-weight:700;color:var(--soft)}
+.vl details a{display:flex;justify-content:space-between;gap:10px;color:inherit;text-decoration:none;font-size:14px;padding:7px 8px;margin-top:6px;border-radius:8px;background:#faf8f5}
+.vl details a:hover{background:#fff1e4}.vl details a small{display:block;color:var(--mute);font-size:12.5px}.vl details a span{min-width:0;overflow-wrap:anywhere}.vl details a em{font-style:normal;font-weight:700;white-space:nowrap;text-align:right}
+@media (max-width:560px){.vr .vg{text-align:left;flex:1 1 100%}}
 .foot{color:var(--mute);font-size:13px;padding:10px 0 50px}
 </style>
 </head>
@@ -147,6 +159,7 @@ dialog.ed::backdrop{background:rgba(8,9,11,.55)}
 
   <div class="tabs" id="tabs" role="tablist">
     <button type="button" role="tab" data-t="prod" aria-selected="true">Productos</button>
+    <button type="button" role="tab" data-t="ven" aria-selected="false">Vendedores</button>
     <button type="button" role="tab" data-t="nuevo" aria-selected="false">Producto nuevo</button>
     <button type="button" role="tab" data-t="promo" aria-selected="false">Promoción</button>
     <button type="button" role="tab" data-t="redes" aria-selected="false">Seguidores</button>
@@ -184,6 +197,13 @@ dialog.ed::backdrop{background:rgba(8,9,11,.55)}
       <label class="s4">Texto de la oferta<input name="texto" type="text" maxlength="120" placeholder="Escribe aquí la oferta tal como la quieres ver publicada"></label>
       <div class="acts s4"><button class="cta" type="submit">Publicar promoción</button><span class="note" id="pMsg" role="status"></span></div>
     </form>
+  </section>
+
+  <section class="card" data-p="ven" hidden>
+    <h2>Vendedores y comisiones</h2>
+    <p class="sub">Escribe el porcentaje que gana cada vendedor sobre lo que se cobra de sus ventas. Se calcula solo en cada pedido cobrado y queda congelado con el porcentaje de ese día: si lo cambias después, no se altera lo que ya ganaron. Un vendedor aparece aquí cuando tiene su primer pedido.</p>
+    <ul class="vl" id="venList"></ul>
+    <div class="acts"><button class="cta" type="button" id="venSave">Guardar porcentajes</button><span class="note" id="venMsg" role="status"></span></div>
   </section>
 
   <section class="card" data-p="redes" hidden>
@@ -228,7 +248,7 @@ const esc = t => String(t == null ? "" : t).replace(/[&<>"]/g, c => ({ "&":"&amp
 const clave = () => { try { return localStorage.getItem(CLAVE_KEY) || ""; } catch(e){ return ""; } };
 const foto = p => p.foto ? (/^https?:/.test(p.foto) ? p.foto : "../" + p.foto) : "../img/" + p.sku + ".jpg";
 const enlace = sku => "../#p-" + encodeURIComponent(sku);
-let PROD = [], PED = [], ED = null;
+let PROD = [], PED = [], ED = null, VEN = [];
 
 function api(a, datos){
   return fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(Object.assign({ a, clave: clave() }, datos || {})) })
@@ -245,7 +265,7 @@ function cargar(){
   ]).then(([c, k]) => {
     if(!c.ok) return salir(c.error || "No se pudo entrar");
     if(c.rol && c.rol !== "Administrador"){ $("login").hidden = true; $("app").hidden = true; $("noperm").hidden = false; $("out").hidden = false; if(c.usuario){ $("yo").hidden = false; $("yo").innerHTML = "<i aria-hidden=\"true\">" + esc(c.usuario.charAt(0).toUpperCase()) + "</i><b>" + esc(c.usuario) + "</b>"; } document.querySelectorAll(".top .r a").forEach(a => { if(!/pedidos/.test(a.getAttribute("href"))) a.hidden = true; }); return; }
-    PED = c.pedidos || []; PROD = (k.ok && k.productos) || [];
+    PED = c.pedidos || []; VEN = c.vendedores || []; PROD = (k.ok && k.productos) || [];
     $("login").hidden = true; $("app").hidden = false; $("out").hidden = false;
     if(c.usuario){ $("yo").hidden = false; $("yo").innerHTML = "<i aria-hidden=\"true\">" + esc(c.usuario.charAt(0).toUpperCase()) + "</i><b>" + esc(c.usuario) + "</b>"; $("yo").title = "Sesión de " + c.usuario; }
     pintar();
@@ -253,6 +273,7 @@ function cargar(){
 }
 const agotado = p => p.out || (p.stock != null && p.stock <= 0);
 function pintar(){
+  pintarVen();
   const pend = PED.filter(p => p.estado === "Pendiente"), dias = p => Math.floor((Date.now() - new Date(p.fecha).getTime()) / 864e5), viejos = pend.filter(p => dias(p) >= 3);
   const ag = PROD.filter(agotado).length, prueba = PED.filter(p => p.prueba).length;
   $("hero").innerHTML = `
@@ -289,6 +310,33 @@ function hecho(titulo, texto, href, cta){
   $("done").innerHTML = `<i aria-hidden="true">✓</i><div><b>${esc(titulo)}</b><span>${esc(texto)}</span></div>${href ? `<a href="${esc(href)}">${esc(cta)}</a>` : ""}<button type="button" aria-label="Cerrar aviso" id="doneX">×</button>`;
   $("done").hidden = false; $("done").scrollIntoView({ block: "nearest", behavior: "smooth" });
 }
+/* ---- vendedores y comisiones ---- */
+const cap1 = t => t ? t.charAt(0) + t.slice(1).toLowerCase() : "";
+const pctVig = v => { const x = VEN.find(r => r.v === String(v).toUpperCase()); return x ? x.pct : 0; };
+const monto = p => p.cobrado != null ? p.cobrado : p.total;
+const pctDe = p => p.comPct != null ? p.comPct : pctVig(p.vendedor);
+const gana = p => p.estado === "Cobrado" && p.vendedor ? Math.round(monto(p) * pctDe(p)) / 100 : 0;
+const pn = n => String(n).replace(".", ",");
+function pintarVen(){
+  const ul = $("venList"); if(!ul || ul.contains(document.activeElement)) return;
+  const codes = [...new Set(PED.map(p => String(p.vendedor || "").toUpperCase()).filter(Boolean).concat(VEN.map(r => r.v)))].sort();
+  ul.innerHTML = codes.length ? codes.map(v => {
+    const ped = PED.filter(p => String(p.vendedor).toUpperCase() === v), cob = ped.filter(p => p.estado === "Cobrado" && !p.prueba), cobT = ped.filter(p => p.estado === "Cobrado");
+    const ven = cobT.reduce((a, p) => a + monto(p), 0), ga = cobT.reduce((a, p) => a + gana(p), 0), pend = ped.filter(p => p.estado === "Pendiente").length;
+    return `<li><div class="vr"><div class="vn"><b>${esc(cap1(v))}</b><small>${cobT.length} ${cobT.length === 1 ? "pedido cobrado" : "pedidos cobrados"} · ${usd(ven)} vendido${pend ? " · " + pend + " por confirmar" : ""}${cobT.length && cob.length === 0 ? " · solo pruebas" : ""}</small></div>
+      <label>Comisión<input type="text" inputmode="decimal" data-v="${esc(v)}" value="${pn(pctVig(v))}" aria-label="Porcentaje de comisión de ${esc(cap1(v))}">%</label>
+      <div class="vg"><span>Lleva ganado</span><b class="num">${usd(ga)}</b></div></div>
+      ${cobT.length ? `<details><summary>Ver cuánto lleva en cada pedido</summary>${cobT.slice().reverse().map(p => `<a href="../pedidos/#${encodeURIComponent(p.id)}"><span>${esc(p.id)} · ${esc(p.tienda || "Sin nombre")}<small>${usd(monto(p))} cobrado · ${pn(pctDe(p))}%</small></span><em class="num">${usd(gana(p))}</em></a>`).join("")}</details>` : ""}</li>`;
+  }).join("") : `<li><div class="vr"><div class="vn"><b>Todavía no hay vendedores</b><small>Cuando entre el primer pedido con un enlace de vendedor, aparecerá aquí para poner su porcentaje.</small></div></div></li>`;
+}
+$("venSave").addEventListener("click", () => {
+  const lista = [...document.querySelectorAll("#venList input[data-v]")].map(i => ({ v: i.dataset.v, pct: num(i.value) === null ? 0 : num(i.value) }));
+  if(lista.some(x => x.pct < 0 || x.pct > 100)){ $("venMsg").textContent = "Cada porcentaje debe estar entre 0 y 100."; return; }
+  $("venMsg").textContent = "Guardando…"; $("venSave").disabled = true;
+  api("vendedores", { lista }).then(r => { $("venSave").disabled = false;
+    if(!r.ok){ $("venMsg").textContent = "No se guardó. " + (r.error || ""); return; }
+    $("venMsg").textContent = ""; VEN = r.vendedores || VEN; cargar().then(() => hecho("Comisiones guardadas", "Ya se calcula lo que gana cada vendedor en los pedidos cobrados.", "../pedidos/", "Abrir pedidos ›")); }); });
+
 const ocupado = (form, si) => form.querySelectorAll("button[type=submit]").forEach(b => b.disabled = si);
 const num = v => { const n = parseFloat(String(v).replace(",", ".")); return isNaN(n) ? null : n; };
 

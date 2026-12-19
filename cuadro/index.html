@@ -298,7 +298,8 @@ function pintar(){
   for(const [d] of ws){ const fin7 = new Date(d + "T00:00:00Z"); fin7.setUTCDate(fin7.getUTCDate() + 6);
     DRILL["w:" + d] = { t:"Semana del " + d.split("-").reverse().slice(0, 2).join("/") + " al " + fin7.toISOString().slice(0, 10).split("-").reverse().slice(0, 2).join("/"), s:"Pedidos cobrados esa semana.", peds:todos.filter(p => p.estado === "Cobrado" && lunes(dia(p.fecha)) === d) }; }
 
-  hbars($("byVen"), agrupa(cob, p => p.vendedor ? p.vendedor.charAt(0) + p.vendedor.slice(1).toLowerCase() : "Directo", montoCobrado), r => `${usd(r.v)}<small>${r.n} ${r.n === 1 ? "pedido" : "pedidos"}</small>`, "v:");
+  const comV = new Map(); for(const p of cob){ if(!p.vendedor) continue; const pc = p.comPct != null ? p.comPct : ((D.vendedores || []).find(x => x.v === p.vendedor.toUpperCase()) || {}).pct || 0; comV.set(cap1(p.vendedor), (comV.get(cap1(p.vendedor)) || 0) + Math.round(montoCobrado(p) * pc) / 100); }
+  hbars($("byVen"), agrupa(cob, p => p.vendedor ? p.vendedor.charAt(0) + p.vendedor.slice(1).toLowerCase() : "Directo", montoCobrado), r => `${usd(r.v)}<small>${r.n} ${r.n === 1 ? "pedido" : "pedidos"}${comV.get(r.k) > 0 ? " · comisión " + usd(comV.get(r.k)) : ""}</small>`, "v:");
   hbars($("byRed"), agrupa(cob, p => p.red || "Web", montoCobrado), r => `${usd(r.v)}<small>${r.n} ${r.n === 1 ? "pedido" : "pedidos"}</small>`, "r:");
   const units = new Map(); for(const p of cob) for(const i of p.detalle || []){ units.set(i.n, (units.get(i.n) || 0) + i.q); }
   hbars($("top"), [...units.entries()].map(([k, v]) => ({ k, v })).sort((a, b) => b.v - a.v).slice(0, 6), r => nf(r.v) + " u.", "p:");
