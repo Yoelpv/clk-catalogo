@@ -530,7 +530,7 @@ const PRODUCTOS_INICIALES = [
   ["hfb-02","HFB-02","Audio","Audífonos Bluetooth","13307",9.00,8.50,"","",false,false,"Bluetooth 5.3 · carga tipo C · 3 a 5 horas de uso","",true],
   ["s10-v8","S10 V8","Cargadores","Cargador con cable","150031",1.60,1.30,"","",false,false,"3.1 A · cable V8 de 100 cm · blanco","",true],
   ["qg-02","QG-02","Cargadores","Taco 45W","",4.50,4.00,"","",false,false,"PD Fast 45 W · cable de nailon 100 cm","",true],
-  ["qc-01","QC-01","Cargadores","Cargador 3 AMP","10254",4.50,3.50,"","",false,false,"Quick Charge 3.0 · V8 · corta la energía al completar","",true],
+  ["qc-01","QC-01","Cargadores","Cargador 3 AMP","10254",4.50,3.50,"","",false,false,"Quick Charge 3.0 · V8 · corta la energía al completar la carga","",true],
   ["qc-06","QC-06","Cargadores","Cargador 67W","150025",6.00,5.00,"","",false,false,"67 W · tipo C a C · cable 100 cm","",true],
   ["qc-08","QC-08","Cargadores","Cargador 180W","",8.00,6.00,"","",false,false,"180 W · 3 puertos · tipo C a C","",true],
   ["ms02-v8","MS02 V8","Cables","Cable inteligente","",3.50,3.00,"","",false,false,"Nailon 1 m · luz LED · chip inteligente","",true],
@@ -538,9 +538,9 @@ const PRODUCTOS_INICIALES = [
   ["ts1-tc","TS1 TC-TC","Cables","Carga rápida 5A","140013",2.50,2.00,"","",false,false,"Nailon 1 m · 5 A · tipo C a C","",true],
   ["ts1-iph","TS1 TC-IPH","Cables","Carga rápida 5A","140037",2.50,2.20,"","",false,false,"Nailon 1 m · 5 A · tipo C a iPhone","",true],
   ["ts1-v8","TS1 V8","Cables","Carga rápida 5A","140036",2.50,2.20,"","",false,false,"Nailon 1 m · 5 A · USB a V8","",true],
-  ["tpu03-v8","TPU-03 Tipo C / V8","Cables","Cable 3.4A","140031 / 140030",1.40,1.20,"","",false,false,"Nylon 1 m · 3.4 A · carga y datos","",true],
-  ["tpu03-tc","TPU-03 TC/TC","Cables","Cable 3.4A","140028",1.40,1.20,"","",false,false,"Nylon 1 m · 3.4 A · tipo C a C","",true],
-  ["tpu03-iph","TPU-03 TC/IPH","Cables","Cable 3.4A","140029",1.40,1.20,"","",false,false,"Nylon 1 m · 3.4 A · tipo C a iPhone","",true],
+  ["tpu03-v8","TPU-03 Tipo C / V8","Cables","Cable 3.4A","140031 / 140030",1.40,1.20,"","",false,false,"Nailon 1 m · 3.4 A · carga y datos","",true],
+  ["tpu03-tc","TPU-03 TC/TC","Cables","Cable 3.4A","140028",1.40,1.20,"","",false,false,"Nailon 1 m · 3.4 A · tipo C a C","",true],
+  ["tpu03-iph","TPU-03 TC/IPH","Cables","Cable 3.4A","140029",1.40,1.20,"","",false,false,"Nailon 1 m · 3.4 A · tipo C a iPhone","",true],
   ["tpu02-cc","TPU-02 C/C","Cables","Cable 2.4A","",1.20,1.00,"","",false,false,"1 m · 2.4 A · tipo C a C","",true]
 ];
 

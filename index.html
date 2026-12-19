@@ -71,8 +71,8 @@ button,input{font:inherit;color:inherit}
 @keyframes ping{to{box-shadow:0 0 0 9px rgba(61,220,151,0)}}
 </style>
 <div class="tick" aria-hidden="true"><div>
-  <span>SOMOS MAYORISTAS</span><span>•</span><span>100% GARANTIZADOS</span><span>•</span><span>ENVÍOS A NIVEL NACIONAL</span><span>•</span><span>LUNES A SÁBADO · 9AM A 6PM</span><span>•</span><span>CLK · VIVE EL FUTURO</span><span>•</span>
-  <span>SOMOS MAYORISTAS</span><span>•</span><span>100% GARANTIZADOS</span><span>•</span><span>ENVÍOS A NIVEL NACIONAL</span><span>•</span><span>LUNES A SÁBADO · 9AM A 6PM</span><span>•</span><span>CLK · VIVE EL FUTURO</span><span>•</span>
+  <span>SOMOS MAYORISTAS</span><span>•</span><span>100% GARANTIZADOS</span><span>•</span><span>ENVÍOS A NIVEL NACIONAL</span><span>•</span><span>LUNES A SÁBADO · 9:00 AM A 6:00 PM</span><span>•</span><span>CLK · VIVE EL FUTURO</span><span>•</span>
+  <span>SOMOS MAYORISTAS</span><span>•</span><span>100% GARANTIZADOS</span><span>•</span><span>ENVÍOS A NIVEL NACIONAL</span><span>•</span><span>LUNES A SÁBADO · 9:00 AM A 6:00 PM</span><span>•</span><span>CLK · VIVE EL FUTURO</span><span>•</span>
 </div></div>
 <header class="top">
   <div class="wrap">
@@ -102,7 +102,7 @@ button,input{font:inherit;color:inherit}
 .quick a{text-decoration:none;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:rgba(17,20,24,.7);backdrop-filter:blur(6px);transition:border-color .2s,transform .2s;min-width:0}
 .quick a:hover{border-color:var(--orange);transform:translateY(-2px)}
 .quick b{display:block;font-family:var(--display);font-stretch:118%;font-size:14.5px}
-.quick span{color:var(--mute);font-size:12.5px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.quick span{color:var(--mute);font-size:12.5px;display:block;line-height:1.3;margin-top:2px}
 .show{position:relative;min-width:0;perspective:1100px}
 .show .card{transition:transform .25s ease-out;transform-style:preserve-3d}
 .show .ring{position:absolute;inset:-14px;border-radius:30px;background:conic-gradient(from var(--a,0deg),transparent 0 62%,var(--orange) 78%,transparent 92%);filter:blur(14px);opacity:.75;animation:spin 7s linear infinite}
@@ -110,7 +110,7 @@ button,input{font:inherit;color:inherit}
 @keyframes spin{to{--a:360deg}}
 .show .card{position:relative;background:linear-gradient(160deg,#1a2028,#0f1216);border:1px solid #333b45;border-radius:22px;overflow:hidden;display:grid;grid-template-columns:minmax(0,46%) 1fr;min-height:440px}
 .show .ph{position:relative;background:#08090b;overflow:hidden}
-.show .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;transition:opacity .45s,transform .9s}
+.show .ph img{position:absolute;inset:0;margin:auto;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;transition:opacity .45s,transform .9s;-webkit-mask-image:linear-gradient(180deg,transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(180deg,transparent,#000 14%,#000 86%,transparent)}
 .show.swap .ph img{opacity:0;transform:scale(1.06)}
 .show .ph::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.28) 50%,transparent 60%);transform:translateX(-120%);animation:sweep 4.2s ease-in-out infinite}
 @keyframes sweep{0%,55%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
@@ -121,10 +121,13 @@ button,input{font:inherit;color:inherit}
 .show .pr{margin-top:auto;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .show .pr b{font-family:var(--display);font-size:38px;font-weight:900;color:var(--orange);text-shadow:0 0 22px var(--glow)}
 .show .pr span{color:var(--mute);font-size:13px}
-.dots{display:flex;gap:7px;justify-content:center;margin-top:16px;position:relative}
+.dots{display:flex;gap:7px;justify-content:center;align-items:center;margin-top:12px;position:relative}
+.dots .nav{width:44px;height:44px;border-radius:50%;border:1px solid #333b45;background:#111418;color:#fff;font-size:22px;line-height:1;display:grid;place-items:center;margin:0 10px}
+.dots .nav:active{border-color:var(--orange);color:var(--orange)}
+.show .card{touch-action:pan-y}
 .dots button{width:26px;height:6px;border-radius:99px;border:0;background:#2b323b;cursor:pointer;padding:0}
 .dots button[aria-current="true"]{background:var(--orange);box-shadow:0 0 12px var(--glow)}
-@media (max-width:860px){.hero .wrap{grid-template-columns:1fr;padding-block:36px}.show .card{min-height:340px}}
+@media (max-width:860px){.hero .wrap{grid-template-columns:1fr;padding-block:36px}.show .card{min-height:0;grid-template-columns:1fr}.show .ph{aspect-ratio:1/1}.show .ph img{width:100%;height:100%;aspect-ratio:auto;-webkit-mask-image:linear-gradient(180deg,#000 80%,transparent);mask-image:linear-gradient(180deg,#000 80%,transparent)}.show .tx{padding:4px 20px 20px}.show .pr{margin-top:6px}}
 </style>
 <section class="hero" id="inicio">
   <canvas id="fx" aria-hidden="true"></canvas>
@@ -608,7 +611,7 @@ const P = [
  {sku:"hfb-02",n:"HFB-02",cat:"Audio",tipo:"Audífonos Bluetooth",ref:"13307",m:9.00,g:8.50,f:"Bluetooth 5.3 · carga tipo C · 3 a 5 horas de uso",stock:null},
  {sku:"s10-v8",n:"S10 V8",cat:"Cargadores",tipo:"Cargador con cable",ref:"150031",m:1.60,g:1.30,f:"3.1 A · cable V8 de 100 cm · blanco",stock:null},
  {sku:"qg-02",n:"QG-02",cat:"Cargadores",tipo:"Taco 45W",ref:"",m:4.50,g:4.00,f:"PD Fast 45 W · cable de nailon 100 cm",stock:null},
- {sku:"qc-01",n:"QC-01",cat:"Cargadores",tipo:"Cargador 3 AMP",ref:"10254",m:4.50,g:3.50,f:"Quick Charge 3.0 · V8 · corta la energía al completar",stock:null},
+ {sku:"qc-01",n:"QC-01",cat:"Cargadores",tipo:"Cargador 3 AMP",ref:"10254",m:4.50,g:3.50,f:"Quick Charge 3.0 · V8 · corta la energía al completar la carga",stock:null},
  {sku:"qc-06",n:"QC-06",cat:"Cargadores",tipo:"Cargador 67W",ref:"150025",m:6.00,g:5.00,f:"67 W · tipo C a C · cable 100 cm",stock:null},
  {sku:"qc-08",n:"QC-08",cat:"Cargadores",tipo:"Cargador 180W",ref:"",m:8.00,g:6.00,f:"180 W · 3 puertos · tipo C a C",stock:null},
  {sku:"ms02-v8",n:"MS02 V8",cat:"Cables",tipo:"Cable inteligente",ref:"",m:3.50,g:3.00,f:"Nailon 1 m · luz LED · chip inteligente",stock:null},
@@ -616,9 +619,9 @@ const P = [
  {sku:"ts1-tc",n:"TS1 TC-TC",cat:"Cables",tipo:"Carga rápida 5A",ref:"140013",m:2.50,g:2.00,f:"Nailon 1 m · 5 A · tipo C a C",stock:null},
  {sku:"ts1-iph",n:"TS1 TC-IPH",cat:"Cables",tipo:"Carga rápida 5A",ref:"140037",m:2.50,g:2.20,f:"Nailon 1 m · 5 A · tipo C a iPhone",stock:null},
  {sku:"ts1-v8",n:"TS1 V8",cat:"Cables",tipo:"Carga rápida 5A",ref:"140036",m:2.50,g:2.20,f:"Nailon 1 m · 5 A · USB a V8",stock:null},
- {sku:"tpu03-v8",n:"TPU-03 Tipo C / V8",cat:"Cables",tipo:"Cable 3.4A",ref:"140031 / 140030",m:1.40,g:1.20,f:"Nylon 1 m · 3.4 A · carga y datos",stock:null},
- {sku:"tpu03-tc",n:"TPU-03 TC/TC",cat:"Cables",tipo:"Cable 3.4A",ref:"140028",m:1.40,g:1.20,f:"Nylon 1 m · 3.4 A · tipo C a C",stock:null},
- {sku:"tpu03-iph",n:"TPU-03 TC/IPH",cat:"Cables",tipo:"Cable 3.4A",ref:"140029",m:1.40,g:1.20,f:"Nylon 1 m · 3.4 A · tipo C a iPhone",stock:null},
+ {sku:"tpu03-v8",n:"TPU-03 Tipo C / V8",cat:"Cables",tipo:"Cable 3.4A",ref:"140031 / 140030",m:1.40,g:1.20,f:"Nailon 1 m · 3.4 A · carga y datos",stock:null},
+ {sku:"tpu03-tc",n:"TPU-03 TC/TC",cat:"Cables",tipo:"Cable 3.4A",ref:"140028",m:1.40,g:1.20,f:"Nailon 1 m · 3.4 A · tipo C a C",stock:null},
+ {sku:"tpu03-iph",n:"TPU-03 TC/IPH",cat:"Cables",tipo:"Cable 3.4A",ref:"140029",m:1.40,g:1.20,f:"Nailon 1 m · 3.4 A · tipo C a iPhone",stock:null},
  {sku:"tpu02-cc",n:"TPU-02 C/C",cat:"Cables",tipo:"Cable 2.4A",ref:"",m:1.20,g:1.00,f:"1 m · 2.4 A · tipo C a C",stock:null}
 ];
 
@@ -697,7 +700,7 @@ function paintShow(){
     let a = $("shAsk"); if(!a){ const q = document.createElement("div"); q.id = "shFq"; $("shAdd").after(q);
       a = document.createElement("a"); a.id = "shAsk"; a.target = "_blank"; a.rel = "noopener"; q.after(a); }
     $("shFq").innerHTML = fqHtml(p); a.href = askUrl(p); a.textContent = REV.w ? "o pídelo solo por WhatsApp" : "o pregunta solo por este"; }
-  $("dots").innerHTML = SHOW.map((s,i) => `<button type="button" data-show="${i}" aria-current="${i===showIdx}" aria-label="Ver ${s.n}"></button>`).join("");
+  $("dots").innerHTML = `<button type="button" class="nav" data-shownav="-1" aria-label="Producto anterior">‹</button>` + SHOW.map((s,i) => `<button type="button" data-show="${i}" aria-current="${i===showIdx}" aria-label="Ver ${s.n}"></button>`).join("") + `<button type="button" class="nav" data-shownav="1" aria-label="Producto siguiente">›</button>`;
 }
 function goShow(i){
   showIdx = (i + SHOW.length) % SHOW.length;
@@ -705,6 +708,12 @@ function goShow(i){
   setTimeout(() => { paintShow(); el.classList.remove("swap"); }, 380);
 }
 let showTimer = setInterval(() => goShow(showIdx + 1), 4600);
+/* Vitrina: flechas y deslizar con el dedo para adelantar o atrasar. Al tocarla deja de rotar sola. */
+$("show").addEventListener("click", e => { const n = e.target.closest("[data-shownav]"); if(n){ clearInterval(showTimer); goShow(showIdx + (+n.dataset.shownav)); } });
+{ let sx = 0, sy = 0; const sc = $("show");
+  sc.addEventListener("touchstart", e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, {passive:true});
+  sc.addEventListener("touchend", e => { const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+    if(Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.4){ clearInterval(showTimer); goShow(showIdx + (dx < 0 ? 1 : -1)); } }, {passive:true}); }
 
 /* ========= Catálogo ========= */
 function renderChips(){
