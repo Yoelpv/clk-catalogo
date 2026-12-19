@@ -279,7 +279,7 @@ button,input{font:inherit;color:inherit}
   <div class="wrap">
     <div class="chips" id="chips" role="group" aria-label="Categorías"></div>
     <p class="note" id="orderNote"></p>
-    <p class="note tiers"><b>Tres listas, se aplican solas:</b> Detal si tu pedido no llega a $100, Precio Mayor desde $100, Gran Mayor según acuerdo. <span class="smp">Los precios Detal son de muestra (Mayor + 30%): falta la lista real de la empresa.</span></p>
+    <p class="note tiers"><b>Tres listas, se aplican solas:</b> Detal si tu pedido no llega a $100, Precio Mayor desde $100, Gran Mayor según acuerdo. <span class="smp">El precio final se confirma al cerrar el pedido.</span></p>
     <div class="grid" id="grid"></div>
   </div>
 </section>
@@ -460,7 +460,7 @@ button,input{font:inherit;color:inherit}
     <div><span class="eyebrow">Síguenos</span><b>@protonvzla</b><p><a href="https://www.instagram.com/protonvzla" target="_blank" rel="noopener">Abrir Instagram</a> para ver llegadas y promos.</p></div>
   </div>
 </section>
-<footer class="foot"><div class="wrap">Precios en USD del Catálogo Mayor CLK de septiembre 2026. Precios Detal de muestra. Disponibilidad y condiciones de Gran Mayor se confirman al cerrar el pedido.</div></footer>
+<footer class="foot"><div class="wrap">Precios en USD del Catálogo Mayor CLK de septiembre 2026. Precios Detal referenciales. Disponibilidad y condiciones de Gran Mayor se confirman al cerrar el pedido.</div></footer>
 <div class="dock"><div class="wrap">
   <div class="sum"><b class="num" id="dockUsd">$0,00</b><span class="num" id="dockUnits">Pedido vacío</span></div>
   <div class="mb" id="dockBar" aria-hidden="true"><i></i></div>
@@ -672,7 +672,7 @@ let showIdx = 0;
 const activePromo = () => {
   const a = adm().promo;
   if(a && Date.now() <= Date.parse(a.hasta)) return { ...a, prueba:true, skus:[], etiqueta:"" };
-  return PROMOS.find(pr => Date.now() >= Date.parse(pr.desde) && Date.now() <= Date.parse(pr.hasta));
+  return PROMOS.find(pr => !pr.muestra && !/^(Ejemplo de promo|Así se ve una promo)/i.test(pr.texto||"") && Date.now() >= Date.parse(pr.desde) && Date.now() <= Date.parse(pr.hasta));
 };
 function tickPromo(){
   const pr = activePromo(), el = $("promo");
@@ -783,7 +783,7 @@ function orderText(){
     state.correo ? `Correo: ${state.correo}` : "", state.telefono ? `Teléfono: ${state.telefono}` : "",
     "", "Quiero este pedido:",
     ...items.map(p => `• ${state.cart[p.sku]} x ${p.n}${p.ref ? " (" + p.ref + ")" : ""} a ${usd(cprice(p))}`),
-    "", `Total estimado: ${usd(total)} USD (${listaN})`, lista() === "d" ? "Precio Detal de muestra, por confirmar con la empresa." : "", "¿Me confirman disponibilidad y datos de pago?"
+    "", `Total estimado: ${usd(total)} USD (${listaN})`, lista() === "d" ? "Precio Detal referencial, por confirmar con la empresa." : "", "¿Me confirman disponibilidad y datos de pago?"
   ].filter((l,i,a) => l !== "" || a[i-1] !== "").join("\n");
 }
 function renderOrder(){
@@ -1031,7 +1031,7 @@ function openSheet(sku){
   $("sD").textContent = DESC[p.sku] || ""; $("sD").hidden = !DESC[p.sku];
   $("sF").innerHTML = p.f.split(" · ").map(x => `<li>${x}</li>`).join("");
   $("sM").textContent = usd(pv(p,"m")); $("sG").textContent = usd(pv(p,"g")); $("sDt").textContent = usd(dPrice(p));
-  $("sHint").textContent = "Precio por unidad, en USD. Detal si tu pedido no llega a " + usd(CONFIG.minimoMayor) + " (precio de muestra); desde " + usd(CONFIG.minimoMayor) + " todo el pedido pasa a Mayor.";
+  $("sHint").textContent = "Precio por unidad, en USD. Detal si tu pedido no llega a " + usd(CONFIG.minimoMayor) + " (precio referencial); desde " + usd(CONFIG.minimoMayor) + " todo el pedido pasa a Mayor.";
   $("sBm").classList.toggle("act", state.mode !== "gran"); $("sBg").classList.toggle("act", state.mode === "gran");
   $("sDz").textContent = usd(price(p)) + " por unidad, " + usd(price(p)*12) + " la docena (" + (state.mode === "gran" ? "Gran Mayor" : "Precio Mayor") + ")"; $("sSell").value = ""; sheetGain();
   sq = state.cart[sku] || 1; paintBuy(); toolPanel(null); $("sheet").querySelector(".sh").classList.remove("big"); $("sheet").classList.remove("out"); $("sheet").style.transform = "";
